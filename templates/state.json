@@ -1,0 +1,41 @@
+{
+  "id": "draft-example-slug",
+  "title": "Example Ticket Title",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Intake",
+  "owner": "Conductor",
+  "lane": null,
+  "has_ui": "unknown",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": { "D": 1, "C": 1 },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Example open decision",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": null,
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    { "at": "2026-01-01T09:00:00", "stage": "Intake", "note": "Folder created from /run-ticket" }
+  ],
+  "paused": null,
+  "created": "2026-01-01T09:00:00",
+  "updated": "2026-01-01T09:00:00"
+}

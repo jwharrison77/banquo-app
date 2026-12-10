@@ -1,0 +1,21 @@
+{
+  "product": {
+    "name": "Banquo",
+    "audience": "Directors, stage managers, designers, board members and volunteer coordinators at community, school, university and professional theatres",
+    "stack": "React 18 UMD via CDN, JSX via Babel (standalone in dev, @babel/cli for production), Tailwind CDN, React Router v5 HashRouter, Chart.js, PapaParse, SheetJS, localStorage only, no backend, no TypeScript, no bundler"
+  },
+  "tracker": {
+    "type": "none",
+    "notes": "Set to github, jira, linear, clickup, or similar once its MCP server is connected in Claude Code. 'none' means ticket.md is the final artifact.",
+    "defaultList": "",
+    "readOnly": []
+  },
+  "prototype": {
+    "dir": "prototypes",
+    "publish": {
+      "enabled": false,
+      "repoPath": "",
+      "baseUrl": ""
+    }
+  }
+}

@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Sprint Board</title>
+<style>
+  :root {
+    --bg: #F8FAFC; --surface: #FFFFFF; --text: #0F172A; --muted: #475569;
+    --border: #CBD5E1; --primary: #4F46E5; --warn-bg: #FEF3C7; --warn: #92400E;
+    --ok-bg: #DCFCE7; --ok: #166534;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+  header { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center; justify-content: space-between; padding: 16px 24px; background: var(--surface); border-bottom: 1px solid var(--border); }
+  h1 { font-size: 18px; margin: 0; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  label { font-size: 13px; color: var(--muted); }
+  input[type="search"] { min-height: 44px; min-width: 240px; padding: 0 12px; border: 1px solid var(--border); border-radius: 8px; font: inherit; }
+  input:focus-visible, a:focus-visible, summary:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+  main { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); gap: 16px; padding: 20px 24px; overflow-x: auto; align-items: start; }
+  section.col { background: #EEF2F7; border-radius: 12px; padding: 12px; min-height: 120px; }
+  section.col h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 0 0 10px; display: flex; justify-content: space-between; }
+  ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+  .card h3 { font-size: 14px; margin: 0 0 8px; }
+  .card h3 a { color: var(--primary); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+  .chip { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border); background: #F1F5F9; }
+  .chip.warn { background: var(--warn-bg); color: var(--warn); border-color: #FCD34D; }
+  .chip.ok { background: var(--ok-bg); color: var(--ok); border-color: #86EFAC; }
+  details { font-size: 13px; margin-top: 6px; }
+  summary { cursor: pointer; min-height: 24px; color: var(--warn); font-weight: 600; }
+  details li { color: var(--muted); }
+  .updated { font-size: 12px; color: var(--muted); }
+  .empty { color: var(--muted); font-size: 13px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 700px) { main { grid-auto-flow: row; grid-auto-columns: auto; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Sprint Board</h1>
+    <div class="meta" id="meta"></div>
+  </div>
+  <div class="controls">
+    <label for="q">Filter tickets</label>
+    <input type="search" id="q" placeholder="Title, lane, or owner" />
+  </div>
+</header>
+<main id="board" aria-label="Pipeline stages"></main>
+<p class="sr-only" id="live" aria-live="polite"></p>
+<script>
+  const DATA = /*__BOARD_DATA__*/null;
+  const STAGES = ['Intake','PM','UX','Blocked','Gate','Prototype','QA Plan','Ready for Dev','Paused','Parked'];
+  const board = document.getElementById('board');
+  const q = document.getElementById('q');
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function render() {
+    const term = q.value.trim().toLowerCase();
+    const tickets = (DATA?.tickets || []).filter(t => !term ||
+      [t.title, t.lane, t.stage, ...t.openItems.map(i => i.owner)].join(' ').toLowerCase().includes(term));
+    board.innerHTML = STAGES.map(stage => {
+      const list = tickets.filter(t => t.stage === stage);
+      const cards = list.map(t => {
+        const title = t.url ? `<a href="${esc(t.url)}" target="_blank" rel="noopener">${esc(t.title)}</a>` : esc(t.title);
+        const open = t.openItems.length
+          ? `<details><summary>${t.openItems.length} open item${t.openItems.length > 1 ? 's' : ''}</summary><ul>${
+              t.openItems.map(i => `<li><strong>${esc(i.id)}</strong> ${esc(i.text)} (owner: ${esc(i.owner)})</li>`).join('')}</ul></details>`
+          : '';
+        return `<li class="card"><h3>${title}</h3><div class="chips">
+            <span class="chip">${esc(t.type)}</span>
+            <span class="chip${t.lane ? '' : ' warn'}">Lane: ${esc(t.lane || 'not set')}</span>
+            <span class="chip${t.trackerSynced ? ' ok' : ''}">${t.trackerSynced ? 'Tracker synced' : 'Not synced'}</span>
+          </div>${open}<div class="updated">Updated ${t.updated ? esc(new Date(t.updated).toLocaleDateString()) : 'unknown'}</div></li>`;
+      }).join('');
+      return `<section class="col" aria-labelledby="h-${stage.replace(/\W/g,'')}">
+        <h2 id="h-${stage.replace(/\W/g,'')}"><span>${stage}</span><span aria-label="${list.length} tickets">${list.length}</span></h2>
+        ${list.length ? `<ul>${cards}</ul>` : '<p class="empty">Nothing here</p>'}</section>`;
+    }).join('');
+    document.getElementById('live').textContent = `${tickets.length} tickets shown`;
+  }
+
+  document.getElementById('meta').textContent = DATA
+    ? `${DATA.tickets.length} tickets · built ${new Date(DATA.builtAt).toLocaleString()}`
+    : 'Run node scripts/build-board.mjs to populate this board.';
+  q.addEventListener('input', render);
+  render();
+</script>
+</body>
+</html>
