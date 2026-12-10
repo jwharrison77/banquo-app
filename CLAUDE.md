@@ -8,8 +8,8 @@ Banquo (banquo.app) is a theatre management CRM. Read `knowledge/banquo/stack.md
 
 ### Banquo hard rules
 
-1. **Never rename, remove or reshape a localStorage key.** Legacy `showsuite_`, `SceneStave_` and `tld_` keys are permanent. New keys use `banquo_` and get listed by running `npm run keys`.
-2. **Scene Builder is the source of truth.** Department data lives in `production.scenes[]`. No duplicate storage.
+1. **Never rename, remove or reshape a localStorage key.** Legacy `showsuite_`, `scenestave_` and `tld_` keys are permanent. New keys use `banquo_` and get listed by running `npm run keys`.
+2. **Scene Builder is the source of truth.** Productions are stored under the `showsuite_productions` key. Department data lives in `production.acts[].scenes[]`. No duplicate storage.
 3. **Browser only.** localStorage persistence, no server, no new runtime dependencies, no TypeScript or bundler without a Committed ticket.
 4. **Wire every new file.** A new component or service needs a script tag in both `index.html` and `index.production.html`, in dependency order.
 5. **Desktop first in the app.** No `sm:`/`md:`/`lg:` modifiers in app screens during Phase 1. Root marketing pages are exempt.

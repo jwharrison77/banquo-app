@@ -25,7 +25,7 @@ Format:
 ## Error, save failed
 - **Use Case:** Saving a cue (or similar record) fails
 - **Text:**
-  > Couldn't save this cue. Check your connection and try again.
+  > Couldn't save this cue. Your browser storage may be full. Export a backup from Settings, Data Management, then try again.
 - **Source:** Banquo In-App Microcopy Reference
 - **Approved by:** Jeremy (Product Owner), via the microcopy reference
 
