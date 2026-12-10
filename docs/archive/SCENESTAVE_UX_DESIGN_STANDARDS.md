@@ -1,3 +1,5 @@
+Archived. Current standards: knowledge/design/ux-standards.md and design-system.md.
+
 # SceneStave — UX & Design Standards
 > This document is the standing design authority for all SceneStave development.  
 > Every component, screen, and interaction built by this agent must comply with the rules below.  
