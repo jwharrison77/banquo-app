@@ -251,3 +251,19 @@ Decision: Maintenance.
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-11
 ```
+
+```
+Ticket: Cross-ticket (not tied to one ticket)
+Question: Follow-up order after "Budget cost totals empty when scenes live under acts", now that "Money displays without two decimal places" exists.
+Decision: (1) Data Management full backup calls an undefined productions method, (2) Unreadable budget data may be overwritten with a blank budget, (3) Board Dashboard over-budget colour reads only the flat scene list, (4) Money displays without two decimal places, (5) Toast messages signal type by colour alone and are not announced, (6) Set Design view fills empty set data only on the flat scene list. Supersedes the earlier order.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Cross-ticket (not tied to one ticket)
+Question: + Add Item and Delete in the Production Budget don't check canEditBudget. Open a ticket?
+Decision: Backlog Candidate, parked as "Budget Add Item and Delete skip the edit permission check". Today every role that can open the budget can already edit it, so no role is affected. Revisit when roles change.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```

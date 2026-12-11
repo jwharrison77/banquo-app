@@ -63,21 +63,28 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
         return () => document.removeEventListener('mousedown', close);
     }, [showTemplates]);
 
+    // Runs a budget save and returns the refused-save message, or null if it saved.
+    const runBudgetSave = (save) => {
+        const failedSavesBefore = window.budgetService.getStorageStatus().failedSaves;
+        save();
+        return window.budgetService.getRefusedSaveMessage(failedSavesBefore);
+    };
+
     const handleAddItem = (department, itemData) => {
-        window.budgetService.addBudgetItem(productionId, department, itemData);
+        const refused = runBudgetSave(() => window.budgetService.addBudgetItem(productionId, department, itemData));
         onRefresh();
         setShowAddItem(false);
         if (window.showToast) {
-            window.showToast('✅ Budget item added', 'success');
+            window.showToast(refused || '✅ Budget item added', refused ? 'error' : 'success');
         }
     };
 
     const handleDeleteItem = (department, itemId) => {
         if (confirm('Delete this budget item?')) {
-            window.budgetService.deleteBudgetItem(productionId, department, itemId);
+            const refused = runBudgetSave(() => window.budgetService.deleteBudgetItem(productionId, department, itemId));
             onRefresh();
             if (window.showToast) {
-                window.showToast('✅ Budget item deleted', 'success');
+                window.showToast(refused || '✅ Budget item deleted', refused ? 'error' : 'success');
             }
         }
     };
@@ -111,23 +118,31 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
             if (window.showToast) window.showToast('Set a total budget first', 'warning');
             return;
         }
-        if (template.allocations === null) {
-            const unlockedDepts = departments.filter(d => !lockedDepts[d.id]);
-            const lockedTotal = departments
-                .filter(d => lockedDepts[d.id])
-                .reduce((sum, d) => sum + (deptAmounts[d.id] || 0), 0);
-            const available = totalBudget - lockedTotal;
-            const evenAmt = parseFloat((available / unlockedDepts.length).toFixed(2));
-            unlockedDepts.forEach(d => updateDeptAmount(d.id, evenAmt));
-        } else {
-            departments.forEach(d => {
-                if (!lockedDepts[d.id]) {
-                    const pct = template.allocations[d.id] || 0;
-                    updateDeptAmount(d.id, parseFloat(((pct / 100) * totalBudget).toFixed(2)));
-                }
-            });
-        }
+        const refused = runBudgetSave(() => {
+            if (template.allocations === null) {
+                const unlockedDepts = departments.filter(d => !lockedDepts[d.id]);
+                const lockedTotal = departments
+                    .filter(d => lockedDepts[d.id])
+                    .reduce((sum, d) => sum + (deptAmounts[d.id] || 0), 0);
+                const available = totalBudget - lockedTotal;
+                const evenAmt = parseFloat((available / unlockedDepts.length).toFixed(2));
+                unlockedDepts.forEach(d => updateDeptAmount(d.id, evenAmt));
+            } else {
+                departments.forEach(d => {
+                    if (!lockedDepts[d.id]) {
+                        const pct = template.allocations[d.id] || 0;
+                        updateDeptAmount(d.id, parseFloat(((pct / 100) * totalBudget).toFixed(2)));
+                    }
+                });
+            }
+        });
         setShowTemplates(false);
+        if (refused) {
+            // Show only what is stored, not the allocations that weren't saved.
+            onRefresh();
+            if (window.showToast) window.showToast(refused, 'error');
+            return;
+        }
         if (window.showToast) window.showToast(`Applied "${template.label}" template`, 'success');
     };
 

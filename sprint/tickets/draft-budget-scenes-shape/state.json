@@ -274,7 +274,7 @@
     "ux_spec": "ux-spec.md",
     "copy": "copy.md",
     "brief": "brief.md",
-    "build_notes": null,
+    "build_notes": "build-notes.md",
     "qa_plan": "qa-plan.md"
   },
   "history": [
@@ -427,10 +427,20 @@
       "at": "2026-12-11T17:00:00",
       "stage": "Ready for Dev",
       "note": "qa-plan.md updated through D19 (smoke subset ~25 min, full ~70 min). Drift aligned. No tracker configured; ticket.md is the final artifact."
+    },
+    {
+      "at": "2026-12-11T17:20:00",
+      "stage": "Build",
+      "note": "Build started from brief.md on ticket/budget-scenes-shape"
+    },
+    {
+      "at": "2026-12-11T18:30:00",
+      "stage": "Ready for Dev",
+      "note": "Built from brief.md. Service checks and headless browser checks pass. Awaiting manual QA in the Banquo QA Chrome profile."
     }
   ],
   "paused": null,
   "created": "2026-12-10T00:00:00",
-  "updated": "2026-12-11T17:00:00",
+  "updated": "2026-12-11T18:30:00",
   "scope_frozen": true
 }

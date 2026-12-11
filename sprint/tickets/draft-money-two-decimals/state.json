@@ -33,9 +33,14 @@
       "at": "2026-12-11T15:20:00",
       "stage": "Intake",
       "note": "Lane Maintenance confirmed by Jeremy"
+    },
+    {
+      "at": "2026-12-11T17:20:00",
+      "stage": "Intake",
+      "note": "Priority reset by Jeremy: 4 of 6 after Budget cost totals empty when scenes live under acts"
     }
   ],
   "paused": null,
   "created": "2026-12-11T14:50:00",
-  "updated": "2026-12-11T15:20:00"
+  "updated": "2026-12-11T17:20:00"
 }
