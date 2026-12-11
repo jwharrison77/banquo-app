@@ -31,3 +31,5 @@ Update 2026-12-11 (Jeremy, D19): the leftover unsaved item on screen after a ref
 - With storage nearly full, a template could save an early department and be refused on a later one, so the C4 fallback "Nothing was changed" would overstate. Rare.
 - When the refresh after a template, add or delete removes the focused element, focus falls back to the page, as on today's success path.
 - The ⚡ Auto Allocate ▾ menu does not close on Escape today.
+
+⚠️ Assumption logged 2026-12-11 (Jeremy, from the parent build): a full browser storage during Sync Costs shows no message; it should use the storage-full line ("Couldn't save your budget changes. Nothing was changed.").

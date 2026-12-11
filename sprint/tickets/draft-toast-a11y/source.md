@@ -8,3 +8,5 @@ Added 2026-12-11 (Jeremy, D6 on the budget ticket):
 - The 🔄 emoji is read as part of the Sync Costs button accessible name.
 
 Added 2026-12-11 (Jeremy): error toasts stay until dismissed and are announced right away.
+
+⚠️ Assumption logged 2026-12-11 (Jeremy, from the budget build): Save & Close with valid data shows two "✅ Budget saved" toasts for one save (the Production Budget's own toast plus the Productions view's onSave toast).

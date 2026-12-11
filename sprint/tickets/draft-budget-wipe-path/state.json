@@ -38,9 +38,14 @@
       "at": "2026-12-11T17:20:00",
       "stage": "Intake",
       "note": "Priority reset by Jeremy: 2 of 6 after Budget cost totals empty when scenes live under acts"
+    },
+    {
+      "at": "2026-12-11T18:45:00",
+      "stage": "Intake",
+      "note": "Assumption logged: Sync Costs on full storage should use the storage-full line"
     }
   ],
   "paused": null,
   "created": "2026-12-11T11:00:00",
-  "updated": "2026-12-11T17:20:00"
+  "updated": "2026-12-11T18:45:00"
 }
