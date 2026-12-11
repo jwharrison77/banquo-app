@@ -1,0 +1,1 @@
+Split from "Budget cost totals empty when scenes live under acts" (2026-12-11, Jeremy). Priority: first after the parent ticket. Found by code reading, not yet verified: the Settings, Data Management full backup calls productionsService.loadProductions(), which productionsService.js does not appear to define, so the backup likely fails.

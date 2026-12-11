@@ -1,0 +1,336 @@
+{
+  "id": "draft-budget-scenes-shape",
+  "title": "Budget cost totals empty when scenes live under acts",
+  "url": null,
+  "type": "bug",
+  "stage": "QA Plan",
+  "owner": "qa",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 15,
+    "C": 5
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane is Bug (recommended) rather than Maintenance",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Bug.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Scope: Production Budget cost sync only (recommended), or also include the Board Dashboard over-budget colour",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Recommended scope: Production Budget cost sync only. Board Dashboard over-budget colour and Set Design view flat-list write become separate Bug tickets, Board Dashboard first.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "C1",
+      "kind": "copy",
+      "text": "Sync Costs result messages: success with scene count, and nothing-found message",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D3",
+      "kind": "decision",
+      "text": "Accept copywriter wording for nothing-found message",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Accepted: \"Add costs in a department, such as Props or Lighting\".",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D4",
+      "kind": "decision",
+      "text": "Copy assumptions: {count} = scenes with a cost above $0.00; nothing-found uses info toast; no emoji in text",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "All three accepted.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D5",
+      "kind": "decision",
+      "text": "Colour-only fallback window.showToast",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Build confirms which toast runs and notes it in build-notes.md. No toast changes in this ticket. Separate Accessibility & Polish ticket opened.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D6",
+      "kind": "decision",
+      "text": "Accept that the Sync Costs message ships on the fallback toast with 3.30:1 success contrast and 3s dismiss (beyond the colour-only and announcement gaps already deferred), with both moved to the toast accessibility ticket?",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Accepted for this ticket. 3.30:1 success contrast and 3s timeout moved to Toast messages signal type by colour alone and are not announced, with the three UX follow-ups.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D7",
+      "kind": "decision",
+      "text": "Business Rule 11 keeps a failed sync silent, which conflicts with design principle 5 (errors never silent). Keep silent, or show an error message?",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Show an error message when the sync cannot read the production. Copy sent to copywriter (C2); no retry suggestion where retrying cannot help.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "C2",
+      "kind": "copy",
+      "text": "Sync Costs error message when the sync cannot read the production",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md C2",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D8",
+      "kind": "question",
+      "text": "Show the C2 error also when the automatic sync on budget open cannot read the production? A (recommended): yes; B: only after Sync Costs",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "A: show the C2 error on the automatic sync at budget open too; success and nothing-found stay silent on open.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D9",
+      "kind": "decision",
+      "text": "Guard against overwriting unreadable budget data",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "In scope. If showsuite_production_budgets cannot be read or parsed, write nothing and show an error. Read-before-write order stated in the brief.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "C3",
+      "kind": "copy",
+      "text": "Error line when saved budget data cannot be read or parsed (nothing written)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md C3",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D10",
+      "kind": "decision",
+      "text": "Does the D9 guard also block the default-budget save when the budget opens (getProductionBudget)? Decides C3 long or short form. Line item and department edits go to the budget-wipe ticket?",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "C, at the storage layer: loadBudgets() records a failed load; saveBudgets() refuses to write while it is set (returns false, stored value left byte-for-byte untouched). Covers sync, save on open, line items, department edits and any other writer. C3 keeps its full line.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D11",
+      "kind": "decision",
+      "text": "C3 copy defaults: only C3 shows if both reads fail; C3 omits \"Budget figures are unchanged\"",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Both accepted.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D12",
+      "kind": "decision",
+      "text": "While saved budget data is unreadable, is the C3 toast alone enough (A, recommended) or add a persistent on-screen notice (B, new copy C4)?",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Neither A nor B. When saveBudgets() returns false, Save & Close and Auto Allocate show an error (C4) instead of \"Budget saved\" or \"Budget split evenly\". Persistent notice and wrong Last updated time stay in the budget-wipe ticket.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D13",
+      "kind": "decision",
+      "text": "ux-ui assumptions: only the mount-time sync counts as on open (Auto Allocate reload silent); sync returns its outcome to the screen",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Both accepted.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D14",
+      "kind": "decision",
+      "text": "Scope freeze",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Scope frozen 2026-12-11. Further findings go as ⚠️ Assumptions on the related follow-up ticket, not new decisions, unless this ticket would ship a false or harmful result.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "C4",
+      "kind": "copy",
+      "text": "Error for a refused budget save (Save & Close, Auto Allocate) that stays true to the guard",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md C4 (with fallback line)",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-11"
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": "drift.md",
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
+    "brief": "brief.md",
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    {
+      "at": "2026-12-10T00:00:00",
+      "stage": "Intake",
+      "note": "Folder created from /run-ticket"
+    },
+    {
+      "at": "2026-12-10T00:00:00",
+      "stage": "PM",
+      "note": "Delegated to product-manager (draft)"
+    },
+    {
+      "at": "2026-12-10T00:10:00",
+      "stage": "Blocked",
+      "note": "PM draft returned: lane Bug proposed, no UI, D1 and D2 open"
+    },
+    {
+      "at": "2026-12-11T09:00:00",
+      "stage": "Blocked",
+      "note": "D1 and D2 answered by Jeremy. Overrides: Sync Costs message fix in scope; acts first with flat-list fallback explicit. C1 sent to copywriter."
+    },
+    {
+      "at": "2026-12-11T09:20:00",
+      "stage": "PM",
+      "note": "Decisions logged; C1 copy returned. Product-manager fold started."
+    },
+    {
+      "at": "2026-12-11T09:35:00",
+      "stage": "UX",
+      "note": "PM fold complete; Has UI surface changed to yes (Sync Costs toast). Delegated to ux-ui."
+    },
+    {
+      "at": "2026-12-11T09:50:00",
+      "stage": "UX",
+      "note": "D3 to D5 answered by Jeremy; toast accessibility split to its own ticket. Fold started."
+    },
+    {
+      "at": "2026-12-11T10:05:00",
+      "stage": "Blocked",
+      "note": "ux-ui spec complete. D6 and D7 raised from its tradeoffs."
+    },
+    {
+      "at": "2026-12-11T10:30:00",
+      "stage": "Blocked",
+      "note": "D6 and D7 answered by Jeremy. C2 error copy sent to copywriter. Production build drift logged as Backlog Candidate."
+    },
+    {
+      "at": "2026-12-11T10:45:00",
+      "stage": "Blocked",
+      "note": "C2 error copy returned with one PO question (D8). Copywriter flagged two candidate bugs."
+    },
+    {
+      "at": "2026-12-11T11:00:00",
+      "stage": "Blocked",
+      "note": "D8 (A) and D9 (budget read guard in scope) answered by Jeremy. C3 sent to copywriter. Two Bug tickets split out."
+    },
+    {
+      "at": "2026-12-11T11:20:00",
+      "stage": "Blocked",
+      "note": "C3 copy returned. D10 raised: guard scope on budget open and other budget edits."
+    },
+    {
+      "at": "2026-12-11T11:40:00",
+      "stage": "PM",
+      "note": "D10 (C, storage-layer guard) and D11 answered by Jeremy. No open items. Fold of D6 to D11, C2, C3 started."
+    },
+    {
+      "at": "2026-12-11T12:00:00",
+      "stage": "UX",
+      "note": "Fold of D6 to D11, C2, C3 complete. ux-ui updating spec for error states."
+    },
+    {
+      "at": "2026-12-11T12:20:00",
+      "stage": "Blocked",
+      "note": "ux-ui spec updated for C2 and C3. D12 raised (persistent notice while budget data unreadable)."
+    },
+    {
+      "at": "2026-12-11T12:40:00",
+      "stage": "Blocked",
+      "note": "D12 to D14 answered by Jeremy; scope frozen. C4 sent to copywriter."
+    },
+    {
+      "at": "2026-12-11T13:00:00",
+      "stage": "PM",
+      "note": "C4 returned. Parent onSave success toasts must not show when the save is refused (within D12, per D14 exception). Fold started."
+    },
+    {
+      "at": "2026-12-11T13:20:00",
+      "stage": "UX",
+      "note": "Fold of D12 to D14 and C4 complete. ux-ui adding C4 to spec."
+    },
+    {
+      "at": "2026-12-11T13:35:00",
+      "stage": "Gate",
+      "note": "ux-ui spec complete (C1 to C4, review gate passed). Gate started."
+    },
+    {
+      "at": "2026-12-11T13:50:00",
+      "stage": "Prototype",
+      "note": "Gate passed; brief.md READY FOR BUILD. Awaiting prototype or skip decision."
+    },
+    {
+      "at": "2026-12-11T14:10:00",
+      "stage": "QA Plan",
+      "note": "Prototype skipped by Jeremy. Delegated to qa."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-10T00:00:00",
+  "updated": "2026-12-11T14:10:00",
+  "scope_frozen": true
+}

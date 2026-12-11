@@ -1,0 +1,41 @@
+{
+  "id": "draft-budget-wipe-path",
+  "title": "Unreadable budget data may be overwritten with a blank budget",
+  "url": null,
+  "type": "bug",
+  "stage": "Intake",
+  "owner": "Conductor",
+  "lane": null,
+  "has_ui": "unknown",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 1,
+    "C": 1
+  },
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": null,
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    {
+      "at": "2026-12-11T11:00:00",
+      "stage": "Intake",
+      "note": "Split from Budget cost totals empty when scenes live under acts (2026-12-11, Jeremy)"
+    },
+    {
+      "at": "2026-12-11T11:40:00",
+      "stage": "Intake",
+      "note": "Priority reset by Jeremy: 2 of 5 after Budget cost totals empty when scenes live under acts"
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-11T11:00:00",
+  "updated": "2026-12-11T11:40:00"
+}

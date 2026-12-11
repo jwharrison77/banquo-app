@@ -39,5 +39,5 @@ There are no modules. Each file exposes what others need on `window`, for exampl
 
 ## Known drift (log, don't fix without a ticket)
 
-- `index.production.html` is behind `index.html`: on 2026-12-10, 53 `src/` scripts loaded in `index.html` had no tag in `index.production.html` (for example `usersService`, `runwayService`, `breakEvenService`, `theme.js`). The production build will miss those features until the two files are brought back in sync.
+- `index.production.html` is behind `index.html`: on 2026-12-10, 53 `src/` scripts loaded in `index.html` had no tag in `index.production.html` (for example `usersService`, `runwayService`, `breakEvenService`, `theme.js`). The production build will miss those features until the two files are brought back in sync. `index.production.html` is not deployed (GitHub Pages serves `index.html`), so this drift is a Backlog Candidate, not a risk to flag on tickets, unless the hosting changes (decided 2026-12-11). The wiring rule above still applies to new files.
 - Lucide loads as `lucide@latest`, which is not pinned.
