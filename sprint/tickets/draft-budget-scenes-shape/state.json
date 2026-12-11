@@ -3,14 +3,14 @@
   "title": "Budget cost totals empty when scenes live under acts",
   "url": null,
   "type": "bug",
-  "stage": "QA Plan",
-  "owner": "qa",
+  "stage": "Ready for Dev",
+  "owner": "Jeremy",
   "lane": "Bug",
   "has_ui": "yes",
   "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
-    "D": 15,
+    "D": 20,
     "C": 5
   },
   "open_items": [
@@ -211,6 +211,61 @@
       "answer": "See copy.md C4 (with fallback line)",
       "answered_by": "copywriter",
       "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D15",
+      "kind": "decision",
+      "text": "Is the visible \"⚡ Auto Allocate ▾\" template menu the Auto Allocate in Business Rules 17 and 18 (A, recommended: one C4 instead of Applied {template} template), or does its false success move to the budget-wipe ticket (B)?",
+      "owner": "Product Owner",
+      "blocks": "QA Plan check G10",
+      "status": "answered",
+      "answer": "A. The \"⚡ Auto Allocate ▾\" template menu shows C4 instead of its success message when a save is refused. The unused auto-allocate function is left alone.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D16",
+      "kind": "decision",
+      "text": "G8 and M9 from the QA plan",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Fold into the brief as must-not-happen requirements: tabs never go blank after entering a total while the guard is active (G8); a production never shows another production's Spent figures (M9).",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D17",
+      "kind": "decision",
+      "text": "\"Budget item added\" and \"Budget item deleted\" on a refused save",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Pulled in under the D14 exception: show C4 instead when the save is refused. Reuse C4 if it fits, otherwise one new line from the copywriter.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D18",
+      "kind": "decision",
+      "text": "What triggers C4 for add, delete and template",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "The guard's recorded failed read, not the save result.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
+    },
+    {
+      "id": "D19",
+      "kind": "decision",
+      "text": "Leftover unsaved item on screen after a refused save",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Pulled in under the D14 exception: after any refused save (add, delete, template, Save & Close) the screen reloads its budget state from the service, so it shows only what is stored. Reload is silent. No new copy.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-11"
     }
   ],
   "files": {
@@ -220,7 +275,7 @@
     "copy": "copy.md",
     "brief": "brief.md",
     "build_notes": null,
-    "qa_plan": null
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -327,10 +382,55 @@
       "at": "2026-12-11T14:10:00",
       "stage": "QA Plan",
       "note": "Prototype skipped by Jeremy. Delegated to qa."
+    },
+    {
+      "at": "2026-12-11T14:30:00",
+      "stage": "Blocked",
+      "note": "qa-plan.md written. D15 raised under the D14 false-result exception. G8 and M9 flagged as likely harmful failures."
+    },
+    {
+      "at": "2026-12-11T14:50:00",
+      "stage": "PM",
+      "note": "D15 (A), D16 and D17 answered by Jeremy. Copywriter checking C4 fit for item add and delete. Money format Maintenance ticket opened."
+    },
+    {
+      "at": "2026-12-11T15:10:00",
+      "stage": "PM",
+      "note": "Copywriter confirmed C4 reused unchanged for item add, delete and template menu. Fold of D15 to D17 started."
+    },
+    {
+      "at": "2026-12-11T15:20:00",
+      "stage": "PM",
+      "note": "D18 and D19 answered by Jeremy; passed to the running fold."
+    },
+    {
+      "at": "2026-12-11T15:45:00",
+      "stage": "UX",
+      "note": "Fold of D15 to D19 complete (Business Rules 19, 20 added; C4 fallback now storage-full only). ux-ui updating spec."
+    },
+    {
+      "at": "2026-12-11T16:00:00",
+      "stage": "PM",
+      "note": "ux-ui spec updated for D15 to D19. Short fold to correct Impact Checks permission fact before Gate."
+    },
+    {
+      "at": "2026-12-11T16:15:00",
+      "stage": "Gate",
+      "note": "Permission fact corrected; ticket and spec aligned through D19. Gate rerun to refresh brief."
+    },
+    {
+      "at": "2026-12-11T16:35:00",
+      "stage": "QA Plan",
+      "note": "Gate rerun passed; brief.md rewritten through D19. qa updating plan; copywriter tidying copy.md C4."
+    },
+    {
+      "at": "2026-12-11T17:00:00",
+      "stage": "Ready for Dev",
+      "note": "qa-plan.md updated through D19 (smoke subset ~25 min, full ~70 min). Drift aligned. No tracker configured; ticket.md is the final artifact."
     }
   ],
   "paused": null,
   "created": "2026-12-10T00:00:00",
-  "updated": "2026-12-11T14:10:00",
+  "updated": "2026-12-11T17:00:00",
   "scope_frozen": true
 }

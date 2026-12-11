@@ -1,6 +1,6 @@
 # Drift check: Budget cost totals empty when scenes live under acts
 
-Checked 2026-12-11 against decisions in `sprint/decision-log.md` and answers in `state.json` newer than the previous header line (2026-12-10).
+Checked 2026-12-11 against decisions in `sprint/decision-log.md`, answers in `state.json`, and D18 and D19 from the Conductor, newer than the previous header line (2026-12-10).
 
 | Date | Author | Decision | Reflected in body? | Proposed body edit |
 |---|---|---|---|---|
@@ -24,10 +24,24 @@ Checked 2026-12-11 against decisions in `sprint/decision-log.md` and answers in 
 | 2026-12-11 | Jeremy (Product Owner) | D13: only the mount-time sync counts as "on open" (Auto Allocate reload silent); each sync returns its outcome to the screen | Yes | None. Firm sub-rule under Business Rule 10; Business Rule 16 added, stated by behavioral outcome |
 | 2026-12-11 | Jeremy (Product Owner) | D14: scope frozen | Yes | None. Line added at the top of Out of Scope and Related; later findings carried as ⚠️ Assumptions on the budget-wipe ticket |
 | 2026-12-11 | copywriter | C4 copy with fallback line | Yes | None. Pasted under Approved Copy; copywriter's assumptions folded into Business Rule 17, Evidence and the budget-wipe ticket entry |
+| 2026-12-11 | Jeremy (Product Owner) | D15: the visible "⚡ Auto Allocate ▾" template menu is the Auto Allocate in Business Rules 17 and 18; one C4 per click instead of `Applied "{template}" template`; unused even-split function left alone | Yes | None. Business Rules 17 and 18 rewritten for the template menu; "Budget split evenly" removed from rules, copy and acceptance criteria; unused function noted in Evidence only |
+| 2026-12-11 | Jeremy (Product Owner) | D16: G8 (tabs never blank after entering a total under the guard; Add Item, delete and template menu reachable) and M9 (no production shows another's Spent figures or line items, including a no-scene production opened next and after a refused add or template) | Yes | None. Business Rules 19 and 20 added; Business Rule 6 cross-referenced; acceptance criteria added; QA readings recorded as ⚠️ Unverified in Evidence |
+| 2026-12-11 | Jeremy (Product Owner) | D17: "Budget item added" and "Budget item deleted" show C4 when the save is refused; fallback line still applies to storage-full refusals | Yes | None. Business Rule 17 extended; Business Rule 13 assumption narrowed; acceptance criteria, Impact Checks and Approved Copy updated |
+| 2026-12-11 | Jeremy (Product Owner) | D18: C4 for add, delete and template is triggered by the guard's recorded failed read, not the save result (firm rule) | Yes | None. Business Rule 17 states it by behavioral outcome (delete stops before saving and must still show C4). The "build cannot tell the causes apart" fallback condition is replaced: the main line shows whenever the data could not be read, the fallback line when storage is full |
+| 2026-12-11 | Jeremy (Product Owner) | D19: after any refused save the screen refreshes from stored budget data, so no unsaved item or allocation stays visible; refresh is silent; no new copy | Yes | None. Business Rules 10 and 18 updated; acceptance criteria added; "item stays visible until reload" assumption and the Auto Allocate ⚠️ Unverified line removed |
+| 2026-12-11 | copywriter | C4 "Where" updated (template menu, Add Item, delete); C4 reused unchanged | Yes | None. Approved Copy lists all four surfaces |
+| 2026-12-11 | Jeremy (Product Owner) | New related ticket "Money displays without two decimal places" (Maintenance proposed, lane unconfirmed); add and delete removed from the budget-wipe ticket's list | Yes | None. Out of Scope and Related updated; acceptance criteria note that "$39.5" is not a failure here |
+| 2026-12-11 | ux-ui (code reading, not a decision) | Correction of fact: **+ Add Item** and delete are not limited to roles that can edit the budget today, unlike **Save & Close** and the template menu, so any role that can open the budget can reach C4 through them. Permissions unchanged | Yes | None. Impact Checks (Permissions) corrected; the line "Only roles that can edit the budget can reach C4" replaced |
+| 2026-12-11 | ux-ui spec check against D13 and D19 | Only the sync on open and **Sync Costs** may show a sync message; every other refresh stays silent | Yes | None. Business Rule 10 sub-rule clarified to name the refresh after a template and state the two moments that may show a sync message |
+| 2026-12-11 | ux-ui spec check against Business Rules 17 and 18 | **Save & Close** after C4 closes the same way as **Close**, with no parent "Budget saved" or "Budget updated" | Yes | None. Already stated in Business Rules 17 and 18 and the Save & Close acceptance criterion, by behavioral outcome |
 
 Body aligned through 2026-12-11.
 
 Notes for the Conductor (outside the ticket body):
 
-- `ux-spec.md` was not edited (per instruction) and is now behind the body: its D12 block is still shown as open, its Gap about the "Budget saved" and "Budget split evenly" toasts is now in this ticket (Business Rules 17 and 18), its two assumptions are now firm (D13), and its Scope, Screens and States, and Copy Slots lack C4.
-- One new finding from reading the code is recorded as ⚠️ Unverified in Evidence and as an assumption on the budget-wipe ticket, not raised as a decision (D14): after a refused Auto Allocate, the reloaded figures may still show the split allocations rather than $0 defaults. C4 stays true, so this ticket does not ship a false result.
+- Update 2026-12-11 (correction fold): `ux-spec.md` has since been updated for D15 to D19 and now matches the body on the silent refresh rule and the **Save & Close** close behavior. `brief.md` and `qa-plan.md` are still behind, as noted below.
+
+- `ux-spec.md`, `brief.md` and `qa-plan.md` were not edited (per instruction) and are now behind the body on D15 to D19: the template menu replaces the even-split function; C4 on Add Item and delete; the failed-read trigger; the silent refresh after a refused save; Business Rules 19 and 20. `qa-plan.md` G3 (expects "Budget item added" under the guard), G5, G10 (still marked blocked) and its in-memory assumptions are superseded.
+- `brief.md` may still allow C4's fallback line when the build "cannot tell the causes apart". Under D18 the cause is always known for the guard, so the body now uses the main line under the guard and the fallback only for storage-full refusals. The Gate should rerun before build.
+- D18 and D19 were given by the Conductor and are not yet in `sprint/decision-log.md`.
+- One new finding is recorded as a ⚠️ Assumption on the budget-wipe ticket, not raised as a decision (D14): in the rare mid-session corruption case, the D19 refresh after a refused delete shows readable defaults, so the item disappears from view although it is still stored. C4 stays true.

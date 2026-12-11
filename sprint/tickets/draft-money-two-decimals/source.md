@@ -1,0 +1,1 @@
+Opened 2026-12-11 (Jeremy), found by QA on "Budget cost totals empty when scenes live under acts". Proposed lane: Maintenance (lane owner to confirm). Money displays without two decimal places, for example "$39.5" for 39.50 in the Production Budget header and Departments tab. Show currency with two decimals everywhere.

@@ -81,26 +81,44 @@ Note for the fold: Business Rule 9 in `ticket.md` still says the message wording
 ❓ Gap (data safety, for product-manager to route): other budget writes outside the sync also call the same read and save its empty result over the whole record: adding, editing or deleting a line item, and editing a department budget. A user who sees C3 and then adds a line item by hand could replace every production's saved budget. D9 covers the sync only. Candidate for the brief's guard or its own Bug ticket.
 
 ## C4: Budget save refused, saved budget data can't be read
-- **Where:** Production Budget, toast after **Save & Close** or Auto Allocate while the saved budget data cannot be read and the storage guard refused the write (D10, D12). Replaces "Budget saved" and "Budget split evenly" in that case only
+- **Where:** Production Budget, toast when a save is refused (Business Rules 17 and 18; D10, D12, D15, D17, D18). Replaces these success messages in that case only:
+  - **Save & Close**: "Budget saved" (and the parent screens' "Budget saved" or "Budget updated")
+  - **⚡ Auto Allocate ▾** template menu, any template: `Applied "{template}" template` (D15). This menu is the only Auto Allocate a user can click. One C4 per template click, even though it saves several departments
+  - Departments tab, **+ Add Item**, after saving the item: "Budget item added" (D17)
+  - Departments tab, deleting a line item after confirming: "Budget item deleted" (D17)
 - **Reused snippet:** Follows C3 (proposed "Error, saved data unreadable, nothing written"): same opening clause, same closing fact. "Save failed, input kept" checked and not reused: the user's input is not kept (see below), so "Your changes are still here" would be false, and its "Try again" cannot help. "Error, save failed" checked and not reused: its storage-full cause and backup step do not fit
 - **Limit:** One line. 14 words, the same length as C3
 - **Presentation:** `error` toast. No emoji
 - **Text:**
   > Couldn't read the saved budget data, so your changes weren't saved. Nothing was changed.
 - **Placeholders:** None
-- **Fallback text** (only if the build can tell that `saveBudgets()` returned false but not that the guard caused it):
+- **When each line shows (D18):** the main line shows whenever the guard recorded a failed read of the saved budget data when the action ran, whether or not the action got as far as saving. The fallback line shows only when the saved budget data could be read but a save by the template menu, **+ Add Item** or deleting a line item was refused because browser storage is full.
+- **Fallback text:**
   > Couldn't save your budget changes. Nothing was changed.
-- **Why:** Names the same failure as C3, so a user who saw C3 on open connects the two. "Your changes weren't saved" is the honest answer to the user's real question. From the code (read only, 2026-12-11), the edits are not kept anywhere: every field edit in this state was already refused by the guard, **Save & Close** then closes the budget, and Auto Allocate reloads the budget, which shows the default figures again. "Nothing was changed" is the guard's byte-for-byte promise, worded as in C3. "Changes" rather than "edits" so the line also fits Auto Allocate, where the system made the split. It does not name the button, so one line serves both actions. No "try again" and no next step: retrying reads the same unreadable data, and no next step is reliably true today (same reasons as C3).
+- **Why:** Names the same failure as C3, so a user who saw C3 on open connects the two. "Your changes weren't saved" is the honest answer to the user's real question. From the code (read only, 2026-12-11), the edits are not kept anywhere: every field edit in this state was already refused by the guard, and **Save & Close** then closes the budget. "Nothing was changed" is the guard's byte-for-byte promise, worded as in C3. "Changes" rather than "edits" so the line also fits a deletion and a template the system applied. It does not name the button, so one line serves every action. No "try again" and no next step: retrying reads the same unreadable data, and no next step is reliably true today (same reasons as C3).
+
+**Checked for add, delete and template (read only, 2026-12-11): C4 reused unchanged, main line and fallback.** No new line needed. Both sentences hold for all three:
+
+- **Add line item:** `addBudgetItem` reads the unreadable record as empty, builds the item onto a default budget and calls `saveBudgets`, which the guard refuses. The item is not stored and is gone after a reload. "Your changes weren't saved" and "Nothing was changed" are true.
+- **Delete line item:** `deleteBudgetItem` reads the record as empty, finds no budget for the production and returns before any save. The item is not removed from storage. Both sentences are true. "Changes" fits a deletion.
+- **Template menu:** each template calls `updateDepartmentBudget` once per unlocked department; the guard refuses each save. Nothing is stored. Both sentences are true. The template path does not reload the budget, so no sync message can follow it.
+- **Fallback:** true for all three when the saved budget data could be read and the save was refused because browser storage is full, since add, delete and each template department save go through `saveBudgets`.
+
+Per D18 (Business Rule 17), the main line is triggered by the guard's recorded failed read, not by `saveBudgets()` returning false. Under the guard, delete returns before it ever calls `saveBudgets()`, so a check on the save result alone would miss it and leave "Budget item deleted" showing. The same rule applies to **+ Add Item**, the template menu and **Save & Close**.
+
+After C4 on **+ Add Item**, deleting a line item or the template menu, the Production Budget refreshes its figures from the stored budget data (Business Rule 18), so no unsaved item or allocation stays on screen next to "Nothing was changed."
+
+While the saved budget data cannot be read, the Departments and Revenue tabs keep rendering after a total is entered (Business Rule 19), so the template menu, **+ Add Item** and delete stay reachable and can show C4.
 
 ⚠️ Assumption (this ticket would otherwise ship a false result): both screens that open the Production Budget pass an `onSave` that shows its own success toast. `ProductionsView.jsx` line 432 shows "✅ Budget saved" and `ProductionBudgetsFinancialView.jsx` line 174 shows "✅ Budget updated". If **Save & Close** shows C4 and still calls `onSave`, the user sees an error and a success message for the same click. The brief must make sure no success toast from either parent shows when the save was refused (for example, close through `onClose` instead of `onSave` in that case). C4 reads correctly whether the budget closes or stays open.
 
-⚠️ Assumption: C4 shows when the refusal comes from the guard (the saved budget data could not be read). `saveBudgets()` also returns false today when browser storage is full, and then "Couldn't read" would be false. If the build cannot tell the two apart, use the fallback text, which is true in both cases. Noted for "Unreadable budget data may be overwritten with a blank budget": the storage-full case still shows "Budget saved" today.
+`saveBudgets()` also returns false when browser storage is full, and then "Couldn't read" would be false. That is why the storage-full case uses the fallback line only (D18). Noted for "Unreadable budget data may be overwritten with a blank budget": the storage-full case on **Save & Close** still shows "Budget saved" today.
 
 ⚠️ Assumption: **Save & Close** writes nothing itself; field edits save as they are made. C4 on **Save & Close** therefore depends on the guard's recorded failed read, not on a write in the click handler. How the screen learns this is a build detail for the brief.
 
 ⚠️ Assumption (for "Unreadable budget data may be overwritten with a blank budget"): if the saved budget data became unreadable partway through a session (for example, changed in another tab), edits made before that point were saved, and "your changes weren't saved" slightly overstates. Rare; accepted for this ticket.
 
-⚠️ Assumption (for the same related ticket): Auto Allocate does nothing when the total budget is $0. While the saved budget data cannot be read, the total shows the $0 default, so C4 on Auto Allocate appears only after the user types a total first. No copy change needed.
+With a total budget of $0, the template menu keeps today's "Set a total budget first" warning and saves nothing; C4 does not replace it (Business Rule 17). While the saved budget data cannot be read, the total shows the $0 default, so C4 on the template menu appears only after the user types a total first. No copy change needed.
 
 ## Proposed snippets
 - **Name:** Error, save refused, saved data unreadable

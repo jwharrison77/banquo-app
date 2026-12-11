@@ -1,0 +1,41 @@
+{
+  "id": "draft-money-two-decimals",
+  "title": "Money displays without two decimal places",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Intake",
+  "owner": "Conductor",
+  "lane": "Maintenance",
+  "has_ui": "unknown",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 1,
+    "C": 1
+  },
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": null,
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    {
+      "at": "2026-12-11T14:50:00",
+      "stage": "Intake",
+      "note": "Opened from QA finding on Budget cost totals empty when scenes live under acts"
+    },
+    {
+      "at": "2026-12-11T15:20:00",
+      "stage": "Intake",
+      "note": "Lane Maintenance confirmed by Jeremy"
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-11T14:50:00",
+  "updated": "2026-12-11T15:20:00"
+}

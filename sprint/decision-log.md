@@ -195,3 +195,59 @@ Decision: Scope is frozen. Agents log further findings as ⚠️ Assumptions on 
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-11
 ```
+
+```
+Ticket: Budget cost totals empty when scenes live under acts
+Question: Which Auto Allocate do Business Rules 17 and 18 mean: the visible template menu on the Departments tab, or the unused auto-allocate function? (D15, raised by QA under the D14 false-result exception)
+Decision: Option A. The visible "⚡ Auto Allocate ▾" template menu on the Departments tab is the Auto Allocate in Business Rules 17 and 18. When a save is refused it shows C4 instead of `Applied "{template}" template`. The unused auto-allocate function is left alone.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Budget cost totals empty when scenes live under acts
+Question: How should QA findings G8 and M9 be handled? (D16)
+Decision: Both go into the brief as must-not-happen requirements. G8: the Departments or Revenue tab must not go blank after entering a total while the save guard is active. M9: a production with no scenes must not show the previous production's Spent figures in the same session.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Budget cost totals empty when scenes live under acts
+Question: Should the "Budget item added" and "Budget item deleted" messages also stop reporting success when the save is refused? (D17, pulled in under the D14 false-result exception)
+Decision: Yes. When saveBudgets() returns false, "Budget item added" and "Budget item deleted" show C4 instead. Reuse C4 if it fits; otherwise the copywriter writes one line. This removes them from "Unreadable budget data may be overwritten with a blank budget".
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Cross-ticket (not tied to one ticket)
+Question: Money sometimes displays without two decimal places (for example "$39.5"). Fix here or as a separate ticket?
+Decision: New ticket, "Money displays without two decimal places": show currency with two decimals everywhere. Proposed lane Maintenance; lane still to be confirmed by the lane owner.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Budget cost totals empty when scenes live under acts
+Question: Should C4 for item add, delete and the template menu be triggered by the save result or by the guard's recorded failed read? (D18)
+Decision: By the guard's recorded failed read. Deleting an item returns before saving while the guard is active, so the save result would miss it.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Budget cost totals empty when scenes live under acts
+Question: After a refused save, the unsaved item or allocations can stay visible on screen beside C4's "Nothing was changed". Bring this into the ticket? (D19)
+Decision: Yes, under the D14 exception. After any refused save (add, delete, template, Save & Close) the screen reloads its budget state from the service, silently, so it shows only what is stored. No new copy. This comes out of "Unreadable budget data may be overwritten with a blank budget".
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
+
+```
+Ticket: Money displays without two decimal places
+Question: Confirm the lane for this ticket.
+Decision: Maintenance.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-11
+```
