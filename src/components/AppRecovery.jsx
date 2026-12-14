@@ -17,21 +17,21 @@
   const PRODUCTIONS_KEY = 'showsuite_productions';
 
   const COPY = {
-    c1Heading: 'Couldn’t read the saved productions',
-    c1Body1: 'This screen needs them, so it can’t be shown. Nothing was changed or deleted.',
+    c1Heading: 'Couldn\'t read the saved productions',
+    c1Body1: 'This screen needs them, so it can\'t be shown. Nothing was changed or deleted.',
     c1Body2: 'Download a copy of the productions data first, before you restore or reset anything. If you have a backup, use Restore from Backup in Settings, Data Management.',
-    c1Body3: 'Screens that don’t use productions still work from the sidebar.',
-    c3: 'Let the person who manages Banquo for your theatre know. They’ll need to restore the productions.',
+    c1Body3: 'Screens that don\'t use productions still work from the sidebar.',
+    c3: 'Let the person who manages Banquo for your theatre know. They\'ll need to restore the productions.',
     download: 'Download Productions Data',
     tryAgain: 'Try Again',
     c1a: 'Downloaded a copy of the productions data. Nothing in Banquo was changed.',
-    c1b: 'Couldn’t download the productions data. Nothing was changed.',
-    c2Heading: 'Couldn’t show this screen',
+    c1b: 'Couldn\'t download the productions data. Nothing was changed.',
+    c2Heading: 'Couldn\'t show this screen',
     c2Body: 'Something went wrong while loading it. Try again, or use the sidebar to go to another screen.',
     c2BodyNoSidebar: 'Something went wrong while loading it. Try again.',
-    c4: 'Checked again and still couldn’t read the saved productions. Nothing was changed.',
-    c5: 'Still couldn’t show this screen. Other screens are still available from the sidebar.',
-    c5NoSidebar: 'Still couldn’t show this screen.',
+    c4: 'Checked again and still couldn\'t read the saved productions. Nothing was changed.',
+    c5: 'Still couldn\'t show this screen. Other screens are still available from the sidebar.',
+    c5NoSidebar: 'Still couldn\'t show this screen.',
   };
 
   // True when the saved productions can be read (or there are none yet).
@@ -101,6 +101,7 @@
    *   initialStatus: status text to announce on mount (C5 after a failed retry)
    */
   function AppRecoverySurface({ mode, userRole, pathname, onRecover, onRetry, initialStatus }) {
+    const tryAgainRef = useRef(null);
     const role = userRole || currentRole();
     const path = pathname || currentPath();
     const noSidebar = role === 'actor';
@@ -119,7 +120,11 @@
     };
 
     useEffect(() => {
-      if (initialStatus) announce(initialStatus);
+      // After a Try Again that failed again, keep keyboard focus on Try Again.
+      if (initialStatus) {
+        tryAgainRef.current?.focus();
+        announce(initialStatus);
+      }
       return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
     }, []);
 
@@ -178,7 +183,7 @@
               {COPY.download}
             </button>
           )}
-          <button type="button" className={`${showDownload ? 'btn-secondary' : 'btn-primary'} ${buttonBase}`} onClick={handleTryAgain}>
+          <button type="button" ref={tryAgainRef} className={`${showDownload ? 'btn-secondary' : 'btn-primary'} ${buttonBase}`} onClick={handleTryAgain}>
             {COPY.tryAgain}
           </button>
         </div>
@@ -239,7 +244,7 @@
 
       return (
         <AppRecoverySurface
-          key={`${productions ? 'p' : 's'}-${this.state.attempt}`}
+          key={`${this.props.resetKey || ''}-${productions ? 'p' : 's'}-${this.state.attempt}`}
           mode={productions ? 'productions' : 'screen'}
           userRole={userRole}
           pathname={this.props.pathname}

@@ -26,3 +26,9 @@ Built 2026-12-14 from `brief.md` on branch `ticket/productions-unreadable-crash`
 ## Known limits (follow-up ticket)
 
 - About 40 direct reads of `showsuite_productions` are unchanged. Those that throw while rendering now reach the boundary and show C1. Those in click handlers still fail silently with a console error and save nothing.
+
+## Changes after the QA plan review (2026-12-14)
+
+- The surface's key now includes the route path, so moving to another page that also shows C1 starts with an empty status line (QA E9).
+- After a C2 Try Again that fails again, keyboard focus goes back to Try Again instead of dropping to the page (QA G1, A4).
+- Copy uses straight apostrophes, matching the approved copy and the budget ticket's messages.

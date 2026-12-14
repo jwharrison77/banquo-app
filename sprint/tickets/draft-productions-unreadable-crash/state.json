@@ -3,11 +3,11 @@
   "title": "App goes to a black screen when saved productions can't be read",
   "url": null,
   "type": "bug",
-  "stage": "Gate",
+  "stage": "Ready for Dev",
   "owner": "Conductor",
   "lane": "Bug",
   "has_ui": "yes",
-  "skip_prototype": false,
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 6,
@@ -130,9 +130,9 @@
     "drift": "drift.md",
     "ux_spec": "ux-spec.md",
     "copy": "copy.md",
-    "brief": null,
-    "build_notes": null,
-    "qa_plan": null
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -184,9 +184,24 @@
       "at": "2026-12-14T18:30:00",
       "stage": "Gate",
       "note": "Fold of D1, D4, D5, C3 to C5 complete. No open items. Delegated to delivery-orchestrator."
+    },
+    {
+      "at": "2026-12-14T18:40:00",
+      "stage": "Prototype",
+      "note": "Gate passed; brief.md READY FOR BUILD. Prototype skipped; real fix built from brief on ticket/productions-unreadable-crash."
+    },
+    {
+      "at": "2026-12-14T19:05:00",
+      "stage": "QA Plan",
+      "note": "Built. Syntax and service checks pass; no browser in cloud workspace. Delegated to qa."
+    },
+    {
+      "at": "2026-12-14T19:20:00",
+      "stage": "Ready for Dev",
+      "note": "qa-plan.md written. Build adjusted for QA risks E9 and G1/A4 and straight apostrophes. Awaiting manual QA in the Banquo QA Chrome profile."
     }
   ],
   "paused": null,
   "created": "2026-12-14T18:05:00",
-  "updated": "2026-12-14T18:30:00"
+  "updated": "2026-12-14T19:20:00"
 }
