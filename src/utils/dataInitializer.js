@@ -845,6 +845,12 @@ const seedAllDemoData = () => {
 // ─── First-Run Init (skips if data already exists) ───────────────────────────
 
 const initializeSampleData = () => {
+  // Never seed over saved productions that exist but can't be read: seeding would
+  // replace them with demo data. Skip the whole first-run seed in that state.
+  if (localStorage.getItem('showsuite_productions') && window.productionsService?.isReadable && !window.productionsService.isReadable()) {
+    console.warn('📦 Saved productions could not be read. Skipping first-run sample data so nothing is overwritten.');
+    return false;
+  }
   if (localStorage.getItem('showsuite_contacts') && localStorage.getItem('showsuite_productions')) {
     console.log('📦 Sample data already exists. Skipping initialization.');
     return false;

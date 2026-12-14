@@ -439,7 +439,13 @@ function getNavigationTabs(userRole) {
   ];
 }
 
+// Used only if the recovery boundary script failed to load
+const PassThrough = ({ children }) => children;
+
 function App() {
+  // Bumped by Try Again on the Messages recovery surface so App reads productions again
+  const [, setRecoveryTick] = useState(0);
+
   const [appData, setAppData] = useState({
     contacts: [],
     donations: [],
@@ -650,6 +656,11 @@ function App() {
     );
   };
 
+  // Checked on every render, never cached. While the saved productions can't be read,
+  // screens that need them show the recovery surface instead of crashing the app.
+  const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+  const RecoveryBoundary = window.AppErrorBoundary || PassThrough;
+
   // Show escape banner when an admin is viewing the actor portal
   // (role is 'actor' but the stored role before switching was admin/super_admin)
   const isAdminViewingActorPortal = userRole === 'actor';
@@ -788,7 +799,8 @@ function App() {
         </div>}
 
         {/* Scrollable Content */}
-        <main className="flex-1 overflow-y-auto">
+        <main className="flex-1 overflow-y-auto focus:outline-none" tabIndex={-1}>
+          <RecoveryBoundary resetKey={location.pathname} userRole={userRole} pathname={location.pathname}>
           <Switch>
             <Route exact path="/">
               <div className="p-6 max-w-7xl mx-auto">
@@ -893,13 +905,20 @@ function App() {
             </Route>
 
             <Route path="/messages">
-              {window.MessagesView && React.createElement(window.MessagesView, {
+              {!productionsReadable && window.AppRecoverySurface ? (
+                <window.AppRecoverySurface
+                  mode="productions"
+                  userRole={userRole}
+                  pathname={location.pathname}
+                  onRecover={() => setRecoveryTick(t => t + 1)}
+                />
+              ) : productionsReadable && window.MessagesView && React.createElement(window.MessagesView, {
                 currentUser: {
                   id: staffContactId || `user_${userRole}`,
                   name: staffName || userRole,
                   role: userRole,
                 },
-                productions: JSON.parse(localStorage.getItem('showsuite_productions') || '[]'),
+                productions: window.productionsService ? window.productionsService.getAll() : [],
                 userRole,
               })}
             </Route>
@@ -1021,6 +1040,7 @@ function App() {
               )}
             </Route>
           </Switch>
+          </RecoveryBoundary>
         </main>
       </div>
     </div>
