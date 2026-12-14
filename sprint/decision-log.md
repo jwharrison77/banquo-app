@@ -267,3 +267,43 @@ Decision: Backlog Candidate, parked as "Budget Add Item and Delete skip the edit
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-11
 ```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: How much of the app should this ticket fix? About 40 places read productions directly. (D2)
+Decision: Option A, app-level fix only: the App's own productions read, an app-wide recovery surface that shows the productions message when productions are the cause, and the shared productions save refuses to write while the data is unreadable. The ~40 direct reads become one follow-up ticket.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-14
+```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: What should the user be able to do from the "couldn't load your productions" message? (D3)
+Decision: Option B: the message, Try again and a pointer to restore a backup, plus a download of the damaged productions data that writes nothing. No "start fresh" action and no new saved key.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-14
+```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: Confirm the lane and severity for this ticket. (D1)
+Decision: Lane Bug, severity High.
+Decided by: Jeremy (Product Owner and Stakeholder)
+Date: 2026-12-14
+```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: Who should get Download Productions Data and the restore pointer on the "couldn't read the saved productions" message? (D4)
+Decision: Option B. Only staff roles see Download Productions Data and the restore pointer. Actors and donors see C3 in place of the download paragraph, with Try Again as the only button. The limited version shows when the user is signed in as an actor, or on the actor portal or donor portal pages.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-14
+```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: Approve the new copy (C1, C1a, C1b, C2, C3, C4, C5 and the downloaded file name format) and accept the copywriter's and ux-ui's assumptions? (D5)
+Decision: All copy approved as written. The copywriter's and ux-ui's assumptions are accepted and folded into the ticket as rules.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-14
+```

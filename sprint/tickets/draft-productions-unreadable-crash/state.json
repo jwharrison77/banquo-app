@@ -1,0 +1,192 @@
+{
+  "id": "draft-productions-unreadable-crash",
+  "title": "App goes to a black screen when saved productions can't be read",
+  "url": null,
+  "type": "bug",
+  "stage": "Gate",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 6,
+    "C": 6
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane Bug, severity High (B: Critical)",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Bug, severity High.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Scope: A app-level fix only (App read, app-wide recovery surface, productions save refuses while unreadable), ~40 direct reads as follow-up (recommended); B adds inline notices on home screens; C fix all ~40",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "UX, Gate",
+      "status": "answered",
+      "answer": "A: app-level fix only (App read, app-wide recovery surface, productions save refuses while unreadable). The ~40 direct reads become one follow-up ticket.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "D3",
+      "kind": "decision",
+      "text": "Recovery actions: A message, Try again, restore pointer; B adds Download a copy of the damaged data (recommended); C adds Start fresh",
+      "owner": "Product Owner",
+      "blocks": "UX, Copy, Gate",
+      "status": "answered",
+      "answer": "B: message, Try again, restore pointer, plus Download a copy of the damaged data (writes nothing).",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "C1",
+      "kind": "copy",
+      "text": "Productions couldn't be loaded message (depends on D3)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "C2",
+      "kind": "copy",
+      "text": "Generic something went wrong on this screen message",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "D4",
+      "kind": "decision",
+      "text": "Who gets Download Productions Data and the restore pointer: A every role incl. actors and donors; B (recommended) only roles that can open Settings, others see a variant line (copy C3)",
+      "owner": "Product Owner",
+      "blocks": "Copy, Gate",
+      "status": "answered",
+      "answer": "B: only staff roles see Download Productions Data and the restore pointer; actors and donors see C3 with Try Again only.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "C3",
+      "kind": "copy",
+      "text": "Limited C1 line for actors and donors (only if D4 is B)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "C4",
+      "kind": "copy",
+      "text": "Try Again status line, productions still unreadable",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "C5",
+      "kind": "copy",
+      "text": "Try Again status line, screen fails again",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "See copy.md",
+      "answered_by": "copywriter",
+      "answered_on": "2026-12-14"
+    },
+    {
+      "id": "D5",
+      "kind": "decision",
+      "text": "Approve the new copy (C1 to C5) and the copywriter and ux-ui assumptions",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Copy C1 to C5 approved as written; copywriter and ux-ui assumptions accepted.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-14"
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": "drift.md",
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
+    "brief": null,
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    {
+      "at": "2026-12-14T18:05:00",
+      "stage": "Intake",
+      "note": "Folder created from Jeremy's ask in the budget fix thread (QA step P1 crash)"
+    },
+    {
+      "at": "2026-12-14T18:05:00",
+      "stage": "PM",
+      "note": "Delegated to product-manager (draft)"
+    },
+    {
+      "at": "2026-12-14T18:20:00",
+      "stage": "Blocked",
+      "note": "PM draft returned: lane Bug proposed, has UI, D1 to D3 open, C1 and C2 copy needed after D3"
+    },
+    {
+      "at": "2026-12-14T18:10:00",
+      "stage": "Blocked",
+      "note": "D2 (A) and D3 (B) answered by Jeremy ('Fix with download'). C1 and C2 sent to copywriter. D1 still open."
+    },
+    {
+      "at": "2026-12-14T18:15:00",
+      "stage": "PM",
+      "note": "C1, C2 copy returned (plus C1a, C1b). PM fold started."
+    },
+    {
+      "at": "2026-12-14T18:25:00",
+      "stage": "UX",
+      "note": "Fold complete; D4 raised (who gets the download). D1, D4 open, not blocking UX. Delegated to ux-ui."
+    },
+    {
+      "at": "2026-12-14T18:35:00",
+      "stage": "UX",
+      "note": "ux-ui spec complete; C3 to C5 copy requested"
+    },
+    {
+      "at": "2026-12-14T18:45:00",
+      "stage": "Blocked",
+      "note": "C3 to C5 returned. Asked Jeremy D1, D4 and copy approval (D5) in one message."
+    },
+    {
+      "at": "2026-12-14T18:23:00",
+      "stage": "PM",
+      "note": "D1, D4 (B) and D5 answered by Jeremy ('yes'). Fold started."
+    },
+    {
+      "at": "2026-12-14T18:30:00",
+      "stage": "Gate",
+      "note": "Fold of D1, D4, D5, C3 to C5 complete. No open items. Delegated to delivery-orchestrator."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-14T18:05:00",
+  "updated": "2026-12-14T18:30:00"
+}
