@@ -1,0 +1,1 @@
+Found by ux-ui on "Budget cost totals empty when scenes live under acts" (2026-12-11). In DepartmentsBudget.jsx, + Add Item and Delete are not gated on canEditBudget, unlike the template menu and Save & Close. QA found every role that can open the budget can already edit it, so no role is affected today. Backlog Candidate: revisit when roles change.

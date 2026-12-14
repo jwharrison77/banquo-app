@@ -1,0 +1,1 @@
+Split from "Budget cost totals empty when scenes live under acts" (D2, priority: second of the two splits). SetDesignView.jsx fills in empty set data only on the flat production.scenes[] list. Productions built in Scene Builder store scenes under production.acts[].scenes[]. This path writes data, so the risk differs from a read-only total.

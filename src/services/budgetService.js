@@ -26,30 +26,80 @@ const BudgetService = (() => {
         lastUpdated: new Date().toISOString()
     };
 
+    // A fresh, unshared copy. A shallow copy would share `departments` and
+    // `revenue` with the default, so one production's figures leaked into the
+    // next new budget.
+    const createDefaultBudget = () => JSON.parse(JSON.stringify(DEFAULT_BUDGET_STRUCTURE));
+
+    // Storage guard: when the saved budget data can't be read, every save is
+    // refused so a writer can never replace the real data with defaults.
+    let loadFailed = false;
+    let failedSaves = 0;
+
+    const isBudgetSet = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
+
     const loadBudgets = () => {
+        let data;
         try {
-            const data = localStorage.getItem(STORAGE_KEY);
-            return data ? JSON.parse(data) : {};
+            data = localStorage.getItem(STORAGE_KEY);
         } catch (error) {
             console.error('Error loading budgets:', error);
+            loadFailed = true;
+            return {};
+        }
+        if (data === null) {
+            // First use: nothing saved yet is not a failure.
+            loadFailed = false;
+            return {};
+        }
+        try {
+            const parsed = JSON.parse(data);
+            if (!isBudgetSet(parsed)) {
+                throw new Error('Saved budget data is not a set of budgets');
+            }
+            loadFailed = false;
+            return parsed;
+        } catch (error) {
+            console.error('Error loading budgets:', error);
+            loadFailed = true;
             return {};
         }
     };
 
     const saveBudgets = (budgets) => {
+        if (loadFailed) {
+            console.warn('Budget save refused: saved budget data could not be read');
+            failedSaves++;
+            return false;
+        }
         try {
             localStorage.setItem(STORAGE_KEY, JSON.stringify(budgets));
             return true;
         } catch (error) {
             console.error('Error saving budgets:', error);
+            failedSaves++;
             return false;
         }
+    };
+
+    const getStorageStatus = () => ({ loadFailed, failedSaves });
+
+    // The C4 message for a save action, or null if nothing was refused.
+    // Pass getStorageStatus().failedSaves taken before the action.
+    const getRefusedSaveMessage = (failedSavesBefore) => {
+        if (loadFailed) {
+            return "Couldn't read the saved budget data, so your changes weren't saved. Nothing was changed.";
+        }
+        if (failedSaves > failedSavesBefore) {
+            return "Couldn't save your budget changes. Nothing was changed.";
+        }
+        return null;
     };
 
     const getProductionBudget = (productionId) => {
         const budgets = loadBudgets();
         if (!budgets[productionId]) {
-            budgets[productionId] = { ...DEFAULT_BUDGET_STRUCTURE };
+            budgets[productionId] = createDefaultBudget();
             saveBudgets(budgets);
         }
         return budgets[productionId];
@@ -58,7 +108,7 @@ const BudgetService = (() => {
     const updateProductionBudget = (productionId, updates) => {
         const budgets = loadBudgets();
         budgets[productionId] = {
-            ...budgets[productionId],
+            ...(budgets[productionId] || createDefaultBudget()),
             ...updates,
             lastUpdated: new Date().toISOString()
         };
@@ -69,7 +119,7 @@ const BudgetService = (() => {
     const updateDepartmentBudget = (productionId, department, updates) => {
         const budgets = loadBudgets();
         if (!budgets[productionId]) {
-            budgets[productionId] = { ...DEFAULT_BUDGET_STRUCTURE };
+            budgets[productionId] = createDefaultBudget();
         }
 
         budgets[productionId].departments[department] = {
@@ -86,7 +136,7 @@ const BudgetService = (() => {
     const addBudgetItem = (productionId, department, item) => {
         const budgets = loadBudgets();
         if (!budgets[productionId]) {
-            budgets[productionId] = { ...DEFAULT_BUDGET_STRUCTURE };
+            budgets[productionId] = createDefaultBudget();
         }
 
         const newItem = {
@@ -211,132 +261,116 @@ const BudgetService = (() => {
         });
     };
 
+    // Scene Builder stores scenes inside acts. Older productions only have the
+    // flat list, so fall back to it when the acts hold no scenes. Never both.
+    const getProductionScenes = (production) => {
+        const actScenes = (Array.isArray(production.acts) ? production.acts : [])
+            .flatMap(act => (Array.isArray(act?.scenes) ? act.scenes : []));
+        if (actScenes.length > 0) return actScenes;
+        return Array.isArray(production.scenes) ? production.scenes : [];
+    };
+
+    // Returns { budget, outcome, scenesWithCosts }.
+    // outcome: 'budget_unreadable' | 'production_unreadable' | 'not_found' | 'synced'
+    //          | 'save_failed'
+    // Both reads happen before any write; if either fails, nothing is written.
     const syncDepartmentCosts = (productionId) => {
-        const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-        const production = productions.find(p => p.id === productionId);
+        let productions = null;
+        try {
+            const parsed = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+            if (Array.isArray(parsed)) productions = parsed;
+        } catch (error) {
+            console.error('Error reading productions for cost sync:', error);
+        }
 
         const budgets = loadBudgets();
+
+        if (loadFailed) {
+            return { budget: createDefaultBudget(), outcome: 'budget_unreadable', scenesWithCosts: 0 };
+        }
+        if (!productions) {
+            return { budget: budgets[productionId] || createDefaultBudget(), outcome: 'production_unreadable', scenesWithCosts: 0 };
+        }
+
         if (!budgets[productionId]) {
-            budgets[productionId] = { ...DEFAULT_BUDGET_STRUCTURE };
+            budgets[productionId] = createDefaultBudget();
             saveBudgets(budgets);
         }
 
+        const production = productions.find(p => p?.id === productionId);
         if (!production) {
-            return budgets[productionId];
+            return { budget: budgets[productionId], outcome: 'not_found', scenesWithCosts: 0 };
         }
 
-        if (!production.scenes || production.scenes.length === 0) {
-            return budgets[productionId];
+        const scenes = getProductionScenes(production);
+        if (scenes.length === 0) {
+            return { budget: budgets[productionId], outcome: 'synced', scenesWithCosts: 0 };
         }
 
-        const departmentCosts = { lighting: 0, sound: 0, wardrobe: 0, props: 0, set: 0 };
+        // Whole cents, so totals are exact ($0.10 + $0.20 = $0.30).
+        const departmentCents = { lighting: 0, sound: 0, wardrobe: 0, props: 0, set: 0 };
+        const toCents = (value) => Math.round((parseFloat(value) || 0) * 100);
+        let scenesWithCosts = 0;
 
-        production.scenes.forEach((scene, idx) => {
-            // Lighting costs
+        scenes.forEach(scene => {
+            if (!scene) return;
+            let sceneHasCost = false;
+            const addCosts = (dept, list, getCost = item => item?.cost) => {
+                if (!Array.isArray(list)) return;
+                list.forEach(item => {
+                    const cents = toCents(getCost(item));
+                    if (cents > 0) {
+                        departmentCents[dept] += cents;
+                        sceneHasCost = true;
+                    }
+                });
+            };
+
             if (scene.lighting) {
-                if (Array.isArray(scene.lighting.fixtures)) {
-                    scene.lighting.fixtures.forEach(f => {
-                        const cost = parseFloat(f.cost) || 0;
-                        if (cost > 0) { departmentCosts.lighting += cost; }
-                    });
-                }
-                if (Array.isArray(scene.lighting.gels)) {
-                    scene.lighting.gels.forEach(g => {
-                        const cost = parseFloat(g.cost) || 0;
-                        if (cost > 0) { departmentCosts.lighting += cost; }
-                    });
-                }
-                if (Array.isArray(scene.lighting.cues)) {
-                    scene.lighting.cues.forEach(c => {
-                        const cost = parseFloat(c.cost) || 0;
-                        if (cost > 0) { departmentCosts.lighting += cost; }
-                    });
-                }
+                addCosts('lighting', scene.lighting.fixtures);
+                addCosts('lighting', scene.lighting.gels);
+                addCosts('lighting', scene.lighting.cues);
             }
-
-            // Sound costs
             if (scene.sound) {
-                if (Array.isArray(scene.sound.cues)) {
-                    scene.sound.cues.forEach(c => {
-                        const cost = parseFloat(c.cost) || 0;
-                        if (cost > 0) { departmentCosts.sound += cost; }
-                    });
-                }
-                if (Array.isArray(scene.sound.music)) {
-                    scene.sound.music.forEach(t => {
-                        const cost = parseFloat(t.cost) || 0;
-                        if (cost > 0) { departmentCosts.sound += cost; }
-                    });
-                }
-                if (Array.isArray(scene.sound.equipment)) {
-                    scene.sound.equipment.forEach(e => {
-                        const cost = parseFloat(e.cost) || 0;
-                        if (cost > 0) { departmentCosts.sound += cost; }
-                    });
-                }
+                addCosts('sound', scene.sound.cues);
+                addCosts('sound', scene.sound.music);
+                addCosts('sound', scene.sound.equipment);
             }
-
-            // Wardrobe costs
             if (scene.wardrobe) {
-                if (Array.isArray(scene.wardrobe.costumes)) {
-                    scene.wardrobe.costumes.forEach(c => {
-                        const cost = parseFloat(c.cost) || 0;
-                        if (cost > 0) { departmentCosts.wardrobe += cost; }
-                    });
-                }
-                if (Array.isArray(scene.wardrobe.items)) {
-                    scene.wardrobe.items.forEach(i => {
-                        const cost = parseFloat(i.cost) || 0;
-                        if (cost > 0) { departmentCosts.wardrobe += cost; }
-                    });
-                }
+                addCosts('wardrobe', scene.wardrobe.costumes);
+                addCosts('wardrobe', scene.wardrobe.items);
             }
-
-            // Props costs
             if (scene.props) {
-                if (Array.isArray(scene.props.items)) {
-                    scene.props.items.forEach(p => {
-                        const cost = parseFloat(p.cost) || parseFloat(p.Cost) || 0;
-                        if (cost > 0) { departmentCosts.props += cost; }
-                    });
-                }
+                addCosts('props', scene.props.items, p => parseFloat(p?.cost) || parseFloat(p?.Cost) || 0);
+            }
+            if (scene.set) {
+                addCosts('set', scene.set.pieces);
+                addCosts('set', scene.set.elements);
             }
 
-            // Set costs
-            if (scene.set) {
-                if (Array.isArray(scene.set.pieces)) {
-                    scene.set.pieces.forEach(p => {
-                        const cost = parseFloat(p.cost) || 0;
-                        if (cost > 0) { departmentCosts.set += cost; }
-                    });
-                }
-                if (Array.isArray(scene.set.elements)) {
-                    scene.set.elements.forEach(e => {
-                        const cost = parseFloat(e.cost) || 0;
-                        if (cost > 0) { departmentCosts.set += cost; }
-                    });
-                }
-            }
+            if (sceneHasCost) scenesWithCosts++;
         });
 
         // Update spent amounts from scene data
-        Object.entries(departmentCosts).forEach(([dept, cost]) => {
-            if (budgets[productionId].departments[dept]) {
-                const existingItemsCost = (budgets[productionId].departments[dept].items || [])
-                    .reduce((sum, item) => sum + (parseFloat(item.actualCost) || 0), 0);
-
-                if (!budgets[productionId].departments[dept].items?.length) {
-                    budgets[productionId].departments[dept].spent = cost;
-                } else {
-                    budgets[productionId].departments[dept].spent = existingItemsCost + cost;
-                }
+        Object.entries(departmentCents).forEach(([dept, cents]) => {
+            const deptBudget = budgets[productionId].departments?.[dept];
+            if (deptBudget) {
+                const itemsCents = (deptBudget.items || [])
+                    .reduce((sum, item) => sum + toCents(item.actualCost), 0);
+                deptBudget.spent = deptBudget.items?.length
+                    ? (itemsCents + cents) / 100
+                    : cents / 100;
             }
         });
 
         budgets[productionId].lastUpdated = new Date().toISOString();
-        saveBudgets(budgets);
+        const saved = saveBudgets(budgets);
 
-        return budgets[productionId];
+        return {
+            budget: budgets[productionId],
+            outcome: saved ? 'synced' : 'save_failed',
+            scenesWithCosts
+        };
     };
 
     return {
@@ -351,6 +385,8 @@ const BudgetService = (() => {
         calculateBudgetSummary,
         getAllProductionsBudgetSummary,
         syncDepartmentCosts,
+        getStorageStatus,
+        getRefusedSaveMessage,
         DEFAULT_BUDGET_STRUCTURE
     };
 })();

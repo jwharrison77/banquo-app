@@ -29,3 +29,6 @@ banquo-wizard (1)_files/
 
 # Agile Team Flow board (generated)
 board/index.html
+
+# Personal Claude Code settings
+.claude/settings.local.json

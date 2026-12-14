@@ -84,20 +84,43 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
     };
 
     React.useEffect(() => {
-        loadBudget();
+        loadBudget('open');
     }, [production.id]);
 
-    const loadBudget = () => {
+    // Only the sync on open ('open') and Sync Costs ('sync') may show a message.
+    // Every other refresh calls loadBudget() with no mode and stays silent.
+    const showSyncMessage = (result, mode) => {
+        if (!window.showToast || (mode !== 'open' && mode !== 'sync')) return;
+        if (result.outcome === 'budget_unreadable') {
+            window.showToast("Couldn't read the saved budget data, so no costs were synced. Nothing was changed.", 'error');
+        } else if (result.outcome === 'production_unreadable') {
+            window.showToast("Couldn't read this production's scenes, so no costs were synced. Budget figures are unchanged.", 'error');
+        } else if (mode === 'sync' && result.outcome === 'synced') {
+            const count = result.scenesWithCosts;
+            if (count === 1) {
+                window.showToast('Synced costs from 1 scene.', 'success');
+            } else if (count > 1) {
+                window.showToast(`Synced costs from ${count} scenes.`, 'success');
+            } else {
+                window.showToast('No scene costs found. Add costs in a department, such as Props or Lighting, then sync again.', 'info');
+            }
+        }
+    };
+
+    const loadBudget = (mode) => {
+        let result;
         try {
             // Try to sync department costs from scene data
-            const synced = window.budgetService.syncDepartmentCosts(production.id);
-            setBudget(synced);
+            result = window.budgetService.syncDepartmentCosts(production.id);
         } catch (error) {
             console.warn('⚠️ Sync failed, loading budget without sync:', error.message);
             // Load budget anyway even if sync fails
             const budgetData = window.budgetService.getProductionBudget(production.id);
             setBudget(budgetData);
+            return;
         }
+        setBudget(result.budget);
+        showSyncMessage(result, mode);
     };
 
     const handleUpdateTotalBudget = (value) => {
@@ -132,11 +155,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
     };
 
     const handleSyncDepartmentCosts = () => {
-        const updated = window.budgetService.syncDepartmentCosts(production.id);
-        setBudget(updated);
-        if (window.showToast) {
-            window.showToast('✅ Synced costs from scene data', 'success');
-        }
+        loadBudget('sync');
     };
 
     const handleUpdateRevenue = (field, value) => {
@@ -1005,6 +1024,15 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                         {canEditBudget && <button
                             type="button"
                             onClick={() => {
+                                // Edits save as they are made. If saving is blocked,
+                                // say so and close without the parent's success message.
+                                window.budgetService.loadBudgets();
+                                const refused = window.budgetService.getRefusedSaveMessage(window.budgetService.getStorageStatus().failedSaves);
+                                if (refused) {
+                                    if (window.showToast) window.showToast(refused, 'error');
+                                    if (onClose) onClose();
+                                    return;
+                                }
                                 if (onSave) onSave();
                                 if (window.showToast) {
                                     window.showToast('✅ Budget saved', 'success');
