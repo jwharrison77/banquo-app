@@ -175,7 +175,7 @@
         }, 'Cancel'),
         React.createElement('button', {
           type: 'submit',
-          className: 'bg-violet-600 hover:bg-violet-700 text-gray-900 px-4 py-2 rounded'
+          className: 'bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded'
         }, 'Save Campaign')
       )
     );
@@ -288,11 +288,11 @@
         }, 'Edit'),
         React.createElement('button', {
           onClick: onToggleActive,
-          className: 'bg-violet-700 hover:bg-violet-600 text-gray-900 px-3 py-1.5 rounded text-sm flex-1'
+          className: 'bg-violet-700 hover:bg-violet-600 text-white px-3 py-1.5 rounded text-sm flex-1'
         }, campaign.active ? 'Deactivate' : 'Activate'),
         React.createElement('button', {
           onClick: onDelete,
-          className: `bg-red-700 hover:bg-red-600 text-gray-900 px-3 py-1.5 rounded text-sm ${donations.length > 0 ? 'opacity-50 cursor-not-allowed' : ''}`,
+          className: `bg-red-700 hover:bg-red-600 text-white px-3 py-1.5 rounded text-sm ${donations.length > 0 ? 'opacity-50 cursor-not-allowed' : ''}`,
           disabled: donations.length > 0,
           title: donations.length > 0 ? 'Cannot delete campaign with donations' : ''
         }, 'Delete')
@@ -452,7 +452,7 @@
         ),
         React.createElement('button', {
           onClick: () => setShowAddForm(true),
-          className: 'bg-violet-600 hover:bg-violet-700 text-gray-900 px-4 py-2 rounded',
+          className: 'bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded',
           'data-action': 'create-campaign'
         }, '+ Create Campaign')
       ),
@@ -462,21 +462,21 @@
         React.createElement('button', {
           onClick: () => setFilter('all'),
           className: `px-4 py-2 rounded ${filter === 'all'
-            ? 'bg-violet-600 text-gray-900'
+            ? 'bg-violet-600 text-white'
             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`
         }, `All Campaigns (${campaigns.length})`),
         React.createElement('button', {
           onClick: () => setFilter('active'),
           className: `px-4 py-2 rounded ${filter === 'active'
-            ? 'bg-violet-600 text-gray-900'
+            ? 'bg-violet-600 text-white'
             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`
         }, `Active (${campaigns.filter(c => c.active).length})`),
         React.createElement('button', {
           onClick: () => setFilter('completed'),
           className: `px-4 py-2 rounded ${filter === 'completed'
-            ? 'bg-violet-600 text-gray-900'
+            ? 'bg-violet-600 text-white'
             : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
           }`
         }, `Completed (${campaigns.filter(c => !c.active).length})`)

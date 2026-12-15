@@ -208,7 +208,7 @@ const VolunteerReports = ({ userRole='Admin' }) => {
     <div className="p-4 space-y-4 print:p-0" aria-label="Volunteer Reports">
       <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 print:hidden">
         <div>
-          <h1 className="text-xl font-bold text-white vol-page-title">Volunteer Reports</h1>
+          <h1 className="text-xl font-bold text-gray-900 vol-page-title">Volunteer Reports</h1>
           <div className="text-xs vol-page-subtitle mt-1">Generate insights and export data</div>
         </div>
         <div className="flex flex-wrap gap-2 text-[11px]">
@@ -235,7 +235,7 @@ const VolunteerReports = ({ userRole='Admin' }) => {
 
       <div className="bg-white rounded shadow p-4 min-h-[320px] print:shadow-none" aria-label="Report Content">
         <div className="print:block hidden mb-4">
-          <h1 className="text-2xl font-bold text-white">Volunteer Report: {tab}</h1>
+          <h1 className="text-2xl font-bold text-gray-900">Volunteer Report: {tab}</h1>
           <div className="text-sm text-gray-600">Date Range: {start||'All'} to {end||'All'}</div>
           <div className="text-xs text-gray-500 mt-1">Generated: {new Date().toLocaleString()}</div>
         </div>

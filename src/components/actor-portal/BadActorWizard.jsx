@@ -97,7 +97,7 @@ function BadActorWizard({ onClose }) {
 
       {step === 1 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Introduction</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Introduction</div>
           <h2 className="text-3xl font-serif text-gray-900 mb-4">Most actors don't even realize they're doing these.</h2>
           <p className="text-gray-600 mb-6">Eight habits that quietly undercut a performance — and the shift that fixes each one. Go through them honestly. The goal isn't to feel bad about what you find. It's to notice it sooner next time.</p>
           <button type="button" onClick={() => goTo(2)} className="px-7 py-3 iw-btn-crimson text-white rounded-xl font-medium">Begin →</button>
@@ -107,7 +107,7 @@ function BadActorWizard({ onClose }) {
       {signs.map(sign => (
         step === sign.n + 1 && (
           <div key={sign.n}>
-            <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Sign {sign.n} of 8</div>
+            <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Sign {sign.n} of 8</div>
             <h2 className="text-2xl font-serif text-gray-900 mb-4">{sign.title}</h2>
             {sign.bad && (
               <div className="text-gray-700 italic bg-gray-50 border border-gray-200 rounded-2xl p-5 mb-5">{sign.bad}</div>
@@ -125,7 +125,7 @@ function BadActorWizard({ onClose }) {
 
       {step === 9 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>The takeaway</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>The takeaway</div>
           <h2 className="text-3xl font-serif text-gray-900 mb-4">The best actors aren't perfect.</h2>
           <p className="text-xl text-gray-700 mb-7">They simply notice their mistakes sooner.</p>
           <hr className="border-gray-200 mb-7" />
@@ -135,7 +135,7 @@ function BadActorWizard({ onClose }) {
               type="button"
               onClick={restart}
               className="px-7 py-3 bg-white rounded-xl font-medium"
-              style={{ borderColor: 'var(--color-accent-crimson)', borderWidth: '2px', color: 'var(--color-accent-crimson)' }}
+              style={{ borderColor: 'var(--color-accent-crimson)', borderWidth: '2px', color: 'var(--color-accent-text)' }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(139, 26, 43, 0.06)'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
             >↩ Start again</button>

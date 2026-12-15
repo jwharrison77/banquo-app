@@ -87,7 +87,7 @@ function UsersSettings() {
                     <p className="text-sm opacity-75">{activeUsers.length} active</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-lg p-6 text-white">
+                <div className="bg-gradient-to-br from-green-700 to-green-800 rounded-lg shadow-lg p-6 text-white">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-medium opacity-90">Active Seats</h3>
                         <span className="text-3xl">✓</span>
@@ -96,7 +96,7 @@ function UsersSettings() {
                     <p className="text-sm opacity-75">users with access</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg shadow-lg p-6 text-white">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg p-6 text-white">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-medium opacity-90">Pending Invites</h3>
                         <span className="text-3xl">📧</span>

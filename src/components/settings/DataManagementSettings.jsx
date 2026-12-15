@@ -678,7 +678,7 @@ const DataManagementSettings = () => {
             {
               onClick: handleFullBackup,
               disabled: isProcessing,
-              className: 'w-full px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-200 disabled:text-gray-600 text-gray-900 rounded-lg font-medium transition-colors',
+              className: 'w-full px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-200 disabled:text-gray-600 text-white rounded-lg font-medium transition-colors',
               'data-action': 'full-backup'
             },
             isProcessing ? 'Creating Backup...' : '💾 Download Full Backup'
@@ -929,7 +929,7 @@ const DataManagementSettings = () => {
             {
               onClick: handleResetAllData,
               disabled: isProcessing,
-              className: 'px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 text-gray-900 rounded-lg font-medium transition-colors'
+              className: 'px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 text-white rounded-lg font-medium transition-colors'
             },
             '🗑 Reset All Data'
           )
@@ -948,7 +948,7 @@ const DataManagementSettings = () => {
             {
               onClick: handleDeleteDonorData,
               disabled: isProcessing,
-              className: 'px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 text-gray-900 rounded-lg font-medium transition-colors'
+              className: 'px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-gray-200 disabled:text-gray-600 text-white rounded-lg font-medium transition-colors'
             },
             '🗑 Delete Donor Data'
           )
