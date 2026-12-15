@@ -47,11 +47,10 @@ Pop-up colours as the helper records them: red `rgb(220, 38, 38)`, green `rgb(22
 ### Step 0: run the new build (once)
 
 1. After the sidebar focus and contrast runs, keep the server already running on port 8080. In a new Terminal tab in the banquo-app folder: `git fetch origin`, then `git checkout ticket/productions-direct-reads`. If git reports local changes would be overwritten, stop and report it. Start `npx http-server . -p 8080` only if nothing is running on 8080.
-2. Stop any running server with Ctrl+C, then start it again: `npx http-server . -p 8080`.
-3. In the **Banquo QA** Chrome profile, open http://localhost:8080 and press **Cmd+Shift+R** (hard reload, so Chrome doesn't use old files).
-4. Open the Console (**Cmd+Option+J**). If Chrome blocks your first paste, type `allow pasting`, press Enter, then paste again.
-5. Type `typeof window.useProductionsRefusal` and press Enter. It must say `'function'`. If it says `'undefined'`, you're on the old build: repeat steps 1 to 3.
-6. Run `localStorage.setItem('showsuite_user_role','admin')`, then reload. The dashboard shows your productions as usual.
+2. In the **Banquo QA** Chrome profile, open http://localhost:8080 and press **Cmd+Shift+R** (hard reload, so Chrome doesn't use old files).
+3. Open the Console (**Cmd+Option+J**). If Chrome blocks your first paste, type `allow pasting`, press Enter, then paste again.
+4. Type `typeof window.useProductionsRefusal` and press Enter. It must say `'function'`. If it says `'undefined'`, you're on the old build: repeat steps 1 and 2.
+5. Run `localStorage.setItem('showsuite_user_role','admin')`, then reload. The dashboard shows your productions as usual.
 
 Stay in this one browser tab for the whole run. The backup lives in this tab only and is lost if you close it.
 
