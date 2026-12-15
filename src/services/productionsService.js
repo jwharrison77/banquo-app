@@ -7,10 +7,43 @@
       return 'prod_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
     };
 
+    // Reads the saved productions without throwing. A missing or empty value is
+    // readable (no productions yet). Invalid JSON, a value that isn't a list, or
+    // storage that can't be reached is unreadable. Never cached: every call re-reads.
+    const readProductions = () => {
+      let data;
+      try {
+        data = localStorage.getItem(STORAGE_KEY);
+      } catch (e) {
+        return { readable: false, list: null };
+      }
+      if (!data) return { readable: true, list: [] };
+      try {
+        const parsed = JSON.parse(data);
+        return Array.isArray(parsed)
+          ? { readable: true, list: parsed }
+          : { readable: false, list: null };
+      } catch (e) {
+        return { readable: false, list: null };
+      }
+    };
+
     window.productionsService = {
+      // True when the saved productions can be read as a list (or there are none yet).
+      isReadable() {
+        return readProductions().readable;
+      },
+
+      // Throws while the saved productions can't be read, so no screen shows a false
+      // "no productions" state and every write below stops before it saves.
       getAll() {
-        const data = localStorage.getItem(STORAGE_KEY);
-        return data ? JSON.parse(data) : [];
+        const result = readProductions();
+        if (!result.readable) {
+          const error = new Error('Saved productions could not be read');
+          error.name = 'ProductionsUnreadableError';
+          throw error;
+        }
+        return result.list;
       },
 
       getProductionById(id) {
