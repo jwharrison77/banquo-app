@@ -3,8 +3,8 @@
   "title": "Screens that read saved productions on their own don't handle unreadable data",
   "url": null,
   "type": "bug",
-  "stage": "QA Plan",
-  "owner": "qa",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
   "lane": "Bug",
   "has_ui": "yes",
   "skip_prototype": true,
@@ -110,7 +110,7 @@
     "copy": "copy.md",
     "brief": "brief.md",
     "build_notes": "build-notes.md",
-    "qa_plan": null
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -162,9 +162,14 @@
       "at": "2026-12-15T18:40:00",
       "stage": "QA Plan",
       "note": "Fix built locally on ticket/productions-direct-reads (not pushed). Build notes written; cloud checks 44 passed. Delegated to qa."
+    },
+    {
+      "at": "2026-12-15T19:10:00",
+      "stage": "QA Plan",
+      "note": "qa-plan.md and quick run written. qa flagged blur focus gap; fixed in AppRecovery (47 checks pass). Actor calendar Refresh button logged as enhancement suggestion. Waiting on Jeremy's yes to push the branch for his QA run."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:55:00",
-  "updated": "2026-12-15T18:40:00"
+  "updated": "2026-12-15T19:10:00"
 }

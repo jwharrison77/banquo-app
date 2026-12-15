@@ -251,11 +251,16 @@
       return { hasError: true, saveRefused: error?.name === SAVE_REFUSED };
     }
 
-    // Was keyboard focus inside the content that is about to be replaced?
+    // Was keyboard focus inside the content that is about to be replaced? A save that
+    // runs as focus leaves a field fails while focus is between elements (on the page
+    // body), so a blur from inside the content just before counts as inside too.
     getSnapshotBeforeUpdate(prevProps, prevState) {
       if (!prevState.hasError && this.state.hasError) {
         const content = this.contentRef.current;
-        return !!(content && document.activeElement && content.contains(document.activeElement));
+        const active = document.activeElement;
+        if (content && active && content.contains(active)) return true;
+        const betweenElements = !active || active === document.body;
+        return betweenElements && Date.now() - (this.lastBlurInside || 0) < 500;
       }
       return false;
     }
@@ -287,7 +292,11 @@
     render() {
       // display: contents keeps the wrappers out of the layout.
       if (!this.state.hasError) {
-        return <div ref={this.contentRef} style={{ display: 'contents' }}>{this.props.children}</div>;
+        return (
+          <div ref={this.contentRef} style={{ display: 'contents' }} onBlur={() => { this.lastBlurInside = Date.now(); }}>
+            {this.props.children}
+          </div>
+        );
       }
 
       const userRole = this.props.userRole || currentRole();

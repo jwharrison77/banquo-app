@@ -36,11 +36,12 @@ No new files, no new storage keys (`npm run keys` gives the same key list), no `
 ## Differences from the brief
 
 - ⚠️ **Boundary reset moved earlier.** Shipped code cleared the surface in `componentDidUpdate` after a new `resetKey`, which rendered the old surface once more with the new key. With the refused-save toast that would have fired the toast a second time when the user moved to another screen. The reset now happens in `getDerivedStateFromProps`, before render. Same behavior otherwise (checked: failed retry still keeps focus on Try Again with C5, successful retry and navigation still render the screen).
+- ⚠️ **Focus when a save runs as you leave a field.** The QA plan found that a refused blur save runs while focus is between elements (on the page body), so the plain check missed it. The boundary now also counts a blur from inside its content in the last half second as focus inside, so focus still lands on the first recovery button.
 - ⚠️ **Royalties first load left as is.** When `ProductionBudgetManager` opens, its royalty read is already in try/catch and falls back to the production it was opened with, so it shows real values, not an empty form. Only the saves needed the guard. The window can't open while unreadable anyway: **Manage** now hands off, and the production page shows the recovery message.
 - ⚠️ **Financial Manage** keeps its own list lookup after the readability check passes; the check is what decides the hand-off.
 
 ## Checks run in the cloud
 
 - Every changed file compiles with the production Babel settings.
-- Node and jsdom test (React 18, not committed) with the real `productionsService`, `AppRecovery`, `breakEvenService` and `actorsService`: 44 checks passed. Covers missing, empty, `[]`, `{broken`, `{}`, `42` and healthy data; refused save shows C1 in the status line and exactly one error toast; focus moves to the first surface button; stored text stays byte for byte; a display hand-off shows no toast; Try Again recovers once readable; shipped screen-mode retry behavior unchanged.
+- Node and jsdom test (React 18, not committed) with the real `productionsService`, `AppRecovery`, `breakEvenService` and `actorsService`: 47 checks passed. Covers missing, empty, `[]`, `{broken`, `{}`, `42` and healthy data; refused save shows C1 in the status line and exactly one error toast; focus moves to the first surface button, also when the save runs as focus leaves a field, and stays put when focus was outside; stored text stays byte for byte; a display hand-off shows no toast; Try Again recovers once readable; shipped screen-mode retry behavior unchanged.
 - Not run: a real browser click-through. That is the QA plan.
