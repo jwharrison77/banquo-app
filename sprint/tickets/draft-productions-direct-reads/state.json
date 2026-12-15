@@ -3,11 +3,11 @@
   "title": "Screens that read saved productions on their own don't handle unreadable data",
   "url": null,
   "type": "bug",
-  "stage": "Blocked",
+  "stage": "Prototype",
   "owner": "Conductor",
   "lane": "Bug",
   "has_ui": "yes",
-  "skip_prototype": false,
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 5,
@@ -42,10 +42,10 @@
       "text": "Refused save message",
       "owner": "copywriter",
       "blocks": "Gate",
-      "status": "drafted",
-      "answer": "See copy.md; pending Product Owner approval",
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "Approved under D3",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "C2",
@@ -86,10 +86,10 @@
       "text": "Approve C1 copy as written (main text; reload variant not needed)",
       "owner": "Product Owner",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "C1 approved as written; reload variant not used.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "D4",
@@ -97,10 +97,10 @@
       "text": "Props, Set Design and Wardrobe saves (found by ux-ui, not in inventory): fold in with the same pattern (recommended) or follow-up",
       "owner": "Product Owner",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "Include Props, Set Design and Wardrobe saves in this ticket.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     }
   ],
   "files": {
@@ -108,7 +108,7 @@
     "drift": "drift.md",
     "ux_spec": "ux-spec.md",
     "copy": "copy.md",
-    "brief": null,
+    "brief": "brief.md",
     "build_notes": null,
     "qa_plan": null
   },
@@ -142,9 +142,24 @@
       "at": "2026-12-15T17:45:00",
       "stage": "Blocked",
       "note": "ux-ui spec complete, no new copy. Asked Jeremy D3 (approve C1) and D4 (Props, Set Design, Wardrobe saves)."
+    },
+    {
+      "at": "2026-12-15T17:35:00",
+      "stage": "PM",
+      "note": "D3 (C1 approved) and D4 (include Props, Set Design, Wardrobe) answered by Jeremy ('Yes to both'). PM fold."
+    },
+    {
+      "at": "2026-12-15T17:50:00",
+      "stage": "Gate",
+      "note": "PM fold of D3, D4 and ux-spec confirmations complete. Gate passed; brief.md READY FOR BUILD."
+    },
+    {
+      "at": "2026-12-15T17:50:00",
+      "stage": "Prototype",
+      "note": "Prototype skipped; real fix built from brief on ticket/productions-direct-reads."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:55:00",
-  "updated": "2026-12-15T17:45:00"
+  "updated": "2026-12-15T17:50:00"
 }

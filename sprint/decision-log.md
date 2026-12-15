@@ -331,3 +331,19 @@ Decision: Lane Bug, severity Medium. Offered as the default with D2 ("Just say i
 Decided by: Jeremy (Product Owner and Stakeholder)
 Date: 2026-12-15
 ```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Approve the refused save message (C1) as written? (D3)
+Decision: Approved as written: "Couldn't save your change because the saved productions couldn't be read. Nothing was changed." Shown as an error toast and in the recovery surface's status line. The reload variant is not used.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Props, Set Design and Wardrobe save through the shared productions save in click and blur handlers and can show an edit as saved when it was refused. Include them in this ticket or log a follow-up? (D4)
+Decision: Include them in this ticket, with the same refused save pattern and no new copy.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```
