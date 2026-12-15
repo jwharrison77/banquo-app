@@ -32,3 +32,18 @@ Built 2026-12-14 from `brief.md` on branch `ticket/productions-unreadable-crash`
 - The surface's key now includes the route path, so moving to another page that also shows C1 starts with an empty status line (QA E9).
 - After a C2 Try Again that fails again, keyboard focus goes back to Try Again instead of dropping to the page (QA G1, A4).
 - Copy uses straight apostrophes, matching the approved copy and the budget ticket's messages.
+
+## Automated QA results (2026-12-15)
+
+Run by Claude Code on Jeremy's Mac in a fresh headless browser against http://localhost:8080 at 89b0b62.
+
+- Every scriptable row passed except A2.
+- A2 failed: after Enter on a sidebar link, focus goes to the start of the page. The same happens with healthy data (the sidebar redraws on route change), so this fix did not cause it. Jeremy decided to log it separately (D6).
+- Plan corrections, no code change: A7 the Download button in the light theme is dark red with white text, not violet. H9 Select Backup File stays disabled until the overwrite box is ticked. R4 P2 needs a budget already opened once, or the first open saves a new blank budget (normal first use).
+- E8 showed a console error from Scene Builder's own save while productions are unreadable. Covered by the follow-up on the ~40 direct reads.
+- Still manual: A5 VoiceOver, A1 and A7 focus ring look in both themes, A8 real browser zoom, A9, H4 open the downloaded file, H5 Chrome's multiple downloads prompt, R1 and R5 visual look.
+
+## Follow-up candidates
+
+- Keyboard focus jumps to the start of the page after choosing a sidebar link (QA A2, D6). Proposed lane: Accessibility & Polish. Lane to be confirmed by the lane owner.
+- About 40 direct reads of `showsuite_productions` (see Known limits).

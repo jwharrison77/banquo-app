@@ -307,3 +307,11 @@ Decision: All copy approved as written. The copywriter's and ux-ui's assumptions
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-14
 ```
+
+```
+Ticket: App goes to a black screen when saved productions can't be read
+Question: QA row A2 failed: after pressing Enter on a sidebar link, keyboard focus jumps to the start of the page instead of staying on the link. It happens with healthy data too, because the sidebar redraws on every page change. Fix it in this ticket, or log it separately? (D6)
+Decision: Log it separately as its own Accessibility & Polish candidate. This ticket passes QA with A2 accepted as an existing issue.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```

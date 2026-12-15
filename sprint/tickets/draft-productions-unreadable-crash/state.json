@@ -10,7 +10,7 @@
   "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
-    "D": 6,
+    "D": 7,
     "C": 6
   },
   "open_items": [
@@ -123,6 +123,17 @@
       "answer": "Copy C1 to C5 approved as written; copywriter and ux-ui assumptions accepted.",
       "answered_by": "Jeremy",
       "answered_on": "2026-12-14"
+    },
+    {
+      "id": "D6",
+      "kind": "decision",
+      "text": "QA A2 focus jump after sidebar navigation (also happens with healthy data): fix here or log separately",
+      "owner": "Product Owner",
+      "blocks": "none",
+      "status": "answered",
+      "answer": "Log separately as an Accessibility & Polish candidate; A2 accepted as an existing issue for this ticket.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     }
   ],
   "files": {
@@ -199,9 +210,14 @@
       "at": "2026-12-14T19:20:00",
       "stage": "Ready for Dev",
       "note": "qa-plan.md written. Build adjusted for QA risks E9 and G1/A4 and straight apostrophes. Awaiting manual QA in the Banquo QA Chrome profile."
+    },
+    {
+      "at": "2026-12-15T15:31:00",
+      "stage": "Ready for Dev",
+      "note": "Automated QA on Jeremy's Mac: all scriptable rows pass except A2 (existing focus issue). D6: logged separately. Manual look (VoiceOver, themes, zoom, download file) left."
     }
   ],
   "paused": null,
   "created": "2026-12-14T18:05:00",
-  "updated": "2026-12-14T19:20:00"
+  "updated": "2026-12-15T15:31:00"
 }
