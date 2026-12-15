@@ -71,7 +71,7 @@
             x: {
               grid: { color: 'rgba(255,255,255,0.06)' },
               ticks: {
-                color: '#8e8778',
+                color: 'var(--color-text-muted)',
                 callback: (v) => '$' + Math.abs(v).toLocaleString()
               },
               border: { color: 'rgba(255,255,255,0.1)' }
@@ -104,7 +104,7 @@
           fontSize: '11px',
           fontWeight: '600',
           letterSpacing: '0.08em',
-          color: '#8e8778',
+          color: 'var(--color-text-muted)',
           marginBottom: '12px',
           marginTop: 0,
           textTransform: 'uppercase'

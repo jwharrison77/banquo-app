@@ -179,7 +179,7 @@ const VolunteerOpportunitiesManager = ({
       {showListView && (
         <>
           <header className="vol-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <h1 className="text-xl font-bold text-white vol-page-title">Volunteer Opportunities</h1>
+            <h1 className="text-xl font-bold text-gray-900 vol-page-title">Volunteer Opportunities</h1>
             <button onClick={openCreate} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">+ Create New Opportunity</button>
           </header>
 

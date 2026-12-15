@@ -170,7 +170,7 @@ const VolunteerCommunication = ({ userRole='Admin' }) => {
     <div className="p-4 space-y-4" aria-label="Volunteer Communication Tools">
       <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-white vol-page-title">Communication Center</h1>
+          <h1 className="text-xl font-bold text-gray-900 vol-page-title">Communication Center</h1>
           <div className="text-xs vol-page-subtitle mt-1">Compose messages with merge fields</div>
         </div>
       </header>
