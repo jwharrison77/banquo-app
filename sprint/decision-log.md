@@ -315,3 +315,19 @@ Decision: Log it separately as its own Accessibility & Polish candidate. This ti
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-15
 ```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: How much to fix? (D2) A: safety only. B: A plus inline messages on the dashboards, donation forms and portals. C: B plus the remaining screens.
+Decision: Option A, safety only. Every save refuses on purpose and never looks saved, spots that show a false "nothing" show the recovery message instead, clicks that fail say so, and screens that already show the full recovery message stay as they are. C2, C3 and C4 copy are dropped.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Confirm the lane and severity for this ticket. (D1)
+Decision: Lane Bug, severity Medium. Offered as the default with D2 ("Just say if you'd rather have High"); Jeremy answered D2 and kept the default.
+Decided by: Jeremy (Product Owner and Stakeholder)
+Date: 2026-12-15
+```

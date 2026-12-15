@@ -10,7 +10,7 @@
   "skip_prototype": false,
   "tracker_synced": false,
   "next_ids": {
-    "D": 3,
+    "D": 5,
     "C": 5
   },
   "open_items": [
@@ -20,10 +20,10 @@
       "text": "Confirm lane Bug and severity (A Medium, recommended; B High)",
       "owner": "Product Owner and Stakeholder / Project Manager",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "Lane Bug, severity Medium (default kept).",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "D2",
@@ -31,10 +31,10 @@
       "text": "Scope: A safety only (recommended); B adds inline messages on dashboards, Add Donation, donor and actor portals; C adds the rest",
       "owner": "Product Owner and Stakeholder / Project Manager",
       "blocks": "UX, Copy, Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "A: safety only.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "C1",
@@ -42,8 +42,8 @@
       "text": "Refused save message",
       "owner": "copywriter",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
+      "status": "drafted",
+      "answer": "See copy.md; pending Product Owner approval",
       "answered_by": null,
       "answered_on": null
     },
@@ -53,10 +53,10 @@
       "text": "Inline recovery message (only if D2 is B or C)",
       "owner": "copywriter",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "C3",
@@ -64,16 +64,38 @@
       "text": "Donation forms without productions (only if D2 is B or C)",
       "owner": "copywriter",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
     },
     {
       "id": "C4",
       "kind": "copy",
       "text": "Production count can't be worked out (only if D2 is C)",
       "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "D3",
+      "kind": "decision",
+      "text": "Approve C1 copy as written (main text; reload variant not needed)",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "D4",
+      "kind": "decision",
+      "text": "Props, Set Design and Wardrobe saves (found by ux-ui, not in inventory): fold in with the same pattern (recommended) or follow-up",
+      "owner": "Product Owner",
       "blocks": "Gate",
       "status": "open",
       "answer": null,
@@ -83,9 +105,9 @@
   ],
   "files": {
     "ticket": "ticket.md",
-    "drift": null,
-    "ux_spec": null,
-    "copy": null,
+    "drift": "drift.md",
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
     "brief": null,
     "build_notes": null,
     "qa_plan": null
@@ -105,9 +127,24 @@
       "at": "2026-12-15T17:05:00",
       "stage": "Blocked",
       "note": "PM draft returned: lane Bug proposed, has UI, D1 and D2 open; C1 needed under every option, C2 to C4 depend on D2. Asked Jeremy D1 and D2."
+    },
+    {
+      "at": "2026-12-15T17:15:00",
+      "stage": "PM",
+      "note": "D1 (Bug, Medium) and D2 (A, safety only) answered by Jeremy. C2 to C4 dropped. C1 sent to copywriter, then PM fold."
+    },
+    {
+      "at": "2026-12-15T17:30:00",
+      "stage": "UX",
+      "note": "C1 drafted by copywriter; PM fold of D1, D2, C1 complete (C1 pending approval). Delegated to ux-ui."
+    },
+    {
+      "at": "2026-12-15T17:45:00",
+      "stage": "Blocked",
+      "note": "ux-ui spec complete, no new copy. Asked Jeremy D3 (approve C1) and D4 (Props, Set Design, Wardrobe saves)."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:55:00",
-  "updated": "2026-12-15T17:05:00"
+  "updated": "2026-12-15T17:45:00"
 }
