@@ -1,0 +1,113 @@
+{
+  "id": "draft-productions-direct-reads",
+  "title": "Screens that read saved productions on their own don't handle unreadable data",
+  "url": null,
+  "type": "bug",
+  "stage": "Blocked",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": false,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 3,
+    "C": 5
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane Bug and severity (A Medium, recommended; B High)",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Scope: A safety only (recommended); B adds inline messages on dashboards, Add Donation, donor and actor portals; C adds the rest",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "UX, Copy, Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "C1",
+      "kind": "copy",
+      "text": "Refused save message",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "C2",
+      "kind": "copy",
+      "text": "Inline recovery message (only if D2 is B or C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "C3",
+      "kind": "copy",
+      "text": "Donation forms without productions (only if D2 is B or C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "C4",
+      "kind": "copy",
+      "text": "Production count can't be worked out (only if D2 is C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": null,
+    "build_notes": null,
+    "qa_plan": null
+  },
+  "history": [
+    {
+      "at": "2026-12-15T16:55:00",
+      "stage": "Intake",
+      "note": "Folder created from Jeremy's ask (add the follow-up from the productions crash ticket). Conductor inventory in source.md."
+    },
+    {
+      "at": "2026-12-15T16:55:00",
+      "stage": "PM",
+      "note": "Delegated to product-manager (draft)"
+    },
+    {
+      "at": "2026-12-15T17:05:00",
+      "stage": "Blocked",
+      "note": "PM draft returned: lane Bug proposed, has UI, D1 and D2 open; C1 needed under every option, C2 to C4 depend on D2. Asked Jeremy D1 and D2."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-15T16:55:00",
+  "updated": "2026-12-15T17:05:00"
+}
