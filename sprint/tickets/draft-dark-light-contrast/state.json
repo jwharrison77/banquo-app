@@ -1,0 +1,46 @@
+{
+  "id": "draft-dark-light-contrast",
+  "title": "Text is hard to read in dark and light mode across the app",
+  "url": null,
+  "type": "bug",
+  "stage": "QA Plan",
+  "owner": "Conductor",
+  "lane": "Accessibility & Polish",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 2,
+    "C": 1
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane Accessibility & Polish",
+      "owner": "Product Owner",
+      "blocks": "none",
+      "status": "open"
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "brief": "brief.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-15T13:30:00",
+      "stage": "Intake",
+      "note": "Jeremy asked for every dark and light mode contrast issue to be found and fixed"
+    },
+    {
+      "at": "2026-12-15T16:50:00",
+      "stage": "QA Plan",
+      "note": "Built on ticket/dark-light-contrast. Measured 12,548 text pairs: 1,221 failing before, 45 flagged after, all reviewed by hand. qa-plan.md written. Awaiting push and Jeremy's QA."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-15T13:30:00",
+  "updated": "2026-12-15T16:50:00"
+}
