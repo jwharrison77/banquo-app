@@ -1,0 +1,46 @@
+{
+  "id": "draft-sidebar-focus-jump",
+  "title": "Keyboard focus jumps to the top of the page after choosing a sidebar link",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Accessibility & Polish",
+  "has_ui": "no",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 1,
+    "C": 1
+  },
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-15T16:40:00",
+      "stage": "Intake",
+      "note": "Split from App goes to a black screen when saved productions can't be read (QA A2, D6). Added to Jeremy's Tasks list at his ask."
+    },
+    {
+      "at": "2026-12-15T16:55:00",
+      "stage": "Gate",
+      "note": "Ticket and brief written directly in a cloud session (repo agents not available there). Lane from D6. No UI, copy or data change; prototype skipped."
+    },
+    {
+      "at": "2026-12-15T17:00:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/sidebar-focus-jump (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then his QA."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-15T16:40:00",
+  "updated": "2026-12-15T17:00:00"
+}
