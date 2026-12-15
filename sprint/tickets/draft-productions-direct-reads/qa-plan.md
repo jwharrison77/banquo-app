@@ -46,7 +46,7 @@ Pop-up colours as the helper records them: red `rgb(220, 38, 38)`, green `rgb(22
 
 ### Step 0: run the new build (once)
 
-1. In Terminal, in the banquo-app folder: `git fetch origin`, then `git checkout ticket/productions-direct-reads`.
+1. After the sidebar focus and contrast runs, keep the server already running on port 8080. In a new Terminal tab in the banquo-app folder: `git fetch origin`, then `git checkout ticket/productions-direct-reads`. If git reports local changes would be overwritten, stop and report it. Start `npx http-server . -p 8080` only if nothing is running on 8080.
 2. Stop any running server with Ctrl+C, then start it again: `npx http-server . -p 8080`.
 3. In the **Banquo QA** Chrome profile, open http://localhost:8080 and press **Cmd+Shift+R** (hard reload, so Chrome doesn't use old files).
 4. Open the Console (**Cmd+Option+J**). If Chrome blocks your first paste, type `allow pasting`, press Enter, then paste again.
