@@ -3,7 +3,9 @@ const BoardDashboard = () => {
   const [isEditingRunway, setIsEditingRunway] = React.useState(false);
   const [runwayForm, setRunwayForm] = React.useState(runwaySettings);
 
-  const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+  // Throws while the saved productions can't be read, so the recovery surface shows
+  // instead of a board view with no productions (AppRecovery.jsx).
+  const productions = window.productionsService.getAll();
   const donations   = window.donationsService?.loadDonations?.() || [];
   const contacts    = window.contactsService?.loadContacts?.()   || [];
   const atRiskProductions = window.breakEvenService?.getAllAtRisk?.() || [];

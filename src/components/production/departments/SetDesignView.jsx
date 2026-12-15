@@ -209,8 +209,20 @@ function SetDesignView({ production, onSave }) {
   const rentalStatuses = ['Reserved', 'Checked Out', 'In Use', 'Returned', 'Cancelled'];
   const rateTypes = ['daily', 'weekly', 'monthly', 'flat'];
   
+  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+  // Every save below checks first, before it changes anything on screen.
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  const saveRefused = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return true;
+    }
+    return false;
+  };
+
   // Update functions - immediate update (no DB save)
   const handleUpdatePieceImmediate = (actIndex, sceneIndex, pieceId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const pieces = updatedActs[actIndex].scenes[sceneIndex].set?.pieces || [];
     const pieceIndex = pieces.findIndex(p => p.id === pieceId);
@@ -227,6 +239,7 @@ function SetDesignView({ production, onSave }) {
   
   // Update and save to DB
   const handleUpdatePieceAndSave = (actIndex, sceneIndex, pieceId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const pieces = updatedActs[actIndex].scenes[sceneIndex].set?.pieces || [];
     const pieceIndex = pieces.findIndex(p => p.id === pieceId);
@@ -255,6 +268,7 @@ function SetDesignView({ production, onSave }) {
 
   // Add new set piece
   const handleAddPiece = (actIndex, sceneIndex) => {
+    if (saveRefused()) return;
     const newPiece = {
       id: 'set_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9),
       name: '', description: '', type: '', dimensions: '', materials: '',
@@ -288,6 +302,7 @@ function SetDesignView({ production, onSave }) {
   
   // Delete set piece
   const handleDeletePiece = (actIndex, sceneIndex, pieceId) => {
+    if (saveRefused()) return;
     if (!confirm('Delete this set piece? This cannot be undone.')) return;
     
     const updatedActs = [...production.acts];
@@ -620,6 +635,7 @@ function SetDesignView({ production, onSave }) {
   
   const bulkDeletePieces = () => {
     if (selectedPieces.length === 0) return;
+    if (saveRefused()) return;
     if (!confirm(`Delete ${selectedPieces.length} selected set pieces? This cannot be undone.`)) return;
     
     const updatedActs = [...production.acts];

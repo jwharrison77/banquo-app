@@ -91,6 +91,17 @@ function PropsView({ production, onSave, onUpdateScene }) {
 
   const fileInputRef = useRef(null);
 
+  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+  // Every save below checks first, before it changes anything on screen.
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  const saveRefused = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return true;
+    }
+    return false;
+  };
+
   // Toggle selection for a single prop
   const togglePropSelection = (actIndex, sceneIndex, propId) => {
     const key = `${actIndex}:${sceneIndex}:${propId}`;
@@ -137,6 +148,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
   // Bulk delete selected props
   const bulkDeleteProps = () => {
     if (selectedProps.length === 0) return;
+    if (saveRefused()) return;
     
     if (!confirm(`Delete ${selectedProps.length} selected prop${selectedProps.length !== 1 ? 's' : ''}? This cannot be undone.`)) {
       return;
@@ -294,6 +306,10 @@ function PropsView({ production, onSave, onUpdateScene }) {
   const handleFileSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (saveRefused()) {
+      e.target.value = ''; // Reset file input
+      return;
+    }
 
     setImporting(true);
     setImportStatus(null);
@@ -599,6 +615,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
   };
 
   const handleAddProp = (actIndex, sceneIndex) => {
+    if (saveRefused()) return;
     const newProp = {
       id: Date.now(),
       name: '',
@@ -632,6 +649,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
 
   // Immediate update for React state (doesn't save to DB)
   const handleUpdatePropImmediate = (actIndex, sceneIndex, propId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const propsObj = updatedActs[actIndex].scenes[sceneIndex].props || { items: [], notes: '' };
     const items = Array.isArray(propsObj.items) ? [...propsObj.items] : [];
@@ -647,6 +665,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
 
   // Full update that saves to productionsService (for blur/final save)
   const handleUpdatePropAndSave = (actIndex, sceneIndex, propId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const propsObj = updatedActs[actIndex].scenes[sceneIndex].props || { items: [], notes: '' };
     const items = Array.isArray(propsObj.items) ? [...propsObj.items] : [];
@@ -663,6 +682,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
   };
 
   const handleDeleteProp = (actIndex, sceneIndex, propId) => {
+    if (saveRefused()) return;
     if (!confirm('Delete this prop?')) return;
 
     const updatedActs = [...production.acts];

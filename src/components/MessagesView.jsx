@@ -244,18 +244,21 @@ const MessagesView = ({ currentUser, contacts, productions, userRole }) => {
           } else {
             console.log('[handleInvitationResponse] prod cal duplicate — skipped');
           }
-          // Clean up any stale entries written by old code to production.calendar[]
-          try {
-            const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-            const prodIdx = prods.findIndex(p => p.id === inv.productionId);
-            if (prodIdx !== -1 && Array.isArray(prods[prodIdx].calendar)) {
-              const before = prods[prodIdx].calendar.length;
-              prods[prodIdx].calendar = prods[prodIdx].calendar.filter(e => !(e.type === 'audition' && e.invitationThreadId));
-              if (prods[prodIdx].calendar.length !== before) {
-                localStorage.setItem('showsuite_productions', JSON.stringify(prods));
+          // Clean up any stale entries written by old code to production.calendar[].
+          // Skipped on purpose while the saved productions can't be read; the accept still works.
+          if (window.productionsService?.isReadable?.() !== false) {
+            try {
+              const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+              const prodIdx = prods.findIndex(p => p.id === inv.productionId);
+              if (prodIdx !== -1 && Array.isArray(prods[prodIdx].calendar)) {
+                const before = prods[prodIdx].calendar.length;
+                prods[prodIdx].calendar = prods[prodIdx].calendar.filter(e => !(e.type === 'audition' && e.invitationThreadId));
+                if (prods[prodIdx].calendar.length !== before) {
+                  localStorage.setItem('showsuite_productions', JSON.stringify(prods));
+                }
               }
-            }
-          } catch {}
+            } catch {}
+          }
         } catch (e) {
           console.error('[handleInvitationResponse] calendar write failed:', e);
         }

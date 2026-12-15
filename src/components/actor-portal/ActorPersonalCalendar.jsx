@@ -8,8 +8,20 @@ function ActorPersonalCalendar({ actor, onBack }) {
   const [selectedProduction, setSelectedProduction] = useState('all');
   const [showConflictModal, setShowConflictModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  const lastRefreshKeyRef = React.useRef(refreshKey);
 
   useEffect(() => {
+    // A refresh the actor didn't start (refreshKey) keeps the events already shown while
+    // the saved productions can't be read. Opening the calendar or changing the production
+    // filter shows the recovery surface instead of an empty calendar.
+    const backgroundRefresh = lastRefreshKeyRef.current !== refreshKey;
+    lastRefreshKeyRef.current = refreshKey;
+    if (window.productionsService?.isReadable?.() === false) {
+      if (!backgroundRefresh) refuseProductions('display');
+      return;
+    }
     loadActorEvents();
   }, [actor, selectedProduction, refreshKey]);
 
@@ -37,6 +49,8 @@ function ActorPersonalCalendar({ actor, onBack }) {
   };
 
   const loadActorEvents = () => {
+    // Unreadable: keep the events already shown rather than empty the calendar.
+    if (window.productionsService?.isReadable?.() === false) return;
     try {
       // Load all productions
       const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');

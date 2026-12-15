@@ -3,8 +3,8 @@
   "title": "Screens that read saved productions on their own don't handle unreadable data",
   "url": null,
   "type": "bug",
-  "stage": "Prototype",
-  "owner": "Conductor",
+  "stage": "QA Plan",
+  "owner": "qa",
   "lane": "Bug",
   "has_ui": "yes",
   "skip_prototype": true,
@@ -109,7 +109,7 @@
     "ux_spec": "ux-spec.md",
     "copy": "copy.md",
     "brief": "brief.md",
-    "build_notes": null,
+    "build_notes": "build-notes.md",
     "qa_plan": null
   },
   "history": [
@@ -157,9 +157,14 @@
       "at": "2026-12-15T17:50:00",
       "stage": "Prototype",
       "note": "Prototype skipped; real fix built from brief on ticket/productions-direct-reads."
+    },
+    {
+      "at": "2026-12-15T18:40:00",
+      "stage": "QA Plan",
+      "note": "Fix built locally on ticket/productions-direct-reads (not pushed). Build notes written; cloud checks 44 passed. Delegated to qa."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:55:00",
-  "updated": "2026-12-15T17:50:00"
+  "updated": "2026-12-15T18:40:00"
 }

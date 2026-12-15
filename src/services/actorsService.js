@@ -306,8 +306,9 @@
     const actor = getActorById(actorId);
     if (!actor) return null;
 
-    // Get productions this actor is in
-    const productions = safeParseLS('showsuite_productions') || [];
+    // Get productions this actor is in. Throws while the saved productions can't be read,
+    // so a screen shows the recovery surface instead of 0 productions.
+    const productions = window.productionsService?.getAll ? window.productionsService.getAll() : (safeParseLS('showsuite_productions') || []);
     const actorProductions = productions.filter(p =>
       p.characters?.some(char => char.actorId === actorId)
     );

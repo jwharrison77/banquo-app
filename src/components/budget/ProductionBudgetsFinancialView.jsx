@@ -2,6 +2,8 @@ function ProductionBudgetsFinancialView({ userRole }) {
     const [budgetSummaries, setBudgetSummaries] = React.useState([]);
     const [selectedProduction, setSelectedProduction] = React.useState(null);
     const [showBudgetManager, setShowBudgetManager] = React.useState(false);
+    // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+    const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
 
     React.useEffect(() => {
         loadBudgets();
@@ -132,6 +134,7 @@ function ProductionBudgetsFinancialView({ userRole }) {
                                             <button
                                                 type="button"
                                                 onClick={() => {
+                                                    if (window.productionsService?.isReadable?.() === false) { refuseProductions('display'); return; }
                                                     const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
                                                     const prod = productions.find(p => p.id === summary.productionId);
                                                     if (prod) {

@@ -840,7 +840,9 @@ function ContactsHub({ data, userRole }) {
 
       {activeTab === 'actors' && (
         window.ActorAdminRouter
-          ? React.createElement(window.ActorAdminRouter, { userRole: 'Admin' })
+          ? (window.AppErrorBoundary
+              ? React.createElement(window.AppErrorBoundary, null, React.createElement(window.ActorAdminRouter, { userRole: 'Admin' }))
+              : React.createElement(window.ActorAdminRouter, { userRole: 'Admin' }))
           : <div className="text-center py-16" style={{ color: 'var(--color-text-muted)' }}>
               <div className="text-4xl mb-3">🎬</div>
               <p>Actor roster loading…</p>
