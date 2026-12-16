@@ -167,9 +167,14 @@
       "at": "2026-12-15T19:10:00",
       "stage": "QA Plan",
       "note": "qa-plan.md and quick run written. qa flagged blur focus gap; fixed in AppRecovery (47 checks pass). Actor calendar Refresh button logged as enhancement suggestion. Waiting on Jeremy's yes to push the branch for his QA run."
+    },
+    {
+      "at": "2026-12-15T18:06:00",
+      "stage": "Ready for Dev",
+      "note": "Jeremy said 'Push the branch'. Branch pushed (no PR). Waiting on his quick run."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:55:00",
-  "updated": "2026-12-15T19:10:00"
+  "updated": "2026-12-15T18:06:00"
 }
