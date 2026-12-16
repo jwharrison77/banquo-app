@@ -23,3 +23,11 @@ None.
 ## Known limits
 
 - Sidebar links still use the browser's default focus outline, not the design system's gold ring. Unchanged, logged in the ticket.
+
+## QA results (2026-12-16)
+
+Run by Jeremy on his Mac in the Banquo QA Chrome profile at http://localhost:8080, branch `ticket/sidebar-focus-jump` at 34d5d5f (includes the dark and light mode contrast fix from main).
+
+- All 12 rows passed: H1 to H5, E1, E2, A1, A2 and the three regression checks (mouse clicks, collapse and expand, highlight after reload).
+- A2 from "App goes to a black screen when saved productions can't be read" now passes too.
+- QA plan note, no code change: the plan's helper lines left a `qa_backup` copy in that browser's storage. Harmless; remove it with `localStorage.removeItem('qa_backup')`.

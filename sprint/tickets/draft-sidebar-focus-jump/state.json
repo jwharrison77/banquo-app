@@ -38,9 +38,24 @@
       "at": "2026-12-15T17:00:00",
       "stage": "Ready for Dev",
       "note": "Built on ticket/sidebar-focus-jump (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then his QA."
+    },
+    {
+      "at": "2026-12-15T17:11:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed ticket/sidebar-focus-jump at Jeremy's yes."
+    },
+    {
+      "at": "2026-12-16T13:06:00",
+      "stage": "Ready for Dev",
+      "note": "Merged main (contrast fix) cleanly; pushed at Jeremy's yes."
+    },
+    {
+      "at": "2026-12-16T14:25:00",
+      "stage": "Ready for Dev",
+      "note": "Jeremy's QA: all 12 rows passed. Awaiting his yes to open the PR."
     }
   ],
   "paused": null,
   "created": "2026-12-15T16:40:00",
-  "updated": "2026-12-15T17:00:00"
+  "updated": "2026-12-16T14:25:00"
 }
