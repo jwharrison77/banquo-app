@@ -121,7 +121,7 @@ function NotificationBell({ mode, contactId }) {
             {mode === 'personal' ? 'My Notifications' : 'Notifications'}
           </div>
           {notifications.length === 0 ? (
-            <div style={{ padding: '16px', fontSize: '13px', color: '#6b7280' }}>
+            <div style={{ padding: '16px', fontSize: '13px', color: 'var(--color-text-muted)' }}>
               No notifications yet.
             </div>
           ) : notifications.slice(0, 30).map(n => (
@@ -143,10 +143,10 @@ function NotificationBell({ mode, contactId }) {
                   <span>You were invited to <strong>{n.eventTitle}</strong></span>
                 )}
               </div>
-              <div style={{ fontSize: '12px', color: '#6b7280', marginTop: '2px' }}>
+              <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                 {n.productionTitle ? `${n.productionTitle} · ` : ''}{formatEventDate(n.eventDate)}
               </div>
-              <div style={{ fontSize: '11px', color: '#9ca3af', marginTop: '2px' }}>
+              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
                 Invited by {n.invitedByName} · {formatTimestamp(n.createdAt)}
               </div>
             </div>

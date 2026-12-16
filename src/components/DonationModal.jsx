@@ -308,7 +308,7 @@
                     className: 'flex justify-between items-center p-6 border-b border-gray-700'
                 },
                     React.createElement('h2', {
-                        className: 'text-xl font-bold text-white'
+                        className: 'text-xl font-bold text-gray-100'
                     }, `${mode === 'add' ? 'Add Donation for' : 'Edit Donation for'} ${contact.firstName} ${contact.lastName}`),
                     
                     React.createElement('button', {

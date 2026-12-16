@@ -93,7 +93,7 @@ const SmartDropdown = ({ field, value, defaultOptions, onChange, placeholder, di
       className: 'w-full px-3 py-2 rounded-lg text-sm',
       disabled,
       style: {
-        backgroundColor: disabled ? '#f9fafb' : 'var(--color-bg-elevated)',
+        backgroundColor: disabled ? 'var(--color-bg-base)' : 'var(--color-bg-elevated)',
         color: value ? 'var(--color-text-primary)' : 'var(--color-text-muted)',
         border: '1px solid var(--color-border)',
         opacity: disabled ? 0.7 : 1,
@@ -970,14 +970,14 @@ function SceneBuilder({ productionId: propId }) {
                             'span',
                             {
                               className: 'inline-flex items-center gap-1 px-3 py-1 rounded-full text-sm font-medium',
-                              style: { backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-primary)', border: '1px solid var(--color-primary)' }
+                              style: { backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-accent-text)', border: '1px solid var(--color-primary)' }
                             },
                             '🎭 Full Company',
                             React.createElement('button', {
                               type: 'button',
                               onClick: () => !isReadOnly && handleUpdateScene(actIndex, sceneIndex, 'characters', []),
                               disabled: isReadOnly,
-                              style: { background: 'none', border: 'none', cursor: isReadOnly ? 'default' : 'pointer', color: 'var(--color-primary)', marginLeft: '2px' }
+                              style: { background: 'none', border: 'none', cursor: isReadOnly ? 'default' : 'pointer', color: 'var(--color-accent-text)', marginLeft: '2px' }
                             }, '×')
                           )
                         : [
@@ -1293,7 +1293,7 @@ function SceneBuilder({ productionId: propId }) {
                                   className: 'text-xs px-3 py-1 rounded-full font-medium transition-colors',
                                   style: {
                                     backgroundColor: isFullCompany ? 'var(--color-primary-surface)' : 'var(--color-bg-elevated)',
-                                    color: isFullCompany ? 'var(--color-primary)' : 'var(--color-text-secondary)',
+                                    color: isFullCompany ? 'var(--color-accent-text)' : 'var(--color-text-secondary)',
                                     border: '1px solid ' + (isFullCompany ? 'var(--color-primary)' : 'var(--color-border)'),
                                   }
                                 },

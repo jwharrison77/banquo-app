@@ -204,7 +204,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
                 endDate: conflict.date,
                 startTime: conflict.startTime,
                 endTime: conflict.endTime,
-                color: '#ef4444',
+                color: 'var(--color-danger)',
                 allDay: conflict.allDay || false
               });
             }

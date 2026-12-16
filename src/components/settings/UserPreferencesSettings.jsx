@@ -682,7 +682,7 @@ const UserPreferencesSettings = () => {
           {
             onClick: handleSave,
             disabled: !hasChanges,
-            className: 'px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed text-gray-900 rounded-lg font-medium transition-colors'
+            className: 'px-4 py-2 bg-violet-600 hover:bg-violet-700 disabled:bg-gray-200 disabled:text-gray-600 disabled:cursor-not-allowed text-white rounded-lg font-medium transition-colors'
           },
           'Save Preferences'
         )

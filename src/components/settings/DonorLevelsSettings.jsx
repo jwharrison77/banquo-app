@@ -113,7 +113,7 @@
       React.createElement('div', { className: 'col-span-1 flex items-end gap-2' },
         React.createElement('button', {
           type: 'submit',
-          className: 'bg-violet-600 hover:bg-violet-700 text-gray-900 px-4 py-2 rounded flex-1'
+          className: 'bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded flex-1'
         }, 'Save'),
         React.createElement('button', {
           type: 'button',
@@ -412,7 +412,7 @@
         ),
         React.createElement('button', {
           onClick: handleAddNew,
-          className: 'bg-violet-600 hover:bg-violet-700 text-gray-900 px-4 py-2 rounded',
+          className: 'bg-violet-600 hover:bg-violet-700 text-white px-4 py-2 rounded',
           'data-action': 'add-donor-level'
         }, '+ Add New Level')
       ),

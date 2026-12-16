@@ -185,14 +185,14 @@ function ActorRoster({ onViewActor, onAddActor }) {
             )}
             {/* Hover overlay — empty state */}
             {!primaryHeadshot && (
-              <div className="absolute inset-0 bg-black bg-opacity-50 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+              <div className="absolute inset-0 bg-black bg-opacity-60 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                 <span className="text-white text-lg leading-none">📷</span>
                 <span className="text-white text-xs font-medium mt-1">Add Photo</span>
               </div>
             )}
             {/* Hover overlay — has headshot */}
             {primaryHeadshot && (
-              <div className="absolute inset-0 bg-black bg-opacity-40 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
+              <div className="absolute inset-0 bg-black bg-opacity-60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-150">
                 <span className="text-white text-xs font-medium">Change</span>
               </div>
             )}

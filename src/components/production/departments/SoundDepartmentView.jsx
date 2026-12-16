@@ -261,7 +261,7 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
                                   'span',
                                   {
                                     className: 'text-xs px-2 py-0.5 rounded-full',
-                                    style: { backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-primary)', border: '1px solid var(--color-primary)' }
+                                    style: { backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-accent-text)', border: '1px solid var(--color-primary)' }
                                   },
                                   '🎭 Full Company'
                                 )
@@ -400,16 +400,16 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
     React.createElement(window.GhostLightLogo, { size: 40, opacity: 0.25, style: { position: 'absolute', right: '24px', bottom: '24px', pointerEvents: 'none' } }),
     React.createElement('div', { style: { marginBottom: '32px' } },
       React.createElement(window.GhostLightLogo, { size: 56, withWordmark: true, style: { marginBottom: '8px' } }),
-      React.createElement('p', { style: { color: 'var(--color-text-muted)', fontSize: '14px', margin: '0' } }, 'Planned GhostLight tools for this department. Not available yet.')
+      React.createElement('p', { style: { color: '#cfc6b3', fontSize: '14px', margin: '0' } }, 'Planned GhostLight tools for this department. Not available yet.')
     ),
     React.createElement(
       'div',
       { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(260px, 1fr))', gap: '20px' } },
       ghostLightFeatures.map((feature, i) =>
         React.createElement('div', { key: i, style: { background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '24px', position: 'relative' } },
-          React.createElement('h3', { style: { fontSize: '15px', fontWeight: '600', color: 'var(--color-text-primary)', marginBottom: '8px', marginTop: '0', paddingRight: '32px' } }, feature.title),
-          React.createElement('p', { style: { fontSize: '13px', color: 'var(--color-text-muted)', lineHeight: '1.5', marginBottom: '16px', marginTop: '0' } }, feature.desc),
-          React.createElement('span', { style: { display: 'inline-block', padding: '3px 10px', background: 'rgba(201,161,74,0.12)', border: '1px solid rgba(201,161,74,0.35)', borderRadius: '20px', fontSize: '11px', fontWeight: '500', color: 'var(--color-accent-gold)', letterSpacing: '0.5px' } }, 'Coming Soon'),
+          React.createElement('h3', { style: { fontSize: '15px', fontWeight: '600', color: '#f4ede2', marginBottom: '8px', marginTop: '0', paddingRight: '32px' } }, feature.title),
+          React.createElement('p', { style: { fontSize: '13px', color: '#cfc6b3', lineHeight: '1.5', marginBottom: '16px', marginTop: '0' } }, feature.desc),
+          React.createElement('span', { style: { display: 'inline-block', padding: '3px 10px', background: 'rgba(201,161,74,0.12)', border: '1px solid rgba(201,161,74,0.35)', borderRadius: '20px', fontSize: '11px', fontWeight: '500', color: '#c9a14a', letterSpacing: '0.5px' } }, 'Coming Soon'),
           React.createElement(window.GhostLightLogo, { size: 28, opacity: 0.25, style: { position: 'absolute', bottom: '10px', right: '10px' } })
         )
       )

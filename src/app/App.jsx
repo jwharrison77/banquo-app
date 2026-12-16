@@ -11,22 +11,22 @@ function WizardPreviewEditForm({ data, onSave, onCancel }) {
   return (
     <div className="space-y-4 max-w-md">
       <div>
-        <label className="block text-sm font-medium mb-1" style={{ color: '#374151' }}>First name</label>
+        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>First name</label>
         <input type="text" className="border rounded px-3 py-2 w-full" value={formData.firstName}
           onChange={(e) => setFormData({ ...formData, firstName: e.target.value })} />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1" style={{ color: '#374151' }}>Last name</label>
+        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>Last name</label>
         <input type="text" className="border rounded px-3 py-2 w-full" value={formData.lastName}
           onChange={(e) => setFormData({ ...formData, lastName: e.target.value })} />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1" style={{ color: '#374151' }}>Email</label>
+        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>Email</label>
         <input type="email" className="border rounded px-3 py-2 w-full" value={formData.email}
           onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
       </div>
       <div>
-        <label className="block text-sm font-medium mb-1" style={{ color: '#374151' }}>Location</label>
+        <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>Location</label>
         <input type="text" className="border rounded px-3 py-2 w-full" value={formData.artistLocation}
           onChange={(e) => setFormData({ ...formData, artistLocation: e.target.value })} />
       </div>
@@ -164,7 +164,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
     if (portalView === 'wizard-edit' && isWizardPreview) {
       return (
         <div style={{ padding: '32px' }}>
-          <h2 className="text-xl font-bold mb-4" style={{ color: '#1a1a1a' }}>Edit your submission</h2>
+          <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text-primary)' }}>Edit your submission</h2>
           <WizardPreviewEditForm
             data={wizardPreviewData || {}}
             onSave={(updated) => {
@@ -256,7 +256,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
                 <span>{item.icon} {item.label}</span>
                 {item.id === 'messages' && actorUnreadCount > 0 && (
                   <span style={{
-                    backgroundColor: '#ef4444', color: '#fff',
+                    backgroundColor: '#dc2626', color: '#fff',
                     fontSize: '10px', fontWeight: 700,
                     padding: '1px 5px', borderRadius: '99px', minWidth: '16px', textAlign: 'center',
                   }}>
@@ -637,7 +637,10 @@ function App() {
   const navTabs = getNavigationTabs(userRole);
   const settingsItem = { id: 'settings', label: 'Settings', icon: '⚙️', path: '/settings' };
 
-  const NavLink = ({ item }) => {
+  // A plain render helper, not a component. A component defined inside App is a new type on
+  // every render, so React would rebuild every sidebar link on each page change and the link
+  // a keyboard user just pressed would lose focus.
+  const renderNavLink = (item) => {
     const isActive = currentView === item.id;
     if (sidebarCollapsed) {
       return (
@@ -761,15 +764,13 @@ function App() {
         {/* Main Navigation Items */}
         <nav className="flex-1 overflow-y-auto py-4">
           <div className="space-y-1 px-2">
-            {navTabs.map(item => (
-              <NavLink key={item.id} item={item} />
-            ))}
+            {navTabs.map(item => renderNavLink(item))}
           </div>
         </nav>
 
         {/* Settings — always at bottom */}
         <div className="px-2 pb-2 flex-shrink-0">
-          <NavLink item={settingsItem} />
+          {renderNavLink(settingsItem)}
         </div>
 
         {/* Footer — role indicator */}
