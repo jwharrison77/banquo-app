@@ -619,7 +619,10 @@ function App() {
   const navTabs = getNavigationTabs(userRole);
   const settingsItem = { id: 'settings', label: 'Settings', icon: '⚙️', path: '/settings' };
 
-  const NavLink = ({ item }) => {
+  // A plain render helper, not a component. A component defined inside App is a new type on
+  // every render, so React would rebuild every sidebar link on each page change and the link
+  // a keyboard user just pressed would lose focus.
+  const renderNavLink = (item) => {
     const isActive = currentView === item.id;
     if (sidebarCollapsed) {
       return (
@@ -743,15 +746,13 @@ function App() {
         {/* Main Navigation Items */}
         <nav className="flex-1 overflow-y-auto py-4">
           <div className="space-y-1 px-2">
-            {navTabs.map(item => (
-              <NavLink key={item.id} item={item} />
-            ))}
+            {navTabs.map(item => renderNavLink(item))}
           </div>
         </nav>
 
         {/* Settings — always at bottom */}
         <div className="px-2 pb-2 flex-shrink-0">
-          <NavLink item={settingsItem} />
+          {renderNavLink(settingsItem)}
         </div>
 
         {/* Footer — role indicator */}
