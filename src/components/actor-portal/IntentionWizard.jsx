@@ -93,7 +93,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 1 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 1 of 8 — The foundation</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 1 of 8 — The foundation</div>
           <h2 className="text-3xl font-serif text-gray-900 mb-4">Emotion follows intention.</h2>
           <p className="text-gray-600 mb-5">Human behavior doesn't begin with feeling. It begins somewhere else entirely.</p>
           <ul className="mb-6 space-y-0">
@@ -110,7 +110,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 2 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 2 of 8 — The same words</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 2 of 8 — The same words</div>
           <div className="text-center italic text-2xl text-gray-900 bg-gray-50 border border-gray-200 rounded-2xl p-7 mb-6">"I love you."</div>
           <p className="text-gray-600 mb-5">Three words. And yet — how many ways can they be performed?</p>
           <p className="text-xl font-serif text-gray-900 mb-6">Why are there so many different ways to say the same words?</p>
@@ -123,7 +123,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 3 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 3 of 8 — The discovery</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 3 of 8 — The discovery</div>
           <p className="text-gray-600 mb-5">Because <strong className="text-gray-900">words never determine the performance.</strong> The <em>intention</em> behind them does.</p>
           <p className="text-gray-600 mb-4">You can say "I love you" to:</p>
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5">
@@ -158,7 +158,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 4 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 4 of 8 — The insight</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 4 of 8 — The insight</div>
           <p className="text-xl font-serif text-gray-900 mb-6">Same words. Different intentions. Different performances.</p>
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-5 space-y-2.5">
             <p className="text-sm text-gray-600">Great acting doesn't begin with: <em>"How should I feel?"</em></p>
@@ -174,7 +174,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 5 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 5 of 8 — Finding the intention</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 5 of 8 — Finding the intention</div>
           <p className="text-gray-600 mb-4">There is no single <em>right</em> intention waiting to be discovered. There's the most <strong className="text-gray-900">useful</strong> one — the one that makes the scene live.</p>
           <p className="text-gray-600 mb-4">Start here:</p>
           <div className="space-y-2.5 mb-5">
@@ -185,7 +185,7 @@ function IntentionWizard({ onClose }) {
               ['Step 4', 'Test it against the text. A good intention makes the scene harder, not easier — it should create genuine obstacles.'],
             ].map(([label, text]) => (
               <div key={label} className="bg-white border border-gray-200 rounded-xl p-4">
-                <div className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: 'var(--color-accent-crimson)' }}>{label}</div>
+                <div className="text-xs font-semibold uppercase tracking-wide mb-1.5" style={{ color: 'var(--color-accent-text)' }}>{label}</div>
                 <p className="text-sm text-gray-600">{text}</p>
               </div>
             ))}
@@ -200,7 +200,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 6 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 6 of 8 — Tactics</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 6 of 8 — Tactics</div>
           <p className="text-gray-600 mb-4">Intentions don't stay static. You try something — it doesn't work — you try something else.</p>
           <p className="text-sm text-gray-600 mb-3">These are called <strong className="text-gray-900">tactics</strong>: the different ways you pursue the same underlying want.</p>
           <p className="text-sm text-gray-600 mb-5">Say your intention is: <em>"I need her to trust me."</em> You might try:</p>
@@ -232,7 +232,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 7 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 7 of 8 — The "as if" door</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 7 of 8 — The "as if" door</div>
           <p className="text-gray-600 mb-4">If the scene's circumstances feel distant or abstract, run them through an <em>as if.</em></p>
           <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-5">
             <p className="text-sm text-gray-600">You don't need to have been betrayed by a king to play Hamlet. But you've probably known what it feels like when everyone around you is pretending something false is true. Find the bridge from your life to theirs.</p>
@@ -267,7 +267,7 @@ function IntentionWizard({ onClose }) {
           <button type="button" onClick={openDoor} className="px-7 py-3 bg-gray-900 hover:opacity-90 text-white rounded-xl font-medium mb-5">Open the door ✦</button>
           {asifResult && (
             <div className="bg-gray-50 border border-gray-200 rounded-xl p-5 mb-5">
-              <div className="inline-block text-xs font-semibold rounded-full px-3 py-0.5 mb-2.5" style={{ backgroundColor: 'rgba(201, 169, 97, 0.18)', color: 'var(--color-accent-crimson)' }}>Your "as if"</div>
+              <div className="inline-block text-xs font-semibold rounded-full px-3 py-0.5 mb-2.5" style={{ backgroundColor: 'rgba(201, 169, 97, 0.18)', color: 'var(--color-accent-text)' }}>Your "as if"</div>
               <p className="text-lg text-gray-900 italic">{asifResult}</p>
             </div>
           )}
@@ -280,7 +280,7 @@ function IntentionWizard({ onClose }) {
 
       {step === 8 && (
         <div>
-          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-crimson)' }}>Step 8 of 8 — Your practice</div>
+          <div className="text-xs uppercase tracking-wider font-semibold mb-3" style={{ color: 'var(--color-accent-text)' }}>Step 8 of 8 — Your practice</div>
           <p className="text-xl font-serif text-gray-900 mb-6">Every time you approach a line, a scene, a role — work through this sequence.</p>
           <div className="space-y-2.5 mb-6">
             {[
@@ -304,7 +304,7 @@ function IntentionWizard({ onClose }) {
               type="button"
               onClick={restart}
               className="px-7 py-3 bg-white rounded-xl font-medium"
-              style={{ borderColor: 'var(--color-accent-crimson)', borderWidth: '2px', color: 'var(--color-accent-crimson)' }}
+              style={{ borderColor: 'var(--color-accent-crimson)', borderWidth: '2px', color: 'var(--color-accent-text)' }}
               onMouseEnter={e => e.currentTarget.style.backgroundColor = 'rgba(139, 26, 43, 0.06)'}
               onMouseLeave={e => e.currentTarget.style.backgroundColor = 'transparent'}
             >↩ Start again</button>

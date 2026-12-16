@@ -159,11 +159,11 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
 
   const statusBadgeStyle = (status) => {
     const s = (status || '').toLowerCase();
-    if (s === 'running' || s === 'open') return { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)' };
+    if (s === 'running' || s === 'open') return { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--color-success)', border: '1px solid rgba(16, 185, 129, 0.4)' };
     if (s === 'tech week') return { backgroundColor: 'rgba(249, 115, 22, 0.15)', color: '#f97316', border: '1px solid rgba(249, 115, 22, 0.4)' };
     if (s === 'in rehearsal') return { backgroundColor: 'rgba(201, 161, 74, 0.2)', color: '#c9a14a', border: '1px solid rgba(201, 161, 74, 0.5)' };
-    if (s === 'active' || s === 'in production') return { backgroundColor: 'rgba(59, 130, 246, 0.15)', color: '#3b82f6', border: '1px solid rgba(59, 130, 246, 0.4)' };
-    if (s === 'completed') return { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: '#10B981', border: '1px solid rgba(16, 185, 129, 0.4)' };
+    if (s === 'active' || s === 'in production') return { backgroundColor: 'rgba(59, 130, 246, 0.15)', color: 'var(--color-info)', border: '1px solid rgba(59, 130, 246, 0.4)' };
+    if (s === 'completed') return { backgroundColor: 'rgba(16, 185, 129, 0.15)', color: 'var(--color-success)', border: '1px solid rgba(16, 185, 129, 0.4)' };
     if (s === 'planning') return { backgroundColor: 'var(--color-bg-overlay)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' };
     return { backgroundColor: 'var(--color-bg-overlay)', color: 'var(--color-text-secondary)', border: '1px solid var(--color-border)' };
   };
@@ -204,7 +204,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
 
         <div
           className="rounded-lg shadow-lg p-6 cursor-pointer hover:ring-2 hover:ring-yellow-500 hover:ring-offset-1 hover:shadow-xl transition-all duration-150"
-          style={{ background: 'linear-gradient(135deg, #c9a14a, #a07c2e)', color: '#ffffff' }}
+          style={{ background: 'linear-gradient(135deg, #c9a14a, #a07c2e)', color: '#0a0706' }}
           title="January 1 – today. Visit Financial for Fiscal Year view."
           onClick={() => { window.location.hash = '#/financial?view=donations'; }}
         >

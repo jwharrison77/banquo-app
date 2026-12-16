@@ -520,7 +520,7 @@ function CueSheetImportModal({ production, isOpen, onClose, onImportComplete }) 
     ),
     error && React.createElement(
       'div',
-      { style: { color: '#dc2626', fontSize: '0.875rem', marginBottom: '1rem' } },
+      { style: { color: 'var(--color-danger)', fontSize: '0.875rem', marginBottom: '1rem' } },
       error
     ),
     React.createElement(

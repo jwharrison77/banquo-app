@@ -186,7 +186,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                                         }}
                                     >
                                         <span className="font-medium text-sm">{opt.label}</span>
-                                        <span className="block text-xs mt-0.5" style={hintStyle}>{opt.desc}</span>
+                                        <span className="block text-xs mt-0.5" style={{ color: 'var(--color-text-secondary)' }}>{opt.desc}</span>
                                     </button>
                                 );
                             })}
@@ -198,7 +198,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                         <div className="space-y-3 pl-1">
                             <div>
                                 <label className="block text-sm font-medium mb-1" style={labelStyle}>
-                                    Which Production? <span style={{ color: 'var(--color-error, #ef4444)' }}>*</span>
+                                    Which Production? <span style={{ color: 'var(--color-danger)' }}>*</span>
                                 </label>
                                 <select
                                     value={selectedProductionId}
@@ -238,7 +238,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                         <div className="space-y-3 pl-1">
                             <div>
                                 <label className="block text-sm font-medium mb-1" style={labelStyle}>
-                                    Purpose / Restriction <span style={{ color: 'var(--color-error, #ef4444)' }}>*</span>
+                                    Purpose / Restriction <span style={{ color: 'var(--color-danger)' }}>*</span>
                                 </label>
                                 <input
                                     type="text"
@@ -320,7 +320,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                         <button
                             type="submit"
                             className="flex-1 px-4 py-2 rounded-lg font-semibold transition-colors"
-                            style={{ background: 'var(--color-accent-gold)', color: '#1a1209' }}
+                            style={{ background: 'var(--color-accent-gold)', color: 'var(--color-bg-base)' }}
                         >
                             Donate ${amount ? parseFloat(amount).toLocaleString() : '0'}
                         </button>
@@ -350,7 +350,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                     <p className="text-sm opacity-75">{stats.totalDonations} donations</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-green-500 to-green-700 rounded-lg shadow-lg p-6 text-white">
+                <div className="bg-gradient-to-br from-green-700 to-green-800 rounded-lg shadow-lg p-6 text-white">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-medium opacity-90">This Year</h3>
                         <span className="text-3xl">📅</span>
@@ -361,7 +361,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                     <p className="text-sm opacity-75">{stats.yearDonations} donations</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-blue-500 to-blue-700 rounded-lg shadow-lg p-6 text-white">
+                <div className="bg-gradient-to-br from-blue-600 to-blue-800 rounded-lg shadow-lg p-6 text-white">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-medium opacity-90">Upcoming Shows</h3>
                         <span className="text-3xl">🎭</span>
@@ -370,7 +370,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                     <p className="text-sm opacity-75">events to attend</p>
                 </div>
 
-                <div className="bg-gradient-to-br from-yellow-500 to-orange-500 rounded-lg shadow-lg p-6 text-white">
+                <div className="bg-gradient-to-br from-amber-700 to-orange-700 rounded-lg shadow-lg p-6 text-white">
                     <div className="flex items-center justify-between mb-4">
                         <h3 className="text-sm font-medium opacity-90">Donor Status</h3>
                         <span className="text-3xl">⭐</span>

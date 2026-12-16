@@ -695,7 +695,8 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
         >
           <div 
             style={{
-              backgroundColor: 'white',
+              backgroundColor: 'var(--color-bg-surface)',
+              color: 'var(--color-text-primary)',
               borderRadius: '8px',
               boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
               maxWidth: '1200px',
@@ -713,8 +714,8 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
               justifyContent: 'space-between',
               alignItems: 'center',
               padding: '20px',
-              borderBottom: '1px solid #e5e7eb',
-              backgroundColor: '#f9fafb'
+              borderBottom: '1px solid var(--color-border)',
+              backgroundColor: 'var(--color-bg-elevated)'
             }}>
               <h2 style={{fontSize: '24px', fontWeight: 'bold', margin: 0}}>Shift Scheduler</h2>
               <button

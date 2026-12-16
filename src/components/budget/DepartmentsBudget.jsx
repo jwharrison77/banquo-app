@@ -168,7 +168,7 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
         <div className="space-y-6">
             {/* Smart Allocate */}
             {canEditBudget && (
-                <div className="flex items-center justify-between bg-[#fdf5f5] border border-[#e8c5c8] rounded-lg px-4 py-3">
+                <div className="flex items-center justify-between bg-red-50 border border-red-200 rounded-lg px-4 py-3">
                     <div>
                         <span className="text-sm font-medium text-green-900">Smart Allocate</span>
                         <span className="text-xs text-green-700 ml-2">

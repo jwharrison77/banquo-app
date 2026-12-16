@@ -404,7 +404,7 @@ const VolunteerSelfDashboard = () => {
             </div>
             <button
               onClick={() => setLogoutConfirm(true)}
-              className="px-4 py-2 bg-white/20 hover:bg-white/30 rounded-lg transition-colors text-sm"
+              className="px-4 py-2 bg-white/20 hover:bg-white/25 rounded-lg transition-colors text-sm"
             >
               Logout
             </button>

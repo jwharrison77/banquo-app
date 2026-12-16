@@ -230,7 +230,7 @@ function StaffProfileModal({ contact, productions, onClose, onSave }) {
                     <div className="flex flex-wrap items-center gap-1 mt-0.5">
                       {(a.roles?.length > 0 ? a.roles : (a.role ? [a.role] : [])).map(role => (
                         <span key={role} className="text-xs px-2 py-0.5 rounded-full"
-                          style={{ backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-primary)' }}>
+                          style={{ backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-accent-text)' }}>
                           {role}
                         </span>
                       ))}

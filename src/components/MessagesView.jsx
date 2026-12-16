@@ -102,7 +102,7 @@ const InvitationCard = ({ msg, me, onRespond }) => {
               }}
               style={{ flex: 1, padding: '9px', borderRadius: '6px', fontSize: '13px',
                 fontWeight: 600, cursor: 'pointer', border: 'none',
-                backgroundColor: '#065f46', color: '#34d399' }}>
+                backgroundColor: '#065f46', color: '#a7f3d0' }}>
               ✓ Accept
             </button>
             <button type="button"
@@ -477,7 +477,7 @@ const MessagesView = ({ currentUser, contacts, productions, userRole }) => {
                   {getThreadPreview(thread)}
                 </div>
                 {thread.productionTitle && (
-                  <div style={{ fontSize: '10px', color: 'var(--color-primary)', marginTop: '4px' }}>
+                  <div style={{ fontSize: '10px', color: 'var(--color-accent-text)', marginTop: '4px' }}>
                     🎭 {thread.productionTitle}
                   </div>
                 )}
@@ -758,7 +758,7 @@ const ComposeModal = ({ me, contacts, productions, onSend, onClose }) => {
             {recipients.map(r => (
               <span key={r.id} style={{ display: 'inline-flex', alignItems: 'center', gap: '4px',
                 padding: '2px 8px', borderRadius: '99px', fontSize: '12px',
-                backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-primary)',
+                backgroundColor: 'var(--color-primary-surface)', color: 'var(--color-accent-text)',
                 border: '1px solid var(--color-primary)' }}>
                 {r.name}
                 <button type="button" onClick={() => removeRecipient(r.id)}
@@ -842,7 +842,7 @@ const ComposeModal = ({ me, contacts, productions, onSend, onClose }) => {
                 <label style={{ fontSize: '12px', color: 'var(--color-text-muted)' }}>Available Time Slots *</label>
                 <button type="button"
                   onClick={() => setAuditionSlots(s => [...s, { date: '', time: '', duration: 30 }])}
-                  style={{ fontSize: '11px', color: 'var(--color-primary)', background: 'none', border: 'none', cursor: 'pointer' }}>
+                  style={{ fontSize: '11px', color: 'var(--color-accent-text)', background: 'none', border: 'none', cursor: 'pointer' }}>
                   + Add Slot
                 </button>
               </div>
