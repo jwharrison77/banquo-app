@@ -14,8 +14,8 @@ function ActorPersonalCalendar({ actor, onBack }) {
 
   useEffect(() => {
     // A refresh the actor didn't start (refreshKey) keeps the events already shown while
-    // the saved productions can't be read. Opening the calendar or changing the production
-    // filter shows the recovery surface instead of an empty calendar.
+    // the saved productions can't be read. Opening the calendar, changing the production
+    // filter or pressing Refresh (handleRefresh) shows the recovery surface instead.
     const backgroundRefresh = lastRefreshKeyRef.current !== refreshKey;
     lastRefreshKeyRef.current = refreshKey;
     if (window.productionsService?.isReadable?.() === false) {
@@ -24,6 +24,16 @@ function ActorPersonalCalendar({ actor, onBack }) {
     }
     loadActorEvents();
   }, [actor, selectedProduction, refreshKey]);
+
+  // Refresh is something the actor asks for, so while the saved productions can't be read
+  // it shows the recovery surface, the same as changing the production filter.
+  const handleRefresh = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('display');
+      return;
+    }
+    setRefreshKey(k => k + 1);
+  };
 
   useEffect(() => {
     const handler = (e) => {
@@ -655,7 +665,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
 
             {/* Refresh Button */}
             <button
-              onClick={() => setRefreshKey(k => k + 1)}
+              onClick={handleRefresh}
               className="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200"
               title="Refresh calendar events"
             >

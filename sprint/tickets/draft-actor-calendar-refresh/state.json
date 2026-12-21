@@ -1,0 +1,46 @@
+{
+  "id": "draft-actor-calendar-refresh",
+  "title": "Actor calendar Refresh does nothing while saved productions can't be read",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "no",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 1,
+    "C": 1
+  },
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-21T15:25:00",
+      "stage": "Intake",
+      "note": "Follow-up from the productions direct reads QA (E7). Added to Jeremy's Tasks list at his ask."
+    },
+    {
+      "at": "2026-12-21T15:35:00",
+      "stage": "Gate",
+      "note": "Ticket and brief written directly in a cloud session (repo agents not available there). Lane Bug, severity Low as assumptions. No new copy, layout or data change; prototype skipped."
+    },
+    {
+      "at": "2026-12-21T15:40:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/actor-calendar-refresh (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-21T15:25:00",
+  "updated": "2026-12-21T15:40:00"
+}
