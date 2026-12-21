@@ -503,3 +503,25 @@ High (about 70 rows, one developer). Full run about 2 hours, plus E3's repeats.
 - ⚠️ Assumption: in Chrome a mouse click puts keyboard focus on the button or field clicked, so the focus line in `qa.refused` applies to mouse rows too. If only that line fails on a mouse row, repeat the row by keyboard (A1 style) before reporting it.
 - Leaving a field (S14, S25, A3): fixed in the build after code reading flagged it; confirm focus lands on **Download Productions Data** (Business Rule 12).
 - Finding from code reading, to confirm in the run: the actor calendar's **🔄 Refresh** keeps the events on screen with no message while the data is damaged (E7). Possible enhancement for the product-manager, not a failure against the ticket as written.
+
+## QA results (2026-12-21)
+
+Run by Jeremy in the Banquo QA Chrome profile (quick run steps 8 to 19), then by Claude through Claude in Chrome in a second profile with fresh sample data (steps 16, 20, 21, 22 and a healthy save). Branch at 8c9f351 (includes main cf80600).
+
+| Quick run step | Result |
+|---|---|
+| 11 Productions page refused save | Pass (button height FAIL only at browser zoom below 100%; pass at 100%) |
+| 12 Try Again | Pass (title not renamed, focus MAIN) |
+| 13 Scene Builder double click | Pass except focus line; single click recheck ALL PASS. Second click of a double click lands on the surface and takes focus off the button (test artifact) |
+| 14 No second pop-up when moving on | Pass |
+| 15 Props typing (as Props manager) | Pass |
+| 16 Props import (as Props manager, file sent by script) | Pass, no import, no summary, C1 status and one red pop-up, data unchanged, QA Imported Bell not stored. Focus not checked (script, no real focus) |
+| 17 Set Design (as Set manager) | Pass |
+| 18 Break-even | Pass |
+| 19 Contacts Actors tab | Pass on clean recheck (first run caught a refused save left open from step 18) |
+| 20 Manage | Pass, whole Financial page replaced, no pop-up, focus Download Productions Data |
+| 21 Actor portal | Pass, short version, banner stays, no sidebar or Sign out, no "No productions yet" |
+| 22 Actor Try Again | Pass |
+| 23 Healthy save | Pass (QA Letter2 saved, green "Changes saved"); a healthy Set Design add also saved normally |
+
+Notes for follow-up (not failures): the quick run said Props and Set tabs sit under Scenes; they only show for Props or Set managers (fixed in the quick run). After `qa.fixP()` and before Try Again, an app refresh can switch the message to the general "Couldn't show this screen" wording (from the earlier black screen fix). Actor calendar Refresh gives no visible answer while damaged (enhancement suggestion).
