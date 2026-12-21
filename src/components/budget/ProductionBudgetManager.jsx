@@ -4,6 +4,9 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
 
     const BUDGET_ROLES = ['super_admin', 'venue_manager', 'admin', 'client_admin', 'board_member', 'accounting_manager'];
     const canEditBudget = BUDGET_ROLES.includes(localStorage.getItem('showsuite_user_role') || 'admin');
+    // Hands a refused save to the recovery surface (see AppRecovery.jsx).
+    const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+    const productionsUnreadable = () => window.productionsService?.isReadable?.() === false;
 
     const [royalties, setRoyalties] = React.useState(() => {
         try {
@@ -53,13 +56,21 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
     const [beJustSaved, setBeJustSaved] = React.useState(false);
 
     const saveBreakEvenSettings = (updates) => {
+        // Saved productions can't be read: write nothing and say so.
+        if (productionsUnreadable()) { refuseProductions('save'); return; }
         const merged = { ...breakEvenForm, ...updates };
+        let saved;
+        try {
+            saved = window.breakEvenService.saveSettings(production.id, {
+                weeklyRunningCost: parseFloat(merged.weeklyRunningCost) || 0,
+                weeksInRunOverride: merged.weeksInRunOverride != null ? parseFloat(merged.weeksInRunOverride) : null,
+                capitalizationOverride: merged.capitalizationOverride != null ? parseFloat(merged.capitalizationOverride) : null
+            });
+        } catch (error) {
+            if (error?.name === 'ProductionsUnreadableError') { refuseProductions('save'); return; }
+            throw error;
+        }
         setBreakEvenForm(merged);
-        const saved = window.breakEvenService.saveSettings(production.id, {
-            weeklyRunningCost: parseFloat(merged.weeklyRunningCost) || 0,
-            weeksInRunOverride: merged.weeksInRunOverride != null ? parseFloat(merged.weeksInRunOverride) : null,
-            capitalizationOverride: merged.capitalizationOverride != null ? parseFloat(merged.capitalizationOverride) : null
-        });
         if (saved) {
             setBeJustSaved(true);
             window.clearTimeout(window.__breakEvenSavedTimeout);
@@ -68,6 +79,8 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
     };
 
     const saveRoyalties = (updates) => {
+        // Saved productions can't be read: write nothing and say so.
+        if (productionsUnreadable()) { refuseProductions('save'); return; }
         const updated = { ...royalties, ...updates };
         setRoyalties(updated);
         try {

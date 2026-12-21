@@ -6,13 +6,14 @@
  * - "screen" mode for any other display failure
  *
  * Nothing here ever writes to localStorage. The download only reads the stored text.
- * Exposes window.AppRecoverySurface and window.AppErrorBoundary.
+ * Exposes window.AppRecoverySurface, window.AppErrorBoundary, window.productionsReadable
+ * and window.useProductionsRefusal.
  */
 (function (global) {
   'use strict';
 
   const { React } = global;
-  const { useState, useEffect, useRef } = React;
+  const { useState, useEffect, useRef, useCallback } = React;
 
   const PRODUCTIONS_KEY = 'showsuite_productions';
 
@@ -32,9 +33,23 @@
     c4: 'Checked again and still couldn\'t read the saved productions. Nothing was changed.',
     c5: 'Still couldn\'t show this screen. Other screens are still available from the sidebar.',
     c5NoSidebar: 'Still couldn\'t show this screen.',
+    saveRefused: 'Couldn\'t save your change because the saved productions couldn\'t be read. Nothing was changed.',
   };
 
-  // True when the saved productions can be read (or there are none yet).
+  // Error kinds. A refused save carries its own kind so the boundary can say the
+  // change wasn't saved; any other productions failure uses the service's kind.
+  const SAVE_REFUSED = 'ProductionsSaveRefusedError';
+  const UNREADABLE = 'ProductionsUnreadableError';
+
+  const makeProductionsError = (kind) => {
+    const error = new Error(kind === 'save'
+      ? 'Change not saved: saved productions could not be read'
+      : 'Saved productions could not be read');
+    error.name = kind === 'save' ? SAVE_REFUSED : UNREADABLE;
+    return error;
+  };
+
+  // True when the saved productions can be read (or there are none yet). Re-reads every call.
   const productionsReadable = () => {
     try {
       return global.productionsService?.isReadable ? global.productionsService.isReadable() : true;
@@ -42,6 +57,21 @@
       return false;
     }
   };
+
+  /**
+   * Hands a productions failure that happens in a click, change or blur handler to the
+   * nearest AppErrorBoundary. Errors thrown straight from a handler never reach a
+   * boundary, so the error is thrown from a state updater, which runs during render.
+   * refuse('save') for a save that was refused (shows the refused save message),
+   * refuse('display') for anything else that needs productions.
+   */
+  function useProductionsRefusal() {
+    const [, setFailure] = useState(null);
+    return useCallback((kind) => {
+      const error = makeProductionsError(kind);
+      setFailure(() => { throw error; });
+    }, []);
+  }
 
   const currentRole = () => {
     try {
@@ -98,9 +128,12 @@
    *   userRole, pathname: decide the limited and no-sidebar variants
    *   onRecover(): called when Try Again finds things readable again (productions mode)
    *   onRetry(): called by Try Again in screen mode
-   *   initialStatus: status text to announce on mount (C5 after a failed retry)
+   *   initialStatus: status text to announce on mount (C5 after a failed retry, or the
+   *     refused save message)
+   *   focusTryAgain: move focus to Try Again on mount (after a failed retry)
+   *   toast: error toast to send once on mount (the refused save message)
    */
-  function AppRecoverySurface({ mode, userRole, pathname, onRecover, onRetry, initialStatus }) {
+  function AppRecoverySurface({ mode, userRole, pathname, onRecover, onRetry, initialStatus, focusTryAgain, toast }) {
     const tryAgainRef = useRef(null);
     const role = userRole || currentRole();
     const path = pathname || currentPath();
@@ -121,10 +154,9 @@
 
     useEffect(() => {
       // After a Try Again that failed again, keep keyboard focus on Try Again.
-      if (initialStatus) {
-        tryAgainRef.current?.focus();
-        announce(initialStatus);
-      }
+      if (focusTryAgain) tryAgainRef.current?.focus();
+      if (toast) global.showToast?.(toast, 'error');
+      if (initialStatus) announce(initialStatus);
       return () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); };
     }, []);
 
@@ -199,23 +231,48 @@
   class AppErrorBoundary extends React.Component {
     constructor(props) {
       super(props);
-      this.state = { hasError: false, retried: false, attempt: 0 };
+      this.state = { hasError: false, retried: false, attempt: 0, saveRefused: false, resetKey: props.resetKey };
+      this.contentRef = React.createRef();
+      this.surfaceRef = React.createRef();
       this.handleRecover = this.handleRecover.bind(this);
       this.handleRetry = this.handleRetry.bind(this);
     }
 
-    static getDerivedStateFromError() {
-      return { hasError: true };
+    // A new resetKey (the user moved to another screen) clears the surface before it
+    // renders again, so a refused save's toast never repeats on the way out.
+    static getDerivedStateFromProps(props, state) {
+      if (props.resetKey === state.resetKey) return null;
+      return state.hasError
+        ? { resetKey: props.resetKey, hasError: false, retried: false, saveRefused: false }
+        : { resetKey: props.resetKey };
+    }
+
+    static getDerivedStateFromError(error) {
+      return { hasError: true, saveRefused: error?.name === SAVE_REFUSED };
+    }
+
+    // Was keyboard focus inside the content that is about to be replaced? A save that
+    // runs as focus leaves a field fails while focus is between elements (on the page
+    // body), so a blur from inside the content just before counts as inside too.
+    getSnapshotBeforeUpdate(prevProps, prevState) {
+      if (!prevState.hasError && this.state.hasError) {
+        const content = this.contentRef.current;
+        const active = document.activeElement;
+        if (content && active && content.contains(active)) return true;
+        const betweenElements = !active || active === document.body;
+        return betweenElements && Date.now() - (this.lastBlurInside || 0) < 500;
+      }
+      return false;
     }
 
     componentDidCatch(error, info) {
       console.error('[AppErrorBoundary] Screen failed to display:', error, info);
     }
 
-    componentDidUpdate(prevProps, prevState) {
-      if (prevProps.resetKey !== this.props.resetKey && this.state.hasError) {
-        this.setState({ hasError: false, retried: false });
-        return;
+    componentDidUpdate(prevProps, prevState, focusWasInside) {
+      // Focus was in the replaced content: move it to the surface's first button.
+      if (focusWasInside) {
+        this.surfaceRef.current?.querySelector('button')?.focus();
       }
       // A retry that rendered without failing: clear the flag and move focus to main.
       if (prevState.hasError && !this.state.hasError && this.state.retried) {
@@ -225,15 +282,22 @@
     }
 
     handleRecover() {
-      this.setState({ hasError: false, retried: false });
+      this.setState({ hasError: false, retried: false, saveRefused: false });
     }
 
     handleRetry() {
-      this.setState((state) => ({ hasError: false, retried: true, attempt: state.attempt + 1 }));
+      this.setState((state) => ({ hasError: false, retried: true, saveRefused: false, attempt: state.attempt + 1 }));
     }
 
     render() {
-      if (!this.state.hasError) return this.props.children;
+      // display: contents keeps the wrappers out of the layout.
+      if (!this.state.hasError) {
+        return (
+          <div ref={this.contentRef} style={{ display: 'contents' }} onBlur={() => { this.lastBlurInside = Date.now(); }}>
+            {this.props.children}
+          </div>
+        );
+      }
 
       const userRole = this.props.userRole || currentRole();
       const productions = !productionsReadable();
@@ -241,21 +305,30 @@
       if (!productions && this.state.retried) {
         initialStatus = userRole === 'actor' ? COPY.c5NoSidebar : COPY.c5;
       }
+      // A refused save: the status line and one toast say the change wasn't saved.
+      const saveRefused = productions && this.state.saveRefused;
+      if (saveRefused) initialStatus = COPY.saveRefused;
 
       return (
-        <AppRecoverySurface
-          key={`${this.props.resetKey || ''}-${productions ? 'p' : 's'}-${this.state.attempt}`}
-          mode={productions ? 'productions' : 'screen'}
-          userRole={userRole}
-          pathname={this.props.pathname}
-          onRecover={this.handleRecover}
-          onRetry={this.handleRetry}
-          initialStatus={initialStatus}
-        />
+        <div ref={this.surfaceRef} style={{ display: 'contents' }}>
+          <AppRecoverySurface
+            key={`${this.props.resetKey || ''}-${productions ? 'p' : 's'}-${this.state.attempt}`}
+            mode={productions ? 'productions' : 'screen'}
+            userRole={userRole}
+            pathname={this.props.pathname}
+            onRecover={this.handleRecover}
+            onRetry={this.handleRetry}
+            initialStatus={initialStatus}
+            focusTryAgain={!productions && this.state.retried}
+            toast={saveRefused ? COPY.saveRefused : ''}
+          />
+        </div>
       );
     }
   }
 
   global.AppRecoverySurface = AppRecoverySurface;
   global.AppErrorBoundary = AppErrorBoundary;
+  global.productionsReadable = productionsReadable;
+  global.useProductionsRefusal = useProductionsRefusal;
 })(window);

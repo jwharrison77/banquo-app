@@ -91,6 +91,17 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
 
   const fileInputRef = useRef(null);
 
+  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+  // Every save below checks first, before it changes anything on screen.
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  const saveRefused = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return true;
+    }
+    return false;
+  };
+
   // Toggle selection for a single costume
   const toggleCostumeSelection = (actIndex, sceneIndex, costumeId) => {
     const key = `${actIndex}:${sceneIndex}:${costumeId}`;
@@ -137,6 +148,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
   // Bulk delete selected costumes
   const bulkDeleteWardrobe = () => {
     if (selectedWardrobe.length === 0) return;
+    if (saveRefused()) return;
     
     if (!confirm(`Delete ${selectedWardrobe.length} selected costume${selectedWardrobe.length !== 1 ? 's' : ''}? This cannot be undone.`)) {
       return;
@@ -294,6 +306,10 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
   const handleFileSelect = async (e) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (saveRefused()) {
+      e.target.value = ''; // Reset file input
+      return;
+    }
 
     setImporting(true);
     setImportStatus(null);
@@ -599,6 +615,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
   };
 
   const handleAddCostume = (actIndex, sceneIndex) => {
+    if (saveRefused()) return;
     const newCostume = {
       id: Date.now(),
       description: '',
@@ -632,6 +649,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
 
   // Immediate update for React state (doesn't save to DB)
   const handleUpdateCostumeImmediate = (actIndex, sceneIndex, costumeId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const wardrobeObj = updatedActs[actIndex].scenes[sceneIndex].wardrobe || { items: [], notes: '' };
     const items = Array.isArray(wardrobeObj.items) ? [...wardrobeObj.items] : [];
@@ -647,6 +665,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
 
   // Full update that saves to productionsService (for blur/final save)
   const handleUpdateCostumeAndSave = (actIndex, sceneIndex, costumeId, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const wardrobeObj = updatedActs[actIndex].scenes[sceneIndex].wardrobe || { items: [], notes: '' };
     const items = Array.isArray(wardrobeObj.items) ? [...wardrobeObj.items] : [];
@@ -663,6 +682,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
   };
 
   const handleDeleteCostume = (actIndex, sceneIndex, costumeId) => {
+    if (saveRefused()) return;
     if (!confirm('Delete this costume?')) return;
 
     const updatedActs = [...production.acts];

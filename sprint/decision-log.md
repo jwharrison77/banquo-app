@@ -315,3 +315,35 @@ Decision: Log it separately as its own Accessibility & Polish candidate. This ti
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-15
 ```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: How much to fix? (D2) A: safety only. B: A plus inline messages on the dashboards, donation forms and portals. C: B plus the remaining screens.
+Decision: Option A, safety only. Every save refuses on purpose and never looks saved, spots that show a false "nothing" show the recovery message instead, clicks that fail say so, and screens that already show the full recovery message stay as they are. C2, C3 and C4 copy are dropped.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Confirm the lane and severity for this ticket. (D1)
+Decision: Lane Bug, severity Medium. Offered as the default with D2 ("Just say if you'd rather have High"); Jeremy answered D2 and kept the default.
+Decided by: Jeremy (Product Owner and Stakeholder)
+Date: 2026-12-15
+```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Approve the refused save message (C1) as written? (D3)
+Decision: Approved as written: "Couldn't save your change because the saved productions couldn't be read. Nothing was changed." Shown as an error toast and in the recovery surface's status line. The reload variant is not used.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```
+
+```
+Ticket: Screens that read saved productions on their own don't handle unreadable data
+Question: Props, Set Design and Wardrobe save through the shared productions save in click and blur handlers and can show an edit as saved when it was refused. Include them in this ticket or log a follow-up? (D4)
+Decision: Include them in this ticket, with the same refused save pattern and no new copy.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-15
+```

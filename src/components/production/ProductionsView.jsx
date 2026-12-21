@@ -56,6 +56,8 @@ const ProductionsView = () => {
   const userRole = localStorage.getItem('showsuite_user_role') || 'admin';
   const canEditBudget = BUDGET_ROLES.includes(userRole);
   const isDeptManager = DEPT_ROLES.includes(userRole);
+  // Hands a refused save to the recovery surface (see AppRecovery.jsx).
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
 
   const loadProductions = () => {
     const allProductions = window.productionsService.getAll();
@@ -83,6 +85,11 @@ const ProductionsView = () => {
   };
 
   const handleSaveProduction = (updated) => {
+    // Saved productions can't be read: write nothing and say so.
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return;
+    }
     updated.updatedAt = new Date().toISOString();
     const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
     const idx = allProductions.findIndex(p => p.id === updated.id);
@@ -446,6 +453,7 @@ window.ProductionsView = ProductionsView;
 function EditProductionModal({ production, onSave, onClose }) {
   const [title, setTitle] = useState(production.title || '');
   const [localProduction, setLocalProduction] = useState(production);
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -454,6 +462,10 @@ function EditProductionModal({ production, onSave, onClose }) {
   };
 
   const handleCastUpdate = (updatedProduction) => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return;
+    }
     setLocalProduction(updatedProduction);
     window.productionsService?.updateProduction?.(updatedProduction.id, updatedProduction);
   };

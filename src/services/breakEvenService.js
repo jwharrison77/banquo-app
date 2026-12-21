@@ -20,7 +20,18 @@ const BreakEvenService = (() => {
     };
   };
 
+  // Throws ProductionsUnreadableError while the saved productions can't be read, so
+  // callers can tell that apart from "production not found" (null). Never writes then.
+  const assertReadable = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      const error = new Error('Saved productions could not be read');
+      error.name = 'ProductionsUnreadableError';
+      throw error;
+    }
+  };
+
   const saveSettings = (productionId, updates) => {
+    assertReadable();
     try {
       const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
       const idx = productions.findIndex(p => p.id === productionId);
@@ -71,7 +82,9 @@ const BreakEvenService = (() => {
     return { hasData, weeksInRun: weeks, current, scenarios, status };
   };
 
+  // Throws while unreadable, so a screen never shows a missing warning as all clear.
   const getStatusForProduction = (productionId) => {
+    assertReadable();
     try {
       const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
       const production = productions.find(p => p.id === productionId);
@@ -104,7 +117,9 @@ const BreakEvenService = (() => {
     }
   };
 
+  // Throws while unreadable, so the Board Dashboard never says nothing is at risk.
   const getAllAtRisk = () => {
+    assertReadable();
     try {
       const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
       return productions

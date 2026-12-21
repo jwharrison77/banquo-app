@@ -233,7 +233,9 @@ const MentionTextarea = ({ value, onChange, onBlur, placeholder, rows, castMembe
 // logic as the verified console trace. No name-based fallbacks that could misfire.
 const getCastMembers = (production, scene) => {
   const allActors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
-  const allProds = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+  // Throws while the saved productions can't be read, so the recovery surface shows
+  // instead of a cast column built from nothing.
+  const allProds = window.productionsService.getAll();
   const freshProd = allProds.find(p => p.id === production.id) || production;
   const sceneChars = scene?.characters || [];
 
@@ -332,15 +334,25 @@ const pushRehearsalNotes = (production, scene, actIndex, noteText) => {
 function SceneBuilder({ productionId: propId }) {
   const [production, setProduction] = useState(null);
   const [loading, setLoading] = useState(true);
+  // Hands a refused save to the recovery surface (see AppRecovery.jsx).
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  // Checked at every save, never cached. True means the save was refused and nothing was written.
+  const saveRefused = () => {
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return true;
+    }
+    return false;
+  };
   const [draggedActIndex, setDraggedActIndex] = useState(null);
   const [openCharacterSelector, setOpenCharacterSelector] = useState(null); // format: "actIndex-sceneIndex"
   const [newCharInput, setNewCharInput] = useState({}); // keyed by "actIndex-sceneIndex"
   const [castCharacters, setCastCharacters] = useState(() => {
-    try {
-      const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-      const prod = prods.find(p => p.id === (propId || null));
-      return (prod?.characters || []).map(c => c.name).filter(Boolean);
-    } catch { return []; }
+    // Throws while the saved productions can't be read, so the recovery surface shows
+    // instead of an empty cast list.
+    const prods = window.productionsService.getAll();
+    const prod = prods.find(p => p.id === (propId || null));
+    return (prod?.characters || []).map(c => c.name).filter(Boolean);
   });
   const [collapsedScenes, setCollapsedScenes] = useState({}); // format: { "actIndex-sceneIndex": true }
   const [collapsedActs, setCollapsedActs] = useState({}); // format: { actIndex: true }
@@ -478,6 +490,8 @@ function SceneBuilder({ productionId: propId }) {
   // Keep castCharacters in sync with localStorage (updated by Cast List widget)
   useEffect(() => {
     const refresh = () => {
+      // Unreadable: keep the cast list already shown rather than empty it.
+      if (window.productionsService?.isReadable?.() === false) return;
       try {
         const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
         const prod = prods.find(p => p.id === production?.id);
@@ -519,6 +533,7 @@ function SceneBuilder({ productionId: propId }) {
   const id = production.id;
 
   const handleAddAct = () => {
+    if (saveRefused()) return;
     const newAct = { name: 'New Act', scenes: [] };
     const updatedActs = [...(production.acts || []), newAct];
     const updated = { ...production, acts: updatedActs };
@@ -527,6 +542,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleAddScene = (actIndex) => {
+    if (saveRefused()) return;
     const newScene = { name: 'New Scene', location: '', time: '', description: '' };
     const updatedActs = [...production.acts];
     updatedActs[actIndex].scenes = [...(updatedActs[actIndex].scenes || []), newScene];
@@ -536,6 +552,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleUpdateActName = (actIndex, name) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     updatedActs[actIndex] = { ...updatedActs[actIndex], name };
     setProduction({ ...production, acts: updatedActs });
@@ -543,6 +560,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleDeleteAct = (actIndex) => {
+    if (saveRefused()) return;
     const act = production.acts[actIndex];
     const label = act?.name || 'this act';
     const sceneCount = (act?.scenes || []).length;
@@ -556,6 +574,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleUpdateScene = (actIndex, sceneIndex, field, value) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     const scenes = [...(updatedActs[actIndex].scenes || [])];
     scenes[sceneIndex] = { ...scenes[sceneIndex], [field]: value };
@@ -565,6 +584,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleDeleteScene = (actIndex, sceneIndex) => {
+    if (saveRefused()) return;
     const updatedActs = [...production.acts];
     updatedActs[actIndex].scenes = updatedActs[actIndex].scenes.filter((_, i) => i !== sceneIndex);
     setProduction({ ...production, acts: updatedActs });
@@ -572,12 +592,14 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleUpdateProduction = (updates) => {
+    if (saveRefused()) return;
     const updated = { ...production, ...updates };
     setProduction(updated);
     window.productionsService.updateProduction(id, updates);
   };
 
   const saveProduction = (updated) => {
+    if (saveRefused()) return;
     updated.updatedAt = new Date().toISOString();
 
     // Update React state
@@ -648,6 +670,7 @@ function SceneBuilder({ productionId: propId }) {
   };
 
   const handleDuplicateScene = (actIndex, sceneIndex) => {
+    if (saveRefused()) return;
     const sceneToCopy = production.acts[actIndex].scenes[sceneIndex];
     const duplicatedScene = {
       ...JSON.parse(JSON.stringify(sceneToCopy)), // Deep clone
@@ -689,6 +712,7 @@ function SceneBuilder({ productionId: propId }) {
   const handleDrop = (e, targetIndex) => {
     e.preventDefault();
     if (draggedActIndex === null || draggedActIndex === targetIndex) return;
+    if (saveRefused()) { setDraggedActIndex(null); return; }
     
     const updatedActs = [...production.acts];
     const [draggedAct] = updatedActs.splice(draggedActIndex, 1);

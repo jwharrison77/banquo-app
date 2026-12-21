@@ -39,8 +39,15 @@ function ProductionImagesManager({ production, onSave }) {
   const [catInput, setCatInput] = React.useState('poster');
   const [labelInput, setLabelInput] = React.useState('');
   const [addError, setAddError] = React.useState('');
+  // Hands a refused save to the recovery surface (see AppRecovery.jsx).
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
 
   const persistImages = (newImages) => {
+    // Saved productions can't be read: write nothing and leave the list as it was.
+    if (window.productionsService?.isReadable?.() === false) {
+      refuseProductions('save');
+      return;
+    }
     setImages(newImages);
     const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
     const idx = prods.findIndex(p => p.id === production.id);

@@ -1,0 +1,180 @@
+{
+  "id": "draft-productions-direct-reads",
+  "title": "Screens that read saved productions on their own don't handle unreadable data",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": {
+    "D": 5,
+    "C": 5
+  },
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane Bug and severity (A Medium, recommended; B High)",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Lane Bug, severity Medium (default kept).",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Scope: A safety only (recommended); B adds inline messages on dashboards, Add Donation, donor and actor portals; C adds the rest",
+      "owner": "Product Owner and Stakeholder / Project Manager",
+      "blocks": "UX, Copy, Gate",
+      "status": "answered",
+      "answer": "A: safety only.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "C1",
+      "kind": "copy",
+      "text": "Refused save message",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Approved under D3",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "C2",
+      "kind": "copy",
+      "text": "Inline recovery message (only if D2 is B or C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "C3",
+      "kind": "copy",
+      "text": "Donation forms without productions (only if D2 is B or C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "C4",
+      "kind": "copy",
+      "text": "Production count can't be worked out (only if D2 is C)",
+      "owner": "copywriter",
+      "blocks": "Gate",
+      "status": "dropped",
+      "answer": "Not needed under D2 option A.",
+      "answered_by": "Conductor",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "D3",
+      "kind": "decision",
+      "text": "Approve C1 copy as written (main text; reload variant not needed)",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "C1 approved as written; reload variant not used.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
+    },
+    {
+      "id": "D4",
+      "kind": "decision",
+      "text": "Props, Set Design and Wardrobe saves (found by ux-ui, not in inventory): fold in with the same pattern (recommended) or follow-up",
+      "owner": "Product Owner",
+      "blocks": "Gate",
+      "status": "answered",
+      "answer": "Include Props, Set Design and Wardrobe saves in this ticket.",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-15"
+    }
+  ],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": "drift.md",
+    "ux_spec": "ux-spec.md",
+    "copy": "copy.md",
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-15T16:55:00",
+      "stage": "Intake",
+      "note": "Folder created from Jeremy's ask (add the follow-up from the productions crash ticket). Conductor inventory in source.md."
+    },
+    {
+      "at": "2026-12-15T16:55:00",
+      "stage": "PM",
+      "note": "Delegated to product-manager (draft)"
+    },
+    {
+      "at": "2026-12-15T17:05:00",
+      "stage": "Blocked",
+      "note": "PM draft returned: lane Bug proposed, has UI, D1 and D2 open; C1 needed under every option, C2 to C4 depend on D2. Asked Jeremy D1 and D2."
+    },
+    {
+      "at": "2026-12-15T17:15:00",
+      "stage": "PM",
+      "note": "D1 (Bug, Medium) and D2 (A, safety only) answered by Jeremy. C2 to C4 dropped. C1 sent to copywriter, then PM fold."
+    },
+    {
+      "at": "2026-12-15T17:30:00",
+      "stage": "UX",
+      "note": "C1 drafted by copywriter; PM fold of D1, D2, C1 complete (C1 pending approval). Delegated to ux-ui."
+    },
+    {
+      "at": "2026-12-15T17:45:00",
+      "stage": "Blocked",
+      "note": "ux-ui spec complete, no new copy. Asked Jeremy D3 (approve C1) and D4 (Props, Set Design, Wardrobe saves)."
+    },
+    {
+      "at": "2026-12-15T17:35:00",
+      "stage": "PM",
+      "note": "D3 (C1 approved) and D4 (include Props, Set Design, Wardrobe) answered by Jeremy ('Yes to both'). PM fold."
+    },
+    {
+      "at": "2026-12-15T17:50:00",
+      "stage": "Gate",
+      "note": "PM fold of D3, D4 and ux-spec confirmations complete. Gate passed; brief.md READY FOR BUILD."
+    },
+    {
+      "at": "2026-12-15T17:50:00",
+      "stage": "Prototype",
+      "note": "Prototype skipped; real fix built from brief on ticket/productions-direct-reads."
+    },
+    {
+      "at": "2026-12-15T18:40:00",
+      "stage": "QA Plan",
+      "note": "Fix built locally on ticket/productions-direct-reads (not pushed). Build notes written; cloud checks 44 passed. Delegated to qa."
+    },
+    {
+      "at": "2026-12-15T19:10:00",
+      "stage": "QA Plan",
+      "note": "qa-plan.md and quick run written. qa flagged blur focus gap; fixed in AppRecovery (47 checks pass). Actor calendar Refresh button logged as enhancement suggestion. Waiting on Jeremy's yes to push the branch for his QA run."
+    },
+    {
+      "at": "2026-12-15T18:06:00",
+      "stage": "Ready for Dev",
+      "note": "Jeremy said 'Push the branch'. Branch pushed (no PR). Waiting on his quick run."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-15T16:55:00",
+  "updated": "2026-12-15T18:06:00"
+}

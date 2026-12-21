@@ -47,6 +47,11 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   const [navExpanded, setNavExpanded] = useState({ productions: true });
   const [refreshKey, setRefreshKey] = useState(0);
   const [actorUnreadCount, setActorUnreadCount] = useState(0);
+  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
+  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
+  // The productions the sidebar last listed, kept in memory only, so a re-render the
+  // actor didn't start never switches the list to "No productions yet".
+  const lastActorProductionsRef = React.useRef(null);
 
   const wizardPreviewData = (() => {
     if (!isWizardPreview) return null;
@@ -88,10 +93,20 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
     });
   }
 
+  const portalProductionsUnreadable = () => !isWizardPreview && window.productionsService?.isReadable?.() === false;
+
   const actorProductions = (() => {
+    if (portalProductionsUnreadable()) {
+      if (lastActorProductionsRef.current) return lastActorProductionsRef.current;
+      // First load while unreadable: getAll throws, so the recovery surface replaces the
+      // portal instead of an empty productions list.
+      window.productionsService.getAll();
+    }
     try {
       const all = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-      return all.filter(p => (p.characters || []).some(c => c.actorId === currentActor.id));
+      const mine = all.filter(p => (p.characters || []).some(c => c.actorId === currentActor.id));
+      lastActorProductionsRef.current = mine;
+      return mine;
     } catch { return []; }
   })();
 
@@ -109,6 +124,8 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
       ];
 
   const navigate = (viewId, prodId = null) => {
+    // Any page change while unreadable shows the recovery surface over the portal.
+    if (portalProductionsUnreadable()) { refuseProductions('display'); return; }
     setPortalView(viewId);
     setActiveProductionId(prodId);
   };
@@ -229,6 +246,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
                 className={`ap-nav-item${isNavActive(item.id) ? ' ap-nav-item--active' : ''}`}
                 onClick={() => {
                   if (item.expandable) {
+                    if (portalProductionsUnreadable()) { refuseProductions('display'); return; }
                     setNavExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] }));
                   } else {
                     navigate(item.id);
