@@ -22,3 +22,11 @@ None.
 ## File overlap
 
 The Actor calendar Refresh follow-up is being fixed separately. This branch touches only `src/components/AppRecovery.jsx`.
+
+## QA results (2026-12-21)
+
+Run by Claude in Jeremy's Chrome ("Browser 2", the testing profile; he entered the access code) at http://localhost:8080, his Mac on `ticket/recovery-message-wording` at de1d64d. Sample productions only.
+
+- W1 to W6 all passed. After the data came back, both a real click on the page and the window focus redraw left the productions message (and the refused save line) in place, with no extra pop-up. Try Again brought Dashboard and Productions back; the refused title change was not saved. Try Again while still damaged said "Checked again...".
+- Regression: Dashboard, Productions, Contacts and Financial open normally with healthy data.
+- Sample data put back exactly as before; the temporary backup key was removed.

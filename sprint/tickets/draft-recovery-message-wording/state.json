@@ -34,7 +34,12 @@
       "at": "2026-12-21T15:50:00",
       "stage": "Ready for Dev",
       "note": "Built on ticket/recovery-message-wording (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-21T16:35:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push both'. QA W1 to W6 and regression passed in his Chrome. Awaiting his yes to open the PR."
     }
   ],
-  "updated": "2026-12-21T15:50:00"
+  "updated": "2026-12-21T16:35:00"
 }
