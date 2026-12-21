@@ -231,7 +231,7 @@
   class AppErrorBoundary extends React.Component {
     constructor(props) {
       super(props);
-      this.state = { hasError: false, retried: false, attempt: 0, saveRefused: false, resetKey: props.resetKey };
+      this.state = { hasError: false, retried: false, attempt: 0, saveRefused: false, productionsMode: false, resetKey: props.resetKey };
       this.contentRef = React.createRef();
       this.surfaceRef = React.createRef();
       this.handleRecover = this.handleRecover.bind(this);
@@ -247,8 +247,11 @@
         : { resetKey: props.resetKey };
     }
 
+    // Which message to show is decided once, when the screen fails. Deciding it again on
+    // every redraw made the productions message switch to the general one as soon as the
+    // data came back, before Try Again was pressed.
     static getDerivedStateFromError(error) {
-      return { hasError: true, saveRefused: error?.name === SAVE_REFUSED };
+      return { hasError: true, saveRefused: error?.name === SAVE_REFUSED, productionsMode: !productionsReadable() };
     }
 
     // Was keyboard focus inside the content that is about to be replaced? A save that
@@ -300,7 +303,7 @@
       }
 
       const userRole = this.props.userRole || currentRole();
-      const productions = !productionsReadable();
+      const productions = this.state.productionsMode;
       let initialStatus = '';
       if (!productions && this.state.retried) {
         initialStatus = userRole === 'actor' ? COPY.c5NoSidebar : COPY.c5;
