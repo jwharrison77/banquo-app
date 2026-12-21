@@ -38,9 +38,19 @@
       "at": "2026-12-21T15:40:00",
       "stage": "Ready for Dev",
       "note": "Built on ticket/actor-calendar-refresh (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push."
+    },
+    {
+      "at": "2026-12-21T16:01:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed ticket/actor-calendar-refresh at Jeremy's yes."
+    },
+    {
+      "at": "2026-12-21T17:35:00",
+      "stage": "Ready for Dev",
+      "note": "QA run by Claude in Jeremy's Chrome: all passed. Awaiting Jeremy's yes to push results and open the PR."
     }
   ],
   "paused": null,
   "created": "2026-12-21T15:25:00",
-  "updated": "2026-12-21T15:40:00"
+  "updated": "2026-12-21T17:35:00"
 }

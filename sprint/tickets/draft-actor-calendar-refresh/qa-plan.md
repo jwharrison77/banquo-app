@@ -9,5 +9,19 @@ About 5 minutes. Use the Banquo QA Chrome profile. Don't reload the page between
 | 3 | In the Console paste: `const qaSaved = localStorage.getItem('showsuite_productions'); localStorage.setItem('showsuite_productions','{broken')` | No error in the Console. |
 | 4 | Back on the page, click **🔄 Refresh**. | "Couldn't read the saved productions" replaces the whole actor portal. The **Try Again** button has the gold focus ring (press Tab once if you don't see it). |
 | 5 | In the Console paste: `qaSaved === null ? localStorage.removeItem('showsuite_productions') : localStorage.setItem('showsuite_productions', qaSaved)` | No error. |
-| 6 | Click **Try Again**. | The actor calendar comes back with what it showed before. |
+| 6 | Click **Try Again**. | The actor portal comes back on its Dashboard (the same as after the filter change in the earlier fix). |
 | 7 | In the Console paste `localStorage.removeItem('showsuite_actor_session'); localStorage.setItem('showsuite_user_role','admin')`, then reload. | Normal admin app. |
+
+## Results, 2026-12-21
+
+Run by Claude in Jeremy's Chrome against `ticket/actor-calendar-refresh` on localhost:8080 (sample actor Jessica Martinez). All passed.
+
+| # | Result |
+|---|---|
+| 2 | Pass. Calendar shows; Refresh with healthy data keeps it, no message. |
+| Extra | Pass. With damaged data, a background calendar update (the event the app fires after an invitation is accepted) kept the calendar with no message. |
+| 3, 4 | Pass. With damaged data, pressing Enter on the focused Refresh button replaced the whole portal with "Couldn't read the saved productions"; focus landed on Try Again. |
+| 5, 6 | Pass. After the data was put back, Try Again brought the portal back (on its Dashboard), no message. |
+| 7 | Pass. Every saved value in that browser was put back exactly as it was before the run. |
+
+Also checked in the cloud: the branch merges cleanly with main after PR 17 (no shared files), and the 6 automated checks pass on the merged code.
