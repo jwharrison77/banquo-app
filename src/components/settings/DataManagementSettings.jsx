@@ -23,13 +23,15 @@ const DataManagementSettings = () => {
     try {
       const contacts = window.contactsService.loadContacts();
       const donations = window.donationsService.loadDonations();
-      const productions = window.productionsService?.loadProductions() || [];
+      // null while the saved productions can't be read, so the card says so instead of a false 0
+      const productionsReadable = window.productionsService?.isReadable() ?? false;
+      const productions = productionsReadable ? window.productionsService.getAll() : null;
       
       setStats({
         contacts: contacts.length,
         donors: contacts.filter(c => c.isDonor).length,
         donations: donations.length,
-        productions: productions.length,
+        productions: productions ? productions.length : null,
         totalDonationAmount: donations.reduce((sum, d) => sum + (d.amount || 0), 0),
         storageUsed: calculateStorageUsed()
       });
@@ -69,6 +71,8 @@ const DataManagementSettings = () => {
     setIsProcessing(true);
     
     try {
+      // Back up everything else even when the saved productions can't be read, and say so
+      const productionsReadable = window.productionsService?.isReadable() ?? false;
       const backupData = {
         version: '1.0.0',
         exportDate: new Date().toISOString(),
@@ -81,7 +85,7 @@ const DataManagementSettings = () => {
           mappingPresets: window.mappingPresetsService?.loadMappingPresets() || [],
           acknowledgmentTemplates: window.acknowledgmentService.loadTemplates(),
           orgInfo: window.acknowledgmentService.loadOrgInfo(),
-          productions: window.productionsService?.loadProductions() || []
+          ...(productionsReadable ? { productions: window.productionsService.getAll() } : {})
         }
       };
       
@@ -98,7 +102,9 @@ const DataManagementSettings = () => {
       localStorage.setItem('showsuite_last_backup', new Date().toISOString());
       setLastBackup(new Date().toISOString());
       
-      alert('✓ Backup created.');
+      alert(productionsReadable
+        ? '✓ Backup created.'
+        : "✓ Backup created without your productions, because the saved productions couldn't be read. Everything else is in the file.");
     } catch (error) {
       console.error('Error creating backup:', error);
       alert('Failed to create backup. Please try again.');
@@ -626,7 +632,7 @@ const DataManagementSettings = () => {
         React.createElement('div', { className: 'text-3xl font-bold text-blue-400' }, `${stats.storageUsed} KB`),
         React.createElement('div', { className: 'text-sm text-gray-600 mt-1' }, 'Storage Used'),
         React.createElement('div', { className: 'text-xs text-blue-400 mt-1' },
-          `${stats.productions} productions`
+          stats.productions === null ? "Productions couldn't be read" : `${stats.productions} productions`
         )
       )
     ),
