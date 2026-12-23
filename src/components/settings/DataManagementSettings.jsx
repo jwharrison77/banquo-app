@@ -30,6 +30,17 @@ const DataManagementSettings = () => {
   ];
   const isBackupKey = (key) =>
     BACKUP_KEYS.includes(key) || BACKUP_KEY_PREFIXES.some(prefix => key.startsWith(prefix));
+  // Everything Storage Used, Storage Details and Reset All Data cover: every showsuite_ key plus the backup list
+  const isBanquoDataKey = (key) => key.startsWith('showsuite_') || isBackupKey(key);
+  // Collected into a list first, so removing keys while going through them can't skip any
+  const getBanquoDataKeys = () => {
+    const keys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && isBanquoDataKey(key)) keys.push(key);
+    }
+    return keys;
+  };
 
   React.useEffect(() => {
     loadStats();
@@ -65,10 +76,12 @@ const DataManagementSettings = () => {
    */
   const calculateStorageUsed = () => {
     let total = 0;
-    for (let key in localStorage) {
-      if (key.startsWith('showsuite_')) {
-        total += localStorage[key].length;
-      }
+    try {
+      getBanquoDataKeys().forEach(key => {
+        total += (localStorage.getItem(key) || '').length;
+      });
+    } catch (error) {
+      console.error('Error calculating storage used:', error);
     }
     // Convert bytes to KB
     return (total / 1024).toFixed(2);
@@ -496,12 +509,14 @@ const DataManagementSettings = () => {
     const details = [];
     let totalSize = 0;
     
-    for (let key in localStorage) {
-      if (key.startsWith('showsuite_')) {
-        const size = (localStorage[key].length / 1024).toFixed(2);
+    try {
+      getBanquoDataKeys().forEach(key => {
+        const size = ((localStorage.getItem(key) || '').length / 1024).toFixed(2);
         totalSize += parseFloat(size);
         details.push(`${key}: ${size} KB`);
-      }
+      });
+    } catch (error) {
+      console.error('Error reading storage details:', error);
     }
     
     details.sort((a, b) => {
@@ -556,11 +571,13 @@ const DataManagementSettings = () => {
       );
       
       if (doubleCheck) {
-        // Clear all SceneStave data
-        for (let key in localStorage) {
-          if (key.startsWith('showsuite_')) {
-            localStorage.removeItem(key);
-          }
+        // Clear every saved data area, the same ones the full backup saves
+        try {
+          getBanquoDataKeys().forEach(key => localStorage.removeItem(key));
+        } catch (error) {
+          console.error('Error deleting all data:', error);
+          alert('Failed to delete all data. Please try again.');
+          return;
         }
         
         alert('All data has been deleted. The page will now reload.');
