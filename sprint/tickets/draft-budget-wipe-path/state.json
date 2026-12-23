@@ -3,17 +3,40 @@
   "title": "Unreadable budget data may be overwritten with a blank budget",
   "url": null,
   "type": "bug",
-  "stage": "Intake",
-  "owner": "Conductor",
+  "stage": "Blocked",
+  "owner": "Product Owner",
   "lane": null,
-  "has_ui": "unknown",
+  "has_ui": "yes",
   "skip_prototype": false,
   "tracker_synced": false,
   "next_ids": {
-    "D": 1,
-    "C": 1
+    "D": 3,
+    "C": 3
   },
-  "open_items": [],
+  "open_items": [
+    {
+      "id": "D1",
+      "kind": "decision",
+      "text": "Confirm lane and severity (proposed Bug, Medium)",
+      "owner": "Product Owner and Stakeholder",
+      "blocks": "Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    },
+    {
+      "id": "D2",
+      "kind": "decision",
+      "text": "Which leftover gaps come in (notice and Last updated only, plus Sync Costs storage-full, or also donation allocation and $0 figures)",
+      "owner": "Product Owner",
+      "blocks": "UX, Gate",
+      "status": "open",
+      "answer": null,
+      "answered_by": null,
+      "answered_on": null
+    }
+  ],
   "files": {
     "ticket": "ticket.md",
     "drift": null,
@@ -43,9 +66,19 @@
       "at": "2026-12-11T18:45:00",
       "stage": "Intake",
       "note": "Assumption logged: Sync Costs on full storage should use the storage-full line"
+    },
+    {
+      "at": "2026-12-23T16:45:00",
+      "stage": "PM",
+      "note": "Checked against main 2026-12-23 (still applies). ticket.md written in a cloud session at Jeremy's ask."
+    },
+    {
+      "at": "2026-12-23T16:45:00",
+      "stage": "Blocked",
+      "note": "Waiting on D1 and D2 (Product Owner)."
     }
   ],
   "paused": null,
   "created": "2026-12-11T11:00:00",
-  "updated": "2026-12-11T18:45:00"
+  "updated": "2026-12-23T16:45:00"
 }
