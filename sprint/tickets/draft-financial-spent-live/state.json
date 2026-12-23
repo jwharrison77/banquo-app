@@ -9,8 +9,13 @@
   "has_ui": "no",
   "skip_prototype": true,
   "tracker_synced": false,
-  "next_ids": { "D": 2, "C": 1 },
-  "open_items": ["D1"],
+  "next_ids": {
+    "D": 2,
+    "C": 1
+  },
+  "open_items": [
+    "D1"
+  ],
   "files": {
     "ticket": "ticket.md",
     "drift": null,
@@ -21,10 +26,31 @@
     "qa_plan": "qa-plan.md"
   },
   "history": [
-    { "at": "2026-12-23T19:05:00", "stage": "Intake", "note": "From the Board Dashboard QA note. Jeremy handed over the task." },
-    { "at": "2026-12-23T19:20:00", "stage": "PM", "note": "ticket.md written in a cloud session; checked against main 47ae440. Lane proposed Bug Medium (D1)." },
-    { "at": "2026-12-23T19:20:00", "stage": "Gate", "note": "Brief written directly (service only, no UI change). Prototype skipped." },
-    { "at": "2026-12-23T19:25:00", "stage": "Ready for Dev", "note": "Built on ticket/financial-spent-live (not pushed). Harness 32/32. Awaiting Jeremy's yes to push, then QA." }
+    {
+      "at": "2026-12-23T19:05:00",
+      "stage": "Intake",
+      "note": "From the Board Dashboard QA note. Jeremy handed over the task."
+    },
+    {
+      "at": "2026-12-23T19:20:00",
+      "stage": "PM",
+      "note": "ticket.md written in a cloud session; checked against main 47ae440. Lane proposed Bug Medium (D1)."
+    },
+    {
+      "at": "2026-12-23T19:20:00",
+      "stage": "Gate",
+      "note": "Brief written directly (service only, no UI change). Prototype skipped."
+    },
+    {
+      "at": "2026-12-23T19:25:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/financial-spent-live (not pushed). Harness 32/32. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-23T19:25:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA Q2 to Q9 all passed in his Chrome (Browser 3, test profile, data restored)."
+    }
   ],
   "paused": null,
   "created": "2026-12-23T19:05:00",
