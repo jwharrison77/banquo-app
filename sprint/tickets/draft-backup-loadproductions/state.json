@@ -58,9 +58,14 @@
       "at": "2026-12-23T14:20:00",
       "stage": "Ready for Dev",
       "note": "Built on ticket/backup-loadproductions (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-23T14:25:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA B1 to B8 passed in his Chrome; his data restored. Awaiting his yes to open the PR."
     }
   ],
   "paused": null,
   "created": "2026-12-11T11:00:00",
-  "updated": "2026-12-23T14:20:00"
+  "updated": "2026-12-23T14:25:00"
 }
