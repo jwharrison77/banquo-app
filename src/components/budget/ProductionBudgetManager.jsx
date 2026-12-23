@@ -165,7 +165,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
         });
         loadBudget();
         if (window.showToast) {
-            window.showToast(`⚡ Budget split evenly: $${perDept.toFixed(2)} per department`, 'success');
+            window.showToast(`⚡ Budget split evenly: ${window.formatMoney(perDept)} per department`, 'success');
         }
     };
 
@@ -290,22 +290,22 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                     <div className="grid grid-cols-4 gap-4 mt-6">
                         <div className="bg-white bg-opacity-10 rounded-lg p-3">
                             <div className="text-xs opacity-75">Total Budget</div>
-                            <div className="text-xl font-bold">${summary.totalBudget.toLocaleString()}</div>
+                            <div className="text-xl font-bold">{window.formatMoney(summary.totalBudget)}</div>
                         </div>
                         <div className="bg-white bg-opacity-10 rounded-lg p-3">
                             <div className="text-xs opacity-75">Allocated</div>
-                            <div className="text-xl font-bold">${summary.totalAllocated.toLocaleString()}</div>
+                            <div className="text-xl font-bold">{window.formatMoney(summary.totalAllocated)}</div>
                         </div>
                         <div className="bg-white bg-opacity-10 rounded-lg p-3">
                             <div className="text-xs opacity-75">Spent</div>
                             <div className={`text-xl font-bold ${summary.isOverBudget ? 'text-red-300' : ''}`}>
-                                ${summary.totalSpent.toLocaleString()}
+                                {window.formatMoney(summary.totalSpent)}
                             </div>
                         </div>
                         <div className="bg-white bg-opacity-10 rounded-lg p-3">
                             <div className="text-xs opacity-75">Remaining</div>
                             <div className={`text-xl font-bold ${headerTrueRemaining < 0 ? 'text-red-300' : ''}`}>
-                                ${headerTrueRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                {window.formatMoney(headerTrueRemaining)}
                             </div>
                         </div>
                     </div>
@@ -746,7 +746,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
                                                     <span className={lbl}>Maximum Royalty Cap</span>
-                                                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{royalties.maxCap > 0 ? '$' + royalties.maxCap.toLocaleString() : 'No cap'}</span>
+                                                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{royalties.maxCap > 0 ? window.formatMoney(royalties.maxCap) : 'No cap'}</span>
                                                 </div>
                                                 <input type="range" title="Maximum royalty cap" min="0" max="100000" step="500" disabled={!canEditBudget}
                                                     value={Math.min(royalties.maxCap, 100000)}

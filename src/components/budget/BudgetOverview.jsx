@@ -50,40 +50,40 @@ function BudgetOverview({ budget, summary, canEditBudget = true, onUpdateTotalBu
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
                             <span style={{ color: 'var(--color-text-secondary)' }}>Total Allocated:</span>
-                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>${summary.totalAllocated.toLocaleString()}</span>
+                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{window.formatMoney(summary.totalAllocated)}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <span style={{ color: 'var(--color-text-secondary)' }}>Total Spent:</span>
                             <span className={`font-semibold ${summary.isOverBudget ? 'text-red-600' : 'text-gray-900'}`}>
-                                ${summary.totalSpent.toLocaleString()}
+                                {window.formatMoney(summary.totalSpent)}
                             </span>
                         </div>
                         {royaltiesTotal > 0 && (
                             <div className="flex justify-between items-center">
                                 <span style={{ color: 'var(--color-text-secondary)' }}>Royalties &amp; Licensing:</span>
                                 <span className="font-semibold text-yellow-600">
-                                    ${royaltiesTotal.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                    {window.formatMoney(royaltiesTotal)}
                                 </span>
                             </div>
                         )}
                         <div className="flex justify-between items-center pt-3 border-t border-gray-200">
                             <span className="font-medium" style={{ color: 'var(--color-text-secondary)' }}>Remaining:</span>
                             <span className={`font-bold text-lg ${trueRemaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                ${trueRemaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                {window.formatMoney(trueRemaining)}
                             </span>
                         </div>
                         {royaltiesTotal > 0 && (
                             <div className="flex justify-between items-center">
                                 <span className="text-sm" style={{ color: 'var(--color-text-muted)' }}>Total incl. Royalties:</span>
                                 <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>
-                                    ${(summary.totalSpent + royaltiesTotal).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                    {window.formatMoney(summary.totalSpent + royaltiesTotal)}
                                 </span>
                             </div>
                         )}
                         <div className="budget-planned-row">
                             <span className="budget-planned-label">Total planned spend</span>
                             <span className={`budget-planned-amount ${isOverPlannedBudget ? 'budget-planned-amount--over' : ''}`}>
-                                ${totalPlannedSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                {window.formatMoney(totalPlannedSpend)}
                             </span>
                         </div>
                     </div>
@@ -91,10 +91,10 @@ function BudgetOverview({ budget, summary, canEditBudget = true, onUpdateTotalBu
                     {isOverPlannedBudget && (
                         <div className="budget-over-warning">
                             <div className="budget-over-warning-title">
-                                ⚠ Over budget by ${overBy.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                ⚠ Over budget by {window.formatMoney(overBy)}
                             </div>
                             <div className="budget-over-warning-detail">
-                                Production budget: ${budget.totalBudget.toLocaleString('en-US', { minimumFractionDigits: 2 })} · Total planned spend: ${totalPlannedSpend.toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                Production budget: {window.formatMoney(budget.totalBudget)} · Total planned spend: {window.formatMoney(totalPlannedSpend)}
                             </div>
                         </div>
                     )}
@@ -133,16 +133,16 @@ function BudgetOverview({ budget, summary, canEditBudget = true, onUpdateTotalBu
                     <div className="space-y-3">
                         <div className="flex justify-between items-center">
                             <span style={{ color: 'var(--color-text-secondary)' }}>Total Revenue:</span>
-                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>${summary.totalRevenue.toLocaleString()}</span>
+                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{window.formatMoney(summary.totalRevenue)}</span>
                         </div>
                         <div className="flex justify-between items-center">
                             <span style={{ color: 'var(--color-text-secondary)' }}>Total Expenses:</span>
-                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>${summary.totalSpent.toLocaleString()}</span>
+                            <span className="font-semibold" style={{ color: 'var(--color-text-primary)' }}>{window.formatMoney(summary.totalSpent)}</span>
                         </div>
                         <div className="flex justify-between items-center pt-3 border-t border-gray-200">
                             <span className="font-medium" style={{ color: 'var(--color-text-secondary)' }}>Net Income:</span>
                             <span className={`font-bold text-lg ${summary.netIncome < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                ${summary.netIncome.toLocaleString()}
+                                {window.formatMoney(summary.netIncome)}
                             </span>
                         </div>
                     </div>
@@ -186,7 +186,7 @@ function BudgetOverview({ budget, summary, canEditBudget = true, onUpdateTotalBu
                             <div className="flex-1">
                                 <div className="font-medium text-gray-900 capitalize">{dept.name}</div>
                                 <div className="text-sm text-gray-600">
-                                    ${dept.spent.toLocaleString()} / ${dept.allocated.toLocaleString()}
+                                    {window.formatMoney(dept.spent)} / {window.formatMoney(dept.allocated)}
                                 </div>
                             </div>
                             <div className={`text-sm font-semibold ${dept.isOverBudget ? 'text-red-600' : 'text-gray-600'}`}>

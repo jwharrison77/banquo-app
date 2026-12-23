@@ -56,7 +56,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
         }
         const available = getAvailableForSelected();
         if (amount > available) {
-            setAllocateError(`Amount exceeds available balance of $${available.toLocaleString()}.`);
+            setAllocateError(`Amount exceeds available balance of ${window.formatMoney(available)}.`);
             return;
         }
 
@@ -111,7 +111,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                 <div className="border-b px-5 py-3 flex items-center justify-between" style={{ background: 'rgba(201,161,74,0.06)', borderColor: 'rgba(201,161,74,0.2)' }}>
                     <div className="text-sm" style={{ color: 'var(--color-text-primary)' }}>
                         <span className="font-semibold">{allocations.length}</span> allocation{allocations.length !== 1 ? 's' : ''} totalling{' '}
-                        <span className="font-semibold">${totalAllocated.toLocaleString()}</span>
+                        <span className="font-semibold">{window.formatMoney(totalAllocated)}</span>
                     </div>
                     <button
                         type="button"
@@ -158,7 +158,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                                         </div>
                                         <div className="flex items-center gap-3 ml-3">
                                             <span className="font-semibold text-green-700 text-sm">
-                                                ${(alloc.amount || 0).toLocaleString()}
+                                                {window.formatMoney(alloc.amount || 0)}
                                             </span>
                                             <button
                                                 type="button"
@@ -193,8 +193,8 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                                                         {donation.donorName || 'Anonymous'}
                                                     </div>
                                                     <div className="text-xs text-gray-500 mt-0.5">
-                                                        Total: ${total.toLocaleString()}
-                                                        {allocated > 0 && <span className="text-gray-400"> · Allocated: ${allocated.toLocaleString()}</span>}
+                                                        Total: {window.formatMoney(total)}
+                                                        {allocated > 0 && <span className="text-gray-400"> · Allocated: {window.formatMoney(allocated)}</span>}
                                                         {donation.restrictionType === 'production-specific' && (
                                                             <span className="ml-2 px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-xs">
                                                                 Designated for this production
@@ -203,7 +203,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                                                     </div>
                                                 </div>
                                                 <div className="ml-3 text-right">
-                                                    <div className="text-sm font-semibold" style={{ color: 'var(--color-accent-gold)' }}>${available.toLocaleString()}</div>
+                                                    <div className="text-sm font-semibold" style={{ color: 'var(--color-accent-gold)' }}>{window.formatMoney(available)}</div>
                                                     <div className="text-xs text-gray-400">available</div>
                                                 </div>
                                             </div>
@@ -254,7 +254,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                                         const avail = window.donationsService.getDonationAvailableAmount(d.id);
                                         return (
                                             <option key={d.id} value={d.id}>
-                                                {d.donorName || 'Anonymous'} — ${avail.toLocaleString()} available
+                                                {d.donorName || 'Anonymous'} — {window.formatMoney(avail)} available
                                             </option>
                                         );
                                     })}
@@ -263,7 +263,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
 
                             {selectedDonationId && (
                                 <div className="p-3 rounded-lg text-sm" style={{ background: 'rgba(201,161,74,0.08)', border: '1px solid rgba(201,161,74,0.25)', color: 'var(--color-accent-gold)' }}>
-                                    Available balance: <strong>${getAvailableForSelected().toLocaleString()}</strong>
+                                    Available balance: <strong>{window.formatMoney(getAvailableForSelected())}</strong>
                                 </div>
                             )}
 
