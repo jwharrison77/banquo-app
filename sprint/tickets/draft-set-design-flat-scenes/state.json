@@ -3,48 +3,25 @@
   "title": "Set Design view fills empty set data only on the flat scene list",
   "url": null,
   "type": "bug",
-  "stage": "Blocked",
+  "stage": "Ready for Dev",
   "owner": "Product Owner",
-  "lane": null,
+  "lane": "Bug",
   "has_ui": "no",
-  "skip_prototype": false,
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 3,
     "C": 1
   },
-  "open_items": [
-    {
-      "id": "D1",
-      "kind": "decision",
-      "text": "Confirm lane and severity (proposed Bug, Low, or park as Backlog Candidate)",
-      "owner": "Product Owner and Stakeholder",
-      "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
-    },
-    {
-      "id": "D2",
-      "kind": "decision",
-      "text": "What Set Design does on open when set data is missing (nothing, or fill in on scenes inside acts)",
-      "owner": "Product Owner",
-      "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
-    }
-  ],
+  "open_items": [],
   "files": {
     "ticket": "ticket.md",
     "drift": null,
     "ux_spec": null,
     "copy": null,
-    "brief": null,
-    "build_notes": null,
-    "qa_plan": null
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -76,9 +53,38 @@
       "at": "2026-12-23T16:45:00",
       "stage": "Blocked",
       "note": "Waiting on D1 and D2 (Product Owner)."
+    },
+    {
+      "at": "2026-12-23T19:56:00",
+      "stage": "Blocked",
+      "note": "Jeremy answered 'Yes, go': D1 Bug Low; D2 Option A, shop lists included."
+    },
+    {
+      "at": "2026-12-23T20:00:00",
+      "stage": "Gate",
+      "note": "Brief written directly (removes saves, no layout change). Prototype skipped."
+    },
+    {
+      "at": "2026-12-23T20:05:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/set-design-save-on-change (not pushed). Awaiting Jeremy's yes to push, then QA."
     }
   ],
   "paused": null,
   "created": "2026-12-11T09:00:00",
-  "updated": "2026-12-23T16:45:00"
+  "updated": "2026-12-23T20:05:00",
+  "decisions": [
+    {
+      "id": "D1",
+      "answer": "Bug, Low",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-23"
+    },
+    {
+      "id": "D2",
+      "answer": "Option A: nothing on open, including tools, supplies and rentals lists",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-23"
+    }
+  ]
 }
