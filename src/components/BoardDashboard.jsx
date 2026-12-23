@@ -48,6 +48,13 @@ const BoardDashboard = () => {
 
   const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  // Same statuses and words as the Financial page's Status column.
+  const BUDGET_STATUS_LABELS = {
+    over:     { text: 'Over Budget', icon: '⚠', color: 'var(--color-danger)' },
+    warning:  { text: 'Warning',     icon: '!', color: 'var(--color-warning)' },
+    on_track: { text: 'On Track',    icon: '✓', color: 'var(--color-success)' },
+  };
+
   const kpis = [
     { label: 'Active Productions', value: activeProds.length,   icon: '🎭' },
     { label: 'YTD Donations',       value: fmt(ytdTotal),        icon: '💰' },
@@ -229,10 +236,10 @@ const BoardDashboard = () => {
           ? React.createElement('p', { className: 'text-sm italic', style: { color: 'var(--color-text-secondary)' } }, 'No active productions')
           : React.createElement('div', { className: 'space-y-2' },
               ...activeProds.map(prod => {
-                const budget = parseFloat(prod.overallBudget) || 0;
-                const spent = (prod.scenes || [])
-                  .flatMap(s => [...(s.props?.items || []), ...(s.wardrobe?.items || [])])
-                  .reduce((sum, item) => sum + (parseFloat(item.cost) || 0), 0);
+                // Read only, so opening this view never changes saved budgets.
+                // Null when no Total Budget is set or the budget data can't be read.
+                const budgetStatus = window.budgetService?.getBudgetStatus?.(prod) || null;
+                const statusLabel = budgetStatus && BUDGET_STATUS_LABELS[budgetStatus.status];
                 return React.createElement('div', {
                   key: prod.id,
                   className: 'flex items-center justify-between p-3 bg-gray-750 rounded border border-gray-600 cursor-pointer hover:border-violet-600 transition-colors banquo-card--flat',
@@ -242,11 +249,13 @@ const BoardDashboard = () => {
                     React.createElement('div', { className: 'font-medium', style: { color: 'var(--color-text-primary)' } }, prod.title),
                     React.createElement('div', { className: 'text-xs', style: { color: 'var(--color-text-secondary)' } }, prod.status || 'Active')
                   ),
-                  budget > 0 && React.createElement('div', { className: 'text-right' },
+                  statusLabel && React.createElement('div', { className: 'text-right' },
                     React.createElement('div', { className: 'text-xs', style: { color: 'var(--color-text-secondary)' } }, 'Budget'),
-                    React.createElement('div', {
-                      className: `text-xs font-medium ${spent > budget ? 'text-red-400' : 'text-green-400'}`
-                    }, `$${budget.toLocaleString()}`)
+                    React.createElement('div', { className: 'text-sm font-medium', style: { color: 'var(--color-text-primary)' } }, fmt(budgetStatus.totalBudget)),
+                    React.createElement('div', { className: 'text-xs font-medium', style: { color: statusLabel.color } },
+                      React.createElement('span', { 'aria-hidden': 'true' }, `${statusLabel.icon} `),
+                      statusLabel.text
+                    )
                   )
                 );
               })
