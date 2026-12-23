@@ -1,0 +1,1 @@
+Found during "Financial page spent figure goes stale until the Production Budget is opened" (2026-12-23): after that fix, the department pages' budget cards (Lighting, Sound, Wardrobe, Props, Set Design) still read the saved spent figure, so they can disagree with the Financial page and the Board Dashboard.

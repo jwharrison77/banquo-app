@@ -366,6 +366,14 @@ const BudgetService = (() => {
         return result;
     };
 
+    // Spent for one department, in dollars, worked out live the same way as the
+    // Financial page (see getSpentCents). The department pages' budget cards use
+    // it so they never lag behind. Read only: never changes saved data.
+    const getDepartmentSpent = (production, departments, department) => {
+        const cents = getSpentCents(production, departments)[department];
+        return cents === undefined ? 0 : cents / 100;
+    };
+
     // Returns { budget, outcome, scenesWithCosts }.
     // outcome: 'budget_unreadable' | 'production_unreadable' | 'not_found' | 'synced'
     //          | 'save_failed'
@@ -474,6 +482,7 @@ const BudgetService = (() => {
         getAllProductionsBudgetSummary,
         syncDepartmentCosts,
         getBudgetStatus,
+        getDepartmentSpent,
         getStorageStatus,
         getRefusedSaveMessage,
         DEFAULT_BUDGET_STRUCTURE

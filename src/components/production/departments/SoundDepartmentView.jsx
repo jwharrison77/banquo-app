@@ -339,9 +339,11 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
   const getBudgetData = () => {
     const budget = window.budgetService?.getProductionBudget?.(production?.id);
     const dept = budget?.departments?.sound || {};
+    // Live figure, same as the Financial page; falls back to the saved one.
+    const liveSpent = window.budgetService?.getDepartmentSpent?.(localProduction, budget?.departments, 'sound');
     return {
       allocated: parseFloat(dept.allocated) || 0,
-      spent: parseFloat(dept.spent) || 0,
+      spent: typeof liveSpent === 'number' ? liveSpent : (parseFloat(dept.spent) || 0),
       itemCount: dept.items?.length || 0
     };
   };
