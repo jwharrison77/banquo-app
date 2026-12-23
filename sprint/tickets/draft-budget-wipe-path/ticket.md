@@ -1,10 +1,10 @@
-Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-11.
+Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-23.
 
 # Unreadable budget data may be overwritten with a blank budget
 
 **Type:** Bug
-**Lane:** 🚨 pending (proposed: Bug, see D1)
-**Severity:** 🚨 pending (proposed: Medium, see D1)
+**Lane:** Bug
+**Severity:** Medium
 
 ## Summary
 
@@ -44,8 +44,22 @@ Do this only in a test browser profile. These steps damage the saved budget data
 - [ ] With damaged budget data, the Production Budget shows a lasting notice from the moment it opens until it closes. The notice says the budget data couldn't be read and that changes won't be saved (copy C1).
 - [ ] The notice is announced to screen readers once when it appears, and doesn't rely on colour alone.
 - [ ] With damaged budget data, Last updated is hidden or says it isn't available (copy C2). It never shows a made up time.
+- [ ] When browser storage is full, Sync Costs shows the error message in copy C3 instead of nothing.
 - [ ] With healthy budget data, nothing changes: no notice, and Last updated shows the real time of the last save.
 - [ ] After every step above, the saved budget data is unchanged, byte for byte.
+
+## Copy
+
+C1, lasting notice under the Production Budget header (heading, then body):
+> Couldn't read the saved budget data
+
+> Changes you make here won't be saved. Your saved budget data hasn't been changed or deleted.
+
+C2, footer while the data can't be read:
+> Last updated: not available
+
+C3, Sync Costs when browser storage is full (error toast, reuses the existing storage-full line):
+> Couldn't save your budget changes. Nothing was changed.
 
 ## Impact Checks
 - **Notifications and communications:** No impact identified. No emails or outside messages.
@@ -55,7 +69,7 @@ Do this only in a test browser profile. These steps damage the saved budget data
 
 ## Edge Cases and Notes
 
-Logged on this ticket by the parent's agents on 2026-12-11 and still true on main 2026-12-23, unless marked. D2 decides which of these come in.
+Logged on this ticket by the parent's agents on 2026-12-11 and still true on main 2026-12-23, unless marked. D2 (Option B) brought in only the Sync Costs storage-full message; the donation allocation and the $0 figures stay out and fit a ticket of their own.
 
 - Allocating a donation to a production while the budget data is damaged saves the allocation on the donation but not the budget's donation revenue, with no message.
 - Department budget panels, the Financial production budgets list and the dashboard budget widget show $0 figures while the budget data is damaged, as if they were real. (⚠️ Unverified in the browser.)
@@ -63,24 +77,11 @@ Logged on this ticket by the parent's agents on 2026-12-11 and still true on mai
 - ⚠️ Assumption: if the data becomes unreadable partway through a session, edits made earlier were saved. The notice covers only what happens after.
 - ⚠️ Assumption: the ⚡ Auto Allocate ▾ menu not closing on Escape is out of scope here (it's a keyboard issue on a working screen, not part of this bug).
 
-## Open Items
+## Decisions
 
-🚨 DECISION REQUIRED (D1)
-Question: Confirm the lane and severity.
-Option A: Bug, Medium. The budget screen shows unsaved changes as saved, but only when the data is already damaged, and the stored data is safe.
-Option B: Bug, Low. Same lane, lower urgency because damaged budget data is rare.
-Recommendation: Option A. Losing typed work with no warning breaks the "errors are never silent" principle.
-Needs input from: Product Owner and Stakeholder
-Blocks: Gate
-
-🚨 DECISION REQUIRED (D2)
-Question: Which of the leftover gaps under Edge Cases come into this ticket?
-Option A: Only the lasting notice and the Last updated time (the scope set by D12 on the parent).
-Option B: A, plus the Sync Costs storage-full message.
-Option C: B, plus the donation allocation and the $0 figures on the other budget screens.
-Recommendation: Option B. The Sync Costs line is already written and sits on the same screen. The donation and other screens touch more areas, so they're better as their own ticket.
-Needs input from: Product Owner
-Blocks: UX, Gate
+- D1 (Jeremy, 2026-12-23): Bug, Medium.
+- D2 (Jeremy, 2026-12-23): Option B. The lasting notice, the Last updated fix and the Sync Costs storage-full message.
 
 ## Revision Log
 2026-12-23 | All | Ticket written from source note; checked against main (guard in place, notice and Last updated still missing) | Jeremy asked for the write-up
+2026-12-23 | Lane, Acceptance Criteria, Copy, Decisions | Folded D1 (Bug, Medium) and D2 (Option B); added copy C1 to C3 | Jeremy picked "Notice plus Sync Costs"
