@@ -73,9 +73,14 @@
       "at": "2026-12-23T17:55:00",
       "stage": "Ready for Dev",
       "note": "Pushed ticket/toast-a11y at Jeremy's yes."
+    },
+    {
+      "at": "2026-12-23T18:30:00",
+      "stage": "Ready for Dev",
+      "note": "QA in Jeremy's test profile Chrome: all run rows pass after one fix (several messages at once now each announced). Data saved and restored. Awaiting his yes to push the fix and open the PR."
     }
   ],
   "paused": null,
   "created": "2026-12-11T09:50:00",
-  "updated": "2026-12-23T18:00:00"
+  "updated": "2026-12-23T18:30:00"
 }

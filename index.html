@@ -300,9 +300,14 @@
       }
 
       function announce(region, text) {
-        // Clear first so the same message said twice is still announced.
-        region.textContent = '';
-        setTimeout(function () { region.textContent = text; }, 100);
+        // Each message gets its own line in the region, so messages shown together are all read,
+        // and the same message shown twice is read twice. Lines are cleared once read.
+        setTimeout(function () {
+          var line = document.createElement('div');
+          line.textContent = text;
+          region.appendChild(line);
+          setTimeout(function () { line.remove(); }, 10000);
+        }, 100);
       }
 
       function dismiss(toast) {
