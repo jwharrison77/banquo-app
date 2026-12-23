@@ -19,3 +19,17 @@ Branch: `ticket/money-two-decimals`
 - Recheck after c63ff76: $22.50, $1,250.00, $75.50, $1.50 and cap $3,500.25. Pass. No console errors. Data restored identical (29 keys).
 - No console errors. His data restored identical (29 keys).
 - The "split evenly" pop-up can't be reached today: its button isn't wired (onAutoAllocate is passed but never used). Left as is.
+
+# Build notes: piece 2 (budget widget, Financial budgets list)
+
+Branch: `ticket/money-two-decimals-batch2`, off main after PR 30.
+
+- 19 amounts across `BudgetDashboardWidget.jsx`, `ProductionBudgetsFinancialView.jsx` and `RestrictedFundsWidget.jsx` now use `window.formatMoney`.
+- Board Dashboard untouched (already two decimals).
+
+## QA piece 2, 2026-12-23 (Browser 3, localhost:8080, sample production with a future show and one restricted donation)
+- Financial page, Production Budgets tab: totals and the production row read $10,000.00, $2,500.25, $1,329.00, $1,234.50, -$94.50. Pass.
+- Restricted funds card: $250.50 total and per fund. Pass.
+- Admin dashboard budget widget: $10,000.00, $1,329.00, $1,234.50, -$94.50 and the production row. Pass.
+- No console errors. His data restored identical (29 keys).
+- Seen, out of scope (second ticket): Financial Overview and dashboard donation cards still show "$250.5".

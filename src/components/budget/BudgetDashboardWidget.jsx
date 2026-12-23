@@ -51,21 +51,21 @@ function BudgetDashboardWidget({ userRole }) {
                 <div className="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-3">
                     <div className="text-xs text-gray-600 mb-1">Total Budget</div>
                     <div className="text-lg font-bold text-gray-900">
-                        ${totalStats.totalBudget.toLocaleString()}
+                        {window.formatMoney(totalStats.totalBudget)}
                     </div>
                 </div>
 
                 <div className="bg-gradient-to-br from-red-50 to-red-100 rounded-lg p-3">
                     <div className="text-xs text-gray-600 mb-1">Total Spent</div>
                     <div className="text-lg font-bold text-gray-900">
-                        ${totalStats.totalSpent.toLocaleString()}
+                        {window.formatMoney(totalStats.totalSpent)}
                     </div>
                 </div>
 
                 <div className="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-3">
                     <div className="text-xs text-gray-600 mb-1">Total Revenue</div>
                     <div className="text-lg font-bold text-gray-900">
-                        ${totalStats.totalRevenue.toLocaleString()}
+                        {window.formatMoney(totalStats.totalRevenue)}
                     </div>
                 </div>
 
@@ -76,7 +76,7 @@ function BudgetDashboardWidget({ userRole }) {
                 }`}>
                     <div className="text-xs text-gray-600 mb-1">Net Income</div>
                     <div className="text-lg font-bold text-gray-900">
-                        ${totalStats.netIncome.toLocaleString()}
+                        {window.formatMoney(totalStats.netIncome)}
                     </div>
                 </div>
             </div>
@@ -98,18 +98,18 @@ function BudgetDashboardWidget({ userRole }) {
                             <div className="grid grid-cols-3 gap-2 text-sm mb-2">
                                 <div>
                                     <span className="text-gray-600">Budget: </span>
-                                    <span className="font-semibold">${summary.totalAllocated.toLocaleString()}</span>
+                                    <span className="font-semibold">{window.formatMoney(summary.totalAllocated)}</span>
                                 </div>
                                 <div>
                                     <span className="text-gray-600">Spent: </span>
                                     <span className={`font-semibold ${summary.isOverBudget ? 'text-red-600' : ''}`}>
-                                        ${summary.totalSpent.toLocaleString()}
+                                        {window.formatMoney(summary.totalSpent)}
                                     </span>
                                 </div>
                                 <div>
                                     <span className="text-gray-600">Net: </span>
                                     <span className={`font-semibold ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                        ${summary.netIncome.toLocaleString()}
+                                        {window.formatMoney(summary.netIncome)}
                                     </span>
                                 </div>
                             </div>

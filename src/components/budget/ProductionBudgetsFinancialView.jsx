@@ -29,35 +29,35 @@ function ProductionBudgetsFinancialView({ userRole }) {
                 <div className="bg-white border border-gray-200 rounded-lg p-4">
                     <div className="text-sm text-gray-600 mb-1">Total Budgets</div>
                     <div className="text-2xl font-bold text-gray-900">
-                        ${totalStats.totalBudget.toLocaleString()}
+                        {window.formatMoney(totalStats.totalBudget)}
                     </div>
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-4">
                     <div className="text-sm text-gray-600 mb-1">Total Allocated</div>
                     <div className="text-2xl font-bold text-blue-600">
-                        ${totalStats.totalAllocated.toLocaleString()}
+                        {window.formatMoney(totalStats.totalAllocated)}
                     </div>
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-4">
                     <div className="text-sm text-gray-600 mb-1">Total Spent</div>
                     <div className="text-2xl font-bold text-red-600">
-                        ${totalStats.totalSpent.toLocaleString()}
+                        {window.formatMoney(totalStats.totalSpent)}
                     </div>
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-4">
                     <div className="text-sm text-gray-600 mb-1">Total Revenue</div>
                     <div className="text-2xl font-bold text-green-600">
-                        ${totalStats.totalRevenue.toLocaleString()}
+                        {window.formatMoney(totalStats.totalRevenue)}
                     </div>
                 </div>
 
                 <div className="bg-white border border-gray-200 rounded-lg p-4">
                     <div className="text-sm text-gray-600 mb-1">Net Income</div>
                     <div className={`text-2xl font-bold ${totalStats.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        ${totalStats.netIncome.toLocaleString()}
+                        {window.formatMoney(totalStats.netIncome)}
                     </div>
                 </div>
             </div>
@@ -90,24 +90,24 @@ function ProductionBudgetsFinancialView({ userRole }) {
                                             <span className="font-semibold">{summary.productionTitle}</span>
                                         </td>
                                         <td className="right nowrap">
-                                            ${summary.totalBudget.toLocaleString()}
+                                            {window.formatMoney(summary.totalBudget)}
                                         </td>
                                         <td className="right nowrap">
-                                            ${summary.totalAllocated.toLocaleString()}
+                                            {window.formatMoney(summary.totalAllocated)}
                                         </td>
                                         <td className="right nowrap">
                                             <span className={summary.isOverBudget ? 'text-red-600 font-semibold' : ''}>
-                                                ${summary.totalSpent.toLocaleString()}
+                                                {window.formatMoney(summary.totalSpent)}
                                             </span>
                                         </td>
                                         <td className="right nowrap">
                                             <span className="text-green-600 font-semibold">
-                                                ${summary.totalRevenue.toLocaleString()}
+                                                {window.formatMoney(summary.totalRevenue)}
                                             </span>
                                         </td>
                                         <td className="right nowrap">
                                             <span className={`font-semibold ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                                                ${summary.netIncome.toLocaleString()}
+                                                {window.formatMoney(summary.netIncome)}
                                             </span>
                                         </td>
                                         <td>

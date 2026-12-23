@@ -36,3 +36,9 @@ Every amount on the Production Budget screen reads like $39.50 or $1,250.00, nev
 - How amounts are calculated or rounded before saving
 - Royalties and Break-even tab figures that already show two decimals with a comma
 - Exports
+
+## Piece 2 scope (2026-12-23)
+- Budget widget (`BudgetDashboardWidget.jsx`, on the admin dashboard): totals and each production's row
+- Financial page production budgets list (`ProductionBudgetsFinancialView.jsx`): totals and each production's row
+- Restricted funds card (`RestrictedFundsWidget.jsx`, Financial page)
+- Board Dashboard already shows two decimals; no change.
