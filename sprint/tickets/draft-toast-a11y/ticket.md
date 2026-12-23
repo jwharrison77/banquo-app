@@ -1,9 +1,9 @@
-Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-11.
+Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-23.
 
 # Toast messages signal type by colour alone and are not announced
 
 **Type:** Bug
-**Lane:** 🚨 pending (proposed: Accessibility & Polish, see D1)
+**Lane:** Accessibility & Polish (decided by Jeremy, 2026-12-23)
 **Severity:** Medium (⚠️ Assumption: every save, error and warning message in the app goes through this toast, and screen reader users miss all of them)
 
 ## Summary
@@ -57,7 +57,8 @@ Who it affects: everyone, most of all screen reader users, people who can't tell
 - [ ] Opening a toast never moves keyboard focus.
 - [ ] Every toast's text meets 4.5:1 against its background in both themes, and its colours come from `design-system.md`.
 - [ ] Several toasts at once stack and stay readable; none covers another.
-- [ ] Budget messages no longer start with an emoji (the type icon replaces it).
+- [ ] No message starts with an emoji anywhere in the app (the type icon replaces it; decided by Jeremy, 2026-12-23).
+- [ ] Save & Close in the Production Budget shows one success message, not two.
 - [ ] The Sync Costs button's name is read as "Sync Costs".
 - [ ] With reduced motion on, toasts appear and leave without animation.
 
@@ -69,20 +70,11 @@ Who it affects: everyone, most of all screen reader users, people who can't tell
 
 ## Edge Cases and Notes
 
-- ⚠️ Assumption: emoji at the start of messages outside the budget screens (about 26 messages in all start with one) stay for now; only budget messages change, as logged in D6. Say so if you want them all.
-- ⚠️ Assumption: Save & Close with valid data shows "Budget saved" twice for one save (Production Budget's own message plus the Productions page's). It comes into this ticket, because with announcements on a screen reader would say it twice. Checked on main 2026-12-23: still happens.
+- Emoji come off the start of every message in the app, not just budget ones (decided by Jeremy, 2026-12-23). Done in one place, in the toast itself, so message text in the code stays as it is.
+- Save & Close with valid data shows "Budget saved" twice for one save (Production Budget's own message plus the Productions page's; on the Financial page it's "Budget saved" plus "Budget updated"). It comes into this ticket, because with announcements on a screen reader would say it twice. Checked on main 2026-12-23: still happens.
 - ⚠️ Assumption: the switched-off toast component in `src/components/ToastNotification.jsx` stays off; the fix goes where the running toast lives.
 - "May not be small" signal: the change is in one place, but it changes every message in the app, so the retest covers many screens.
 
-## Open Items
-
-🚨 DECISION REQUIRED (D1)
-Question: Confirm the lane.
-Option A: Accessibility & Polish. Brings an existing message up to WCAG 2.2 AA without changing what it says.
-Option B: Bug.
-Recommendation: Option A. It's the lane for exactly this, and the current focus says to pay down accessibility debt.
-Needs input from: Product Owner and Stakeholder
-Blocks: Gate
-
 ## Revision Log
 2026-12-23 | All | Ticket written from source note and D5, D6 and the error toast decision; checked against main (all still true) | Jeremy asked for the write-up
+2026-12-23 | Lane, Acceptance Criteria, Edge Cases, Open Items | Folded D1 (lane) and the emoji scope; added the single save message criterion | Jeremy answered in chat
