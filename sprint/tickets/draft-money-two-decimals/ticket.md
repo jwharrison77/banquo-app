@@ -1,4 +1,4 @@
-Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-11.
+Requirements current as of 2026-12-23. Reflects all decisions through 2026-12-23.
 
 # Money displays without two decimal places
 
@@ -25,7 +25,7 @@ As anyone reading money in Banquo (admins, board members, accounting managers, d
 
 - [ ] In the Production Budget (Overview, Departments and Revenue tabs), an item costing $39.50 shows as $39.50 everywhere it appears, including totals.
 - [ ] A whole amount shows as $1,250.00, not $1,250.
-- [ ] Every screen in the agreed scope (D1) shows two decimals for every amount.
+- [ ] Every screen in scope shows two decimals for every amount. Scope (D1, Option B): Production Budget (all tabs), the budget widget, the Financial production budgets list and the Board Dashboard.
 - [ ] Messages that include an amount (for example after recording a donation) show two decimals.
 - [ ] No stored amount changes. Exported files are unchanged.
 
@@ -41,17 +41,13 @@ As anyone reading money in Banquo (admins, board members, accounting managers, d
 - ⚠️ Assumption: CSV and spreadsheet exports keep the raw numbers they export today. Changing export formats is a separate change.
 - ⚠️ Assumption: big headline totals on dashboards also show cents (Business Rule 1 says every amount). Say so if you'd rather headline cards round to whole dollars.
 - ❓ Gap: Settings > Preferences has a currency choice (USD, EUR, GBP, CAD) with a preview, but almost no screen uses it. Out of scope here; worth its own ticket if anyone relies on it.
-- "May not be small" signal: this spans several workflows (about 120 places). See D1.
+- Everything outside the budget and board screens moves to a second Maintenance ticket (D1).
+- All screens use one shared helper, `window.formatMoney` in `src/utils/money.js`, rolled out in small PRs: first the Production Budget screen, then the budget widget and Financial production budgets list. The Board Dashboard already shows two decimals.
 
-## Open Items
+## Decisions
 
-🚨 DECISION REQUIRED (D1)
-Question: How much of the app does this ticket cover? It touches about 120 places across many screens, which is a lot to retest at once.
-Option A: Everywhere, as first written: budgets, board, financials, donors, campaigns, settings, portals and messages in one ticket.
-Option B: Budget and board screens in this ticket (Production Budget, budget widget, Financial production budgets list, Board Dashboard), and a second Maintenance ticket for the rest.
-Recommendation: Option B. It fixes the screens where it was found, keeps one QA run short, and the second ticket can reuse the same approach.
-Needs input from: Product Owner and Stakeholder
-Blocks: Gate
+- D1 (2026-12-23, Jeremy): Option B. Budget and board screens in this ticket; a second Maintenance ticket for the rest.
 
 ## Revision Log
 2026-12-23 | All | Ticket written from source note; checked against main (still true, far wider than the budget screens) | Jeremy asked for the write-up
+2026-12-23 | Acceptance Criteria, Edge Cases, Decisions | D1 answered (Option B) and rollout plan folded in | Jeremy picked budget screens first

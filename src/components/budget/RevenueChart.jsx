@@ -74,7 +74,7 @@
                   const pct = totalRevenue > 0
                     ? ((val / totalRevenue) * 100).toFixed(1)
                     : '0.0';
-                  return ` $${val.toLocaleString()} (${pct}%)`;
+                  return ` ${window.formatMoney(val)} (${pct}%)`;
                 }
               }
             }

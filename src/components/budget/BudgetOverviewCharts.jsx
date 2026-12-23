@@ -59,7 +59,7 @@
               titleColor: '#f4ede2',
               bodyColor: '#cfc6b3',
               callbacks: {
-                label: (ctx) => ` $${ctx.parsed.toLocaleString()}`
+                label: (ctx) => ` ${window.formatMoney(ctx.parsed)}`
               }
             }
           }
@@ -132,7 +132,7 @@
               titleColor: '#f4ede2',
               bodyColor: '#cfc6b3',
               callbacks: {
-                label: (ctx) => ` $${ctx.parsed.x.toLocaleString()}`
+                label: (ctx) => ` ${window.formatMoney(ctx.parsed.x)}`
               }
             }
           },

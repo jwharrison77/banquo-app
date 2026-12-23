@@ -3,8 +3,8 @@
   "title": "Money displays without two decimal places",
   "url": null,
   "type": "enhancement",
-  "stage": "Blocked",
-  "owner": "Product Owner",
+  "stage": "Prototype",
+  "owner": null,
   "lane": "Maintenance",
   "has_ui": "yes",
   "skip_prototype": false,
@@ -20,10 +20,10 @@
       "text": "Scope: everywhere in one ticket, or budget and board screens first with a second ticket for the rest",
       "owner": "Product Owner and Stakeholder",
       "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
+      "status": "answered",
+      "answer": "Option B: budget and board screens first, second ticket for the rest",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-23"
     }
   ],
   "files": {
@@ -31,8 +31,8 @@
     "drift": null,
     "ux_spec": null,
     "copy": null,
-    "brief": null,
-    "build_notes": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
     "qa_plan": null
   },
   "history": [
@@ -60,9 +60,19 @@
       "at": "2026-12-23T16:45:00",
       "stage": "Blocked",
       "note": "Waiting on D1 (Product Owner)."
+    },
+    {
+      "at": "2026-12-23T20:29:00",
+      "stage": "Blocked",
+      "note": "D1 answered by Jeremy: Option B"
+    },
+    {
+      "at": "2026-12-23T20:40:00",
+      "stage": "Prototype",
+      "note": "Brief written; piece 1 (Production Budget) built on ticket/money-two-decimals"
     }
   ],
   "paused": null,
   "created": "2026-12-11T14:50:00",
-  "updated": "2026-12-23T16:45:00"
+  "updated": "2026-12-23T20:40:00"
 }

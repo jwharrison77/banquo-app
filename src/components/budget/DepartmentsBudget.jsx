@@ -234,14 +234,14 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
                 <div className={`alloc-progress-wrap ${isOver ? 'alloc-progress-wrap--over' : ''}`}>
                     <div className="alloc-progress-header">
                         <span className="alloc-progress-label">
-                            Total allocated: {totalPct.toFixed(1)}% (${totalAllocated.toLocaleString('en-US', { minimumFractionDigits: 2 })})
+                            Total allocated: {totalPct.toFixed(1)}% ({window.formatMoney(totalAllocated)})
                         </span>
                         <span className={`alloc-progress-status ${isOver ? 'alloc-progress-status--over' : remaining === 0 ? 'alloc-progress-status--full' : ''}`}>
                             {isOver
-                                ? `⚠ Over by $${Math.abs(remaining).toLocaleString('en-US', { minimumFractionDigits: 2 })}`
+                                ? `⚠ Over by ${window.formatMoney(Math.abs(remaining))}`
                                 : remaining === 0
                                 ? '✓ Fully allocated'
-                                : `Remaining: $${remaining.toLocaleString('en-US', { minimumFractionDigits: 2 })}`}
+                                : `Remaining: ${window.formatMoney(remaining)}`}
                         </span>
                     </div>
                     <div className="alloc-progress-track">
@@ -316,7 +316,7 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
                                         <span className="text-xs font-semibold text-gray-500">{currentPct.toFixed(1)}%</span>
                                         {totalBudget > 0 && (
                                             <div className="dept-pct-tooltip">
-                                                +1% = +${(totalBudget / 100).toLocaleString('en-US', { minimumFractionDigits: 2 })}
+                                                +1% = +{window.formatMoney(totalBudget / 100)}
                                             </div>
                                         )}
                                     </div>
@@ -372,7 +372,7 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
                             <div className="flex justify-between text-sm mb-2">
                                 <span className="text-gray-600">Spent:</span>
                                 <span className={`font-semibold ${deptSummary?.isOverBudget ? 'text-red-600' : 'text-gray-900'}`}>
-                                    ${(deptData.spent || 0).toLocaleString()}
+                                    {window.formatMoney(deptData.spent || 0)}
                                 </span>
                             </div>
 
@@ -430,9 +430,9 @@ function DepartmentsBudget({ budget, summary, departments, productionId, canEdit
                                     {budget.departments[selectedDept].items.map(item => (
                                         <tr key={item.id} className="hover:bg-gray-50">
                                             <td className="px-4 py-3 text-sm text-gray-900">{item.description}</td>
-                                            <td className="px-4 py-3 text-sm text-gray-600">${item.estimatedCost.toLocaleString()}</td>
+                                            <td className="px-4 py-3 text-sm text-gray-600">{window.formatMoney(item.estimatedCost)}</td>
                                             <td className="px-4 py-3 text-sm font-semibold text-gray-900">
-                                                ${item.actualCost.toLocaleString()}
+                                                {window.formatMoney(item.actualCost)}
                                             </td>
                                             <td className="px-4 py-3 text-sm text-gray-600">{item.vendor || '—'}</td>
                                             <td className="px-4 py-3">

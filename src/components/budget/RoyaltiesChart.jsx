@@ -62,7 +62,7 @@
               callbacks: {
                 label: (ctx) => {
                   const val = ctx.parsed.x;
-                  return ` ${val < 0 ? '-' : ''}$${Math.abs(val).toLocaleString()}`;
+                  return ` ${window.formatMoney(val)}`;
                 }
               }
             }

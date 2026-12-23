@@ -22,13 +22,13 @@ function RevenueBudget({ budget, summary, productionId, productionTitle, onUpdat
             <div className="rounded-lg p-6" style={{ background: 'linear-gradient(135deg, rgba(201,161,74,0.1) 0%, rgba(139,26,43,0.08) 100%)', border: '1px solid rgba(201,161,74,0.25)' }}>
                 <h3 className="text-lg font-semibold mb-4" style={{ color: 'var(--color-text-primary)' }}>Total Revenue</h3>
                 <div className="text-4xl font-bold mb-2" style={{ color: 'var(--color-accent-gold)' }}>
-                    ${summary.totalRevenue.toLocaleString()}
+                    {window.formatMoney(summary.totalRevenue)}
                 </div>
                 <div className="flex gap-4 text-sm" style={{ color: 'var(--color-text-secondary)' }}>
                     <div>Net Income: <span className={`font-semibold ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                        ${summary.netIncome.toLocaleString()}
+                        {window.formatMoney(summary.netIncome)}
                     </span></div>
-                    <div>Total Expenses: <span className="font-semibold">${summary.totalSpent.toLocaleString()}</span></div>
+                    <div>Total Expenses: <span className="font-semibold">{window.formatMoney(summary.totalSpent)}</span></div>
                 </div>
             </div>
 
@@ -128,16 +128,16 @@ function RevenueBudget({ budget, summary, productionId, productionTitle, onUpdat
                 <div className="space-y-2">
                     <div className="flex justify-between py-2">
                         <span className="text-gray-700">Total Revenue</span>
-                        <span className="font-semibold text-green-600">+${summary.totalRevenue.toLocaleString()}</span>
+                        <span className="font-semibold text-green-600">+{window.formatMoney(summary.totalRevenue)}</span>
                     </div>
                     <div className="flex justify-between py-2">
                         <span className="text-gray-700">Total Expenses</span>
-                        <span className="font-semibold text-red-600">-${summary.totalSpent.toLocaleString()}</span>
+                        <span className="font-semibold text-red-600">-{window.formatMoney(summary.totalSpent)}</span>
                     </div>
                     <div className="flex justify-between py-3 border-t-2 border-gray-300">
                         <span className="font-bold text-gray-900">Net Income</span>
                         <span className={`font-bold text-xl ${summary.netIncome >= 0 ? 'text-green-600' : 'text-red-600'}`}>
-                            ${summary.netIncome.toLocaleString()}
+                            {window.formatMoney(summary.netIncome)}
                         </span>
                     </div>
                 </div>
@@ -146,7 +146,7 @@ function RevenueBudget({ budget, summary, productionId, productionTitle, onUpdat
                     <div className="mt-4 p-4 bg-red-50 border border-red-200 rounded">
                         <div className="font-semibold text-red-900 mb-1">⚠️ Loss Warning</div>
                         <p className="text-sm text-red-700">
-                            This production is currently ${Math.abs(summary.netIncome).toLocaleString()} in the red.
+                            This production is currently {window.formatMoney(Math.abs(summary.netIncome))} in the red.
                             Consider reducing expenses or increasing revenue sources.
                         </p>
                     </div>
