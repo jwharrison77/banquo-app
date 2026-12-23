@@ -1,0 +1,31 @@
+{
+  "id": "draft-backup-all-data",
+  "title": "Full backup leaves out budgets, volunteers, calendars and other saved data",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "no",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "next_ids": { "D": 1, "C": 1 },
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    { "at": "2026-12-23T14:20:00", "stage": "Intake", "note": "Jeremy asked for the task after the full backup fix merged (split from Data Management full backup calls an undefined productions method)." },
+    { "at": "2026-12-23T14:35:00", "stage": "Gate", "note": "Ticket and brief written directly in a cloud session (same as recent follow-ups). No copy or layout change; prototype skipped." },
+    { "at": "2026-12-23T14:40:00", "stage": "Ready for Dev", "note": "Built on ticket/backup-all-data (not pushed). Harness 34/34. Awaiting Jeremy's yes to push, then QA." }
+  ],
+  "paused": null,
+  "created": "2026-12-23T14:20:00",
+  "updated": "2026-12-23T14:40:00"
+}
