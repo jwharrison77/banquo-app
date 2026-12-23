@@ -10,7 +10,27 @@ const DataManagementSettings = () => {
   const [isProcessing, setIsProcessing] = React.useState(false);
   const [lastBackup, setLastBackup] = React.useState(null);
   const [importConfirmed, setImportConfirmed] = React.useState(false);
-  
+
+  // Saved data that lives outside the services read in handleFullBackup. Copied exactly as stored.
+  // Left out on purpose: sign-in sessions, screen layout memory (collapsed panels, views, tabs, filters),
+  // import progress and the last backup time.
+  const BACKUP_KEYS = [
+    'showsuite_production_budgets', 'scenestave_alloc_mode', 'scenestave_locked_depts',
+    'showsuite_actors', 'showsuite_users', 'showsuite_venues',
+    'showsuite_organization', 'showsuite_branding_version', 'showsuite_org_runway',
+    'showsuite_user_preferences', 'scenestave_theme_mode', 'scenestave_button_theme',
+    'showsuite_notifications', 'showsuite_report_history', 'showsuite_donorLevels',
+    'scenestave_cue_sheets', 'scenestave_custom_field_values', 'scenestave_messages',
+    'calendarEvents',
+    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates'
+  ];
+  // Per production or per actor keys, for example calendar_events_prod_demo_1
+  const BACKUP_KEY_PREFIXES = [
+    'calendar_events_', 'actor_calendar_', 'tools_inventory_', 'consumables_inventory_', 'rentals_'
+  ];
+  const isBackupKey = (key) =>
+    BACKUP_KEYS.includes(key) || BACKUP_KEY_PREFIXES.some(prefix => key.startsWith(prefix));
+
   React.useEffect(() => {
     loadStats();
     loadLastBackupInfo();
@@ -73,8 +93,15 @@ const DataManagementSettings = () => {
     try {
       // Back up everything else even when the saved productions can't be read, and say so
       const productionsReadable = window.productionsService?.isReadable() ?? false;
+      const savedKeys = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && isBackupKey(key)) {
+          savedKeys[key] = localStorage.getItem(key);
+        }
+      }
       const backupData = {
-        version: '1.0.0',
+        version: '1.1.0',
         exportDate: new Date().toISOString(),
         data: {
           contacts: window.contactsService.loadContacts(),
@@ -85,7 +112,8 @@ const DataManagementSettings = () => {
           mappingPresets: window.mappingPresetsService?.loadMappingPresets() || [],
           acknowledgmentTemplates: window.acknowledgmentService.loadTemplates(),
           orgInfo: window.acknowledgmentService.loadOrgInfo(),
-          ...(productionsReadable ? { productions: window.productionsService.getAll() } : {})
+          ...(productionsReadable ? { productions: window.productionsService.getAll() } : {}),
+          savedKeys
         }
       };
       
@@ -145,7 +173,16 @@ const DataManagementSettings = () => {
         
         // Restore data
         const { data } = backupData;
-        
+
+        // Check the saved keys before writing anything. Older backups have none.
+        const { savedKeys } = data;
+        if (savedKeys !== undefined && (typeof savedKeys !== 'object' || savedKeys === null || Array.isArray(savedKeys))) {
+          throw new Error('Invalid backup file format');
+        }
+        const savedEntries = savedKeys
+          ? Object.entries(savedKeys).filter(([key, value]) => isBackupKey(key) && typeof value === 'string')
+          : [];
+
         if (data.contacts) {
           localStorage.setItem('showsuite_contacts', JSON.stringify(data.contacts));
         }
@@ -173,7 +210,8 @@ const DataManagementSettings = () => {
         if (data.productions) {
           localStorage.setItem('showsuite_productions', JSON.stringify(data.productions));
         }
-        
+        savedEntries.forEach(([key, value]) => localStorage.setItem(key, value));
+
         alert('Backup restored. The page will reload now.');
         window.location.reload();
         
