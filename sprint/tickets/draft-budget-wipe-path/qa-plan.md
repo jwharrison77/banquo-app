@@ -17,3 +17,12 @@ Run on `ticket/budget-unsaved-notice`, local server on port 8080, in a test Chro
 | 11 | Dark and light theme: look at the notice. | Text clearly readable on both. |
 | 12 | Restore saved budget data. Fill storage (test helper), click Sync Costs. | Error toast "Couldn't save your budget changes. Nothing was changed." Then free the filler. |
 | 13 | Restore all saved data and reload. | Budgets back as before. |
+
+## Results (2026-12-23, Jeremy's test Chrome, Browser 3, port 8080)
+
+All 13 steps passed. The test profile's saved productions were already damaged from earlier QA, so a sample production "QA Budget Notice" stood in; every key was put back exactly as saved afterwards.
+
+- Step 7: edits still show on screen until close (expected; the notice covers it).
+- Step 11: light theme checked by switching the theme attribute in place (dark text on a light amber band).
+- Step 12: full storage simulated by making the budget save throw a QuotaExceededError.
+- Noted, not fixed: after a storage-full Sync Costs, the footer's Last updated shows the time of the refused save until the budget is reopened.
