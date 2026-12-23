@@ -1,0 +1,45 @@
+{
+  "id": "draft-landing-waitlist-formspree",
+  "title": "Landing page early access form saves nothing",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Bug",
+  "has_ui": "no",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-23T15:48:00",
+      "stage": "Intake",
+      "note": "Jeremy picked Hook up landing page over real accounts."
+    },
+    {
+      "at": "2026-12-23T15:55:00",
+      "stage": "Gate",
+      "note": "Ticket and brief written directly in a cloud session, same as recent follow-ups. One error line added, no other layout change; prototype skipped."
+    },
+    {
+      "at": "2026-12-23T16:00:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/landing-waitlist-formspree (not pushed). Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-23T16:10:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's yes. QA steps 1 to 3 passed in his Chrome with a fake Formspree reply."
+    }
+  ],
+  "updated": "2026-12-23T16:10:00"
+}
