@@ -270,46 +270,12 @@ const BudgetService = (() => {
         return Array.isArray(production.scenes) ? production.scenes : [];
     };
 
-    // Returns { budget, outcome, scenesWithCosts }.
-    // outcome: 'budget_unreadable' | 'production_unreadable' | 'not_found' | 'synced'
-    //          | 'save_failed'
-    // Both reads happen before any write; if either fails, nothing is written.
-    const syncDepartmentCosts = (productionId) => {
-        let productions = null;
-        try {
-            const parsed = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-            if (Array.isArray(parsed)) productions = parsed;
-        } catch (error) {
-            console.error('Error reading productions for cost sync:', error);
-        }
+    // Whole cents, so totals are exact ($0.10 + $0.20 = $0.30).
+    const toCents = (value) => Math.round((parseFloat(value) || 0) * 100);
 
-        const budgets = loadBudgets();
-
-        if (loadFailed) {
-            return { budget: createDefaultBudget(), outcome: 'budget_unreadable', scenesWithCosts: 0 };
-        }
-        if (!productions) {
-            return { budget: budgets[productionId] || createDefaultBudget(), outcome: 'production_unreadable', scenesWithCosts: 0 };
-        }
-
-        if (!budgets[productionId]) {
-            budgets[productionId] = createDefaultBudget();
-            saveBudgets(budgets);
-        }
-
-        const production = productions.find(p => p?.id === productionId);
-        if (!production) {
-            return { budget: budgets[productionId], outcome: 'not_found', scenesWithCosts: 0 };
-        }
-
-        const scenes = getProductionScenes(production);
-        if (scenes.length === 0) {
-            return { budget: budgets[productionId], outcome: 'synced', scenesWithCosts: 0 };
-        }
-
-        // Whole cents, so totals are exact ($0.10 + $0.20 = $0.30).
+    // Scene department costs, in whole cents. Reads only the scenes passed in.
+    const sumSceneCostsCents = (scenes) => {
         const departmentCents = { lighting: 0, sound: 0, wardrobe: 0, props: 0, set: 0 };
-        const toCents = (value) => Math.round((parseFloat(value) || 0) * 100);
         let scenesWithCosts = 0;
 
         scenes.forEach(scene => {
@@ -351,6 +317,48 @@ const BudgetService = (() => {
             if (sceneHasCost) scenesWithCosts++;
         });
 
+        return { departmentCents, scenesWithCosts };
+    };
+
+    // Returns { budget, outcome, scenesWithCosts }.
+    // outcome: 'budget_unreadable' | 'production_unreadable' | 'not_found' | 'synced'
+    //          | 'save_failed'
+    // Both reads happen before any write; if either fails, nothing is written.
+    const syncDepartmentCosts = (productionId) => {
+        let productions = null;
+        try {
+            const parsed = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+            if (Array.isArray(parsed)) productions = parsed;
+        } catch (error) {
+            console.error('Error reading productions for cost sync:', error);
+        }
+
+        const budgets = loadBudgets();
+
+        if (loadFailed) {
+            return { budget: createDefaultBudget(), outcome: 'budget_unreadable', scenesWithCosts: 0 };
+        }
+        if (!productions) {
+            return { budget: budgets[productionId] || createDefaultBudget(), outcome: 'production_unreadable', scenesWithCosts: 0 };
+        }
+
+        if (!budgets[productionId]) {
+            budgets[productionId] = createDefaultBudget();
+            saveBudgets(budgets);
+        }
+
+        const production = productions.find(p => p?.id === productionId);
+        if (!production) {
+            return { budget: budgets[productionId], outcome: 'not_found', scenesWithCosts: 0 };
+        }
+
+        const scenes = getProductionScenes(production);
+        if (scenes.length === 0) {
+            return { budget: budgets[productionId], outcome: 'synced', scenesWithCosts: 0 };
+        }
+
+        const { departmentCents, scenesWithCosts } = sumSceneCostsCents(scenes);
+
         // Update spent amounts from scene data
         Object.entries(departmentCents).forEach(([dept, cents]) => {
             const deptBudget = budgets[productionId].departments?.[dept];
@@ -373,6 +381,50 @@ const BudgetService = (() => {
         };
     };
 
+    // Read only: never creates or changes saved data (the Board Dashboard uses
+    // it). Spending is worked out the way the Production Budget shows it after
+    // its sync on open, and status follows the Financial page: Over Budget when
+    // spent is more than allocated, Warning past 90%, otherwise On Track.
+    // Returns null when the production has no Total Budget or the saved budget
+    // data can't be read, so no false status is ever shown.
+    const getBudgetStatus = (production) => {
+        if (!production || production.id === undefined || production.id === null) return null;
+        const budgets = loadBudgets();
+        if (loadFailed) return null;
+        const budget = budgets[production.id];
+        if (!isBudgetSet(budget)) return null;
+        const totalBudget = parseFloat(budget.totalBudget) || 0;
+        if (totalBudget <= 0) return null;
+
+        const departments = isBudgetSet(budget.departments) ? budget.departments : {};
+        const scenes = getProductionScenes(production);
+        const sceneCents = scenes.length > 0 ? sumSceneCostsCents(scenes).departmentCents : null;
+
+        let allocatedCents = 0;
+        let spentCents = 0;
+        Object.entries(departments).forEach(([name, dept]) => {
+            if (!isBudgetSet(dept)) return;
+            allocatedCents += toCents(dept.allocated);
+            if (sceneCents && Object.prototype.hasOwnProperty.call(sceneCents, name)) {
+                const items = Array.isArray(dept.items) ? dept.items : [];
+                const itemsCents = items.reduce((sum, item) => sum + toCents(item?.actualCost), 0);
+                spentCents += items.length ? itemsCents + sceneCents[name] : sceneCents[name];
+            } else {
+                spentCents += toCents(dept.spent);
+            }
+        });
+
+        const percentUsed = allocatedCents > 0 ? (spentCents / allocatedCents) * 100 : 0;
+        const status = spentCents > allocatedCents ? 'over' : percentUsed > 90 ? 'warning' : 'on_track';
+        return {
+            totalBudget,
+            totalAllocated: allocatedCents / 100,
+            totalSpent: spentCents / 100,
+            percentUsed,
+            status
+        };
+    };
+
     return {
         loadBudgets,
         saveBudgets,
@@ -385,6 +437,7 @@ const BudgetService = (() => {
         calculateBudgetSummary,
         getAllProductionsBudgetSummary,
         syncDepartmentCosts,
+        getBudgetStatus,
         getStorageStatus,
         getRefusedSaveMessage,
         DEFAULT_BUDGET_STRUCTURE

@@ -3,48 +3,25 @@
   "title": "Board Dashboard over-budget colour reads only the flat scene list",
   "url": null,
   "type": "bug",
-  "stage": "Blocked",
-  "owner": "Product Owner",
-  "lane": null,
+  "stage": "Ready for Dev",
+  "owner": "Conductor",
+  "lane": "Bug",
   "has_ui": "yes",
-  "skip_prototype": false,
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 3,
     "C": 1
   },
-  "open_items": [
-    {
-      "id": "D1",
-      "kind": "decision",
-      "text": "Confirm lane and severity (proposed Bug, Medium)",
-      "owner": "Product Owner and Stakeholder",
-      "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
-    },
-    {
-      "id": "D2",
-      "kind": "decision",
-      "text": "Which figure the Budget line shows (Total Budget or total allocated)",
-      "owner": "Product Owner",
-      "blocks": "UX, Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
-    }
-  ],
+  "open_items": [],
   "files": {
     "ticket": "ticket.md",
     "drift": null,
     "ux_spec": null,
     "copy": null,
-    "brief": null,
-    "build_notes": null,
-    "qa_plan": null
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -76,9 +53,38 @@
       "at": "2026-12-23T16:45:00",
       "stage": "Blocked",
       "note": "Waiting on D1 and D2 (Product Owner)."
+    },
+    {
+      "at": "2026-12-23T16:42:00",
+      "stage": "PM",
+      "note": "Jeremy picked Match Financial page (D2); D1 Bug Medium. Folded into ticket.md."
+    },
+    {
+      "at": "2026-12-23T16:50:00",
+      "stage": "Gate",
+      "note": "Brief written directly in a cloud session (same as recent follow-ups). Small display change; prototype skipped."
+    },
+    {
+      "at": "2026-12-23T17:05:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/board-dashboard-budget (not pushed). Harness 22/22. Awaiting Jeremy's yes to push, then QA."
     }
   ],
   "paused": null,
   "created": "2026-12-11T09:00:00",
-  "updated": "2026-12-23T16:45:00"
+  "updated": "2026-12-23T17:05:00",
+  "decisions": [
+    {
+      "id": "D1",
+      "answer": "Bug, Medium",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-23"
+    },
+    {
+      "id": "D2",
+      "answer": "Match the Financial page (Total Budget figure; Over Budget / Warning / On Track)",
+      "answered_by": "Jeremy",
+      "answered_on": "2026-12-23"
+    }
+  ]
 }
