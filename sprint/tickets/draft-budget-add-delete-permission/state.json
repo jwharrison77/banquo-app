@@ -28,9 +28,14 @@
       "at": "2026-12-11T17:20:00",
       "stage": "Parked",
       "note": "Logged as Backlog Candidate by Jeremy; revisit when roles change"
+    },
+    {
+      "at": "2026-12-23T16:45:00",
+      "stage": "Parked",
+      "note": "Checked against main 2026-12-23: still applies in code; budget roles unchanged since 2026-12-11, so it stays parked."
     }
   ],
   "paused": null,
   "created": "2026-12-11T17:20:00",
-  "updated": "2026-12-11T17:20:00"
+  "updated": "2026-12-23T16:45:00"
 }
