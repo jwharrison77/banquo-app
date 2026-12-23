@@ -22,7 +22,7 @@ Every amount on the Production Budget screen reads like $39.50 or $1,250.00, nev
 - Production Budget header (Total Budget, Allocated, Spent, Remaining)
 - Overview tab, including the department list and the over budget warning
 - Departments tab, including the line item table
-- Royalties tab cap label
+- Royalties tab cap label and the slider value labels (ticket price, flat fee, per performance, per seat, minimum guarantee)
 - Revenue tab, including donation allocations
 - The "split evenly" pop-up message
 - Hover labels on the Overview, Royalties and Revenue charts

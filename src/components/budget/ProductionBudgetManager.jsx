@@ -537,7 +537,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
                                                     <span className={lbl}>Avg Ticket Price</span>
-                                                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">${royalties.avgTicketPrice}</span>
+                                                    <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{window.formatMoney(royalties.avgTicketPrice)}</span>
                                                 </div>
                                                 <input type="range" title="Avg ticket price" min="0" max="500" step="1" disabled={!canEditBudget}
                                                     value={Math.min(royalties.avgTicketPrice, 500)}
@@ -586,7 +586,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                                         <div>
                                                             <div className="flex justify-between items-center mb-2">
                                                                 <span className={lbl}>Flat Licensing Fee</span>
-                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">${royalties.flatFee}</span>
+                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{window.formatMoney(royalties.flatFee)}</span>
                                                             </div>
                                                             <input type="range" title="Flat licensing fee" min="0" max="50000" step="100" disabled={!canEditBudget}
                                                                 value={Math.min(royalties.flatFee, 50000)}
@@ -607,7 +607,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                                         <div>
                                                             <div className="flex justify-between items-center mb-2">
                                                                 <span className={lbl}>Per Performance Royalty</span>
-                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">${royalties.perPerformance}</span>
+                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{window.formatMoney(royalties.perPerformance)}</span>
                                                             </div>
                                                             <input type="range" title="Per performance royalty" min="0" max="5000" step="10" disabled={!canEditBudget}
                                                                 value={Math.min(royalties.perPerformance, 5000)}
@@ -628,7 +628,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                                         <div>
                                                             <div className="flex justify-between items-center mb-2">
                                                                 <span className={lbl}>Per Seat Royalty</span>
-                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">${royalties.perSeat}</span>
+                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{window.formatMoney(royalties.perSeat)}</span>
                                                             </div>
                                                             <input type="range" title="Per seat royalty" min="0" max="100" step="0.5" disabled={!canEditBudget}
                                                                 value={Math.min(royalties.perSeat, 100)}
@@ -649,7 +649,7 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                                         <div>
                                                             <div className="flex justify-between items-center mb-2">
                                                                 <span className={lbl}>Minimum Guarantee</span>
-                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">${royalties.minGuarantee}</span>
+                                                                <span className="text-xs tabular-nums text-[var(--color-text-muted)]">{window.formatMoney(royalties.minGuarantee)}</span>
                                                             </div>
                                                             <input type="range" title="Minimum guarantee" min="0" max="50000" step="100" disabled={!canEditBudget}
                                                                 value={Math.min(royalties.minGuarantee, 50000)}
