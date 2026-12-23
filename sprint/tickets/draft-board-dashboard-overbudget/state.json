@@ -68,11 +68,16 @@
       "at": "2026-12-23T17:05:00",
       "stage": "Ready for Dev",
       "note": "Built on ticket/board-dashboard-budget (not pushed). Harness 22/22. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-23T17:10:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA Q1 to Q9 all passed in his Chrome (test profile, data restored)."
     }
   ],
   "paused": null,
   "created": "2026-12-11T09:00:00",
-  "updated": "2026-12-23T17:05:00",
+  "updated": "2026-12-23T17:10:00",
   "decisions": [
     {
       "id": "D1",
