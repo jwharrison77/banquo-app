@@ -222,7 +222,7 @@
           React.createElement(StatCard, {
             icon: '🏆',
             label: 'Top Donor',
-            value: topDonor ? formatCurrency(topDonor.totalGiven) : '$0',
+            value: formatCurrency(topDonor ? topDonor.totalGiven : 0),
             nameLabel: topDonor ? (topDonor?.name ?? topDonor?.firstName + ' ' + topDonor?.lastName ?? 'N/A') : null,
             color: 'purple'
           }),
@@ -541,7 +541,7 @@
   };
 
   // Utility functions
-  const formatCurrency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(amount || 0);
+  const formatCurrency = (amount) => window.formatMoney(amount);
   const formatDate = (date) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   // Export to global scope

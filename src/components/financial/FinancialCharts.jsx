@@ -8,6 +8,7 @@
   const { React } = global;
 
   // ------- Utility -------
+  // Whole dollars, for the numbers along chart edges. Hover labels use window.formatMoney.
   function formatCurrency(amount) {
     return new Intl.NumberFormat('en-US', {
       style: 'currency',
@@ -76,7 +77,7 @@
               bodyColor: '#cfc6b3',
               callbacks: {
                 label: function(context) {
-                  return formatCurrency(context.parsed.y);
+                  return window.formatMoney(context.parsed.y);
                 }
               }
             }
@@ -319,7 +320,7 @@
               bodyColor: '#cfc6b3',
               callbacks: {
                 label: function(context) {
-                  return `${context.dataset.label}: ${formatCurrency(context.parsed.y)}`;
+                  return `${context.dataset.label}: ${window.formatMoney(context.parsed.y)}`;
                 }
               }
             }
@@ -406,7 +407,7 @@
                 label: function(context) {
                   const total = context.dataset.data.reduce((a, b) => a + b, 0);
                   const percentage = ((context.parsed / total) * 100).toFixed(1);
-                  return `${context.label}: ${formatCurrency(context.parsed)} (${percentage}%)`;
+                  return `${context.label}: ${window.formatMoney(context.parsed)} (${percentage}%)`;
                 }
               }
             }
