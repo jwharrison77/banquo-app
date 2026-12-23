@@ -347,7 +347,9 @@
       window.showToast = function (message, type, duration) {
         var kind = TYPES[type] ? type : 'info';
         var meta = TYPES[kind];
-        var text = String(message == null ? '' : message);
+        // The type icon replaces any emoji a message starts with.
+        var text = String(message == null ? '' : message)
+          .replace(/^(?:\p{Extended_Pictographic}|\p{Regional_Indicator}|\u200d|\ufe0f|\u20e3)+\s*/u, '');
         setup();
 
         var toast = document.createElement('div');

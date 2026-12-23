@@ -3,37 +3,25 @@
   "title": "Toast messages signal type by colour alone and are not announced",
   "url": null,
   "type": "bug",
-  "stage": "Blocked",
-  "owner": "Product Owner",
-  "lane": null,
+  "stage": "Ready for Dev",
+  "owner": null,
+  "lane": "Accessibility & Polish",
   "has_ui": "yes",
-  "skip_prototype": false,
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 2,
     "C": 3
   },
-  "open_items": [
-    {
-      "id": "D1",
-      "kind": "decision",
-      "text": "Confirm lane (proposed Accessibility & Polish)",
-      "owner": "Product Owner and Stakeholder",
-      "blocks": "Gate",
-      "status": "open",
-      "answer": null,
-      "answered_by": null,
-      "answered_on": null
-    }
-  ],
+  "open_items": [],
   "files": {
     "ticket": "ticket.md",
     "drift": null,
     "ux_spec": null,
-    "copy": null,
-    "brief": null,
-    "build_notes": null,
-    "qa_plan": null
+    "copy": "copy.md",
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -70,9 +58,19 @@
       "at": "2026-12-23T16:45:00",
       "stage": "Blocked",
       "note": "Waiting on D1 (Product Owner)."
+    },
+    {
+      "at": "2026-12-23T17:52:00",
+      "stage": "Gate",
+      "note": "Jeremy answered D1 (Accessibility & Polish) and chose emoji off every message app-wide. Folded into ticket.md. Copy and brief written directly in a cloud session (repo agents not available there). Prototype skipped: built in the app."
+    },
+    {
+      "at": "2026-12-23T18:00:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/toast-a11y (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then his QA."
     }
   ],
   "paused": null,
   "created": "2026-12-11T09:50:00",
-  "updated": "2026-12-23T16:45:00"
+  "updated": "2026-12-23T18:00:00"
 }
