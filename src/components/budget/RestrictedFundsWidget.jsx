@@ -25,7 +25,7 @@ function RestrictedFundsWidget() {
             <div className="mb-4 p-4 bg-orange-50 border border-orange-200 rounded-lg">
                 <div className="text-sm text-orange-800 mb-1">Total Restricted</div>
                 <div className="text-2xl font-bold text-orange-900">
-                    ${totalRestricted.toLocaleString()}
+                    {window.formatMoney(totalRestricted)}
                 </div>
             </div>
 
@@ -38,7 +38,7 @@ function RestrictedFundsWidget() {
                                 <span className="text-xs text-gray-500">{fund.donationCount} donation{fund.donationCount !== 1 ? 's' : ''}</span>
                             </div>
                             <div className="text-xl font-bold text-gray-900">
-                                ${(fund.totalAmount || 0).toLocaleString()}
+                                {window.formatMoney(fund.totalAmount || 0)}
                             </div>
                             <div className="text-xs text-gray-500 mt-1">
                                 Must be used only for: {fund.purpose}

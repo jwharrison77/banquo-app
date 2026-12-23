@@ -19,3 +19,10 @@ Branch: `ticket/money-two-decimals`
 - Recheck after c63ff76: $22.50, $1,250.00, $75.50, $1.50 and cap $3,500.25. Pass. No console errors. Data restored identical (29 keys).
 - No console errors. His data restored identical (29 keys).
 - The "split evenly" pop-up can't be reached today: its button isn't wired (onAutoAllocate is passed but never used). Left as is.
+
+# Build notes: piece 2 (budget widget, Financial budgets list)
+
+Branch: `ticket/money-two-decimals-batch2`, off main after PR 30.
+
+- 19 amounts across `BudgetDashboardWidget.jsx`, `ProductionBudgetsFinancialView.jsx` and `RestrictedFundsWidget.jsx` now use `window.formatMoney`.
+- Board Dashboard untouched (already two decimals).
