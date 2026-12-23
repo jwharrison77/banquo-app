@@ -106,6 +106,8 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
         if (!window.showToast || (mode !== 'open' && mode !== 'sync')) return;
         if (result.outcome === 'budget_unreadable') {
             window.showToast("Couldn't read the saved budget data, so no costs were synced. Nothing was changed.", 'error');
+        } else if (mode === 'sync' && result.outcome === 'save_failed') {
+            window.showToast("Couldn't save your budget changes. Nothing was changed.", 'error');
         } else if (result.outcome === 'production_unreadable') {
             window.showToast("Couldn't read this production's scenes, so no costs were synced. Budget figures are unchanged.", 'error');
         } else if (mode === 'sync' && result.outcome === 'synced') {
@@ -246,6 +248,9 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
     if (!budget) return <div className="p-6">Loading budget...</div>;
 
     const summary = window.budgetService.calculateBudgetSummary(production.id);
+    // The summary above re-reads saved budgets, so this is current for this render.
+    // While it's true every save is refused, so say so for as long as the budget is open.
+    const budgetUnreadable = window.budgetService.getStorageStatus?.().loadFailed === true;
     const headerTotalPlannedSpend = summary.totalAllocated + (royaltyCalc?.total || 0);
     const headerTrueRemaining = budget.totalBudget - headerTotalPlannedSpend;
 
@@ -305,6 +310,20 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                         </div>
                     </div>
                 </div>
+
+                {budgetUnreadable && (
+                    <div
+                        role="alert"
+                        className="mx-6 mt-4 flex items-start gap-3 rounded-lg px-4 py-3"
+                        style={{ backgroundColor: 'var(--color-warning-surface)', borderLeft: '4px solid var(--color-warning)', color: 'var(--color-text-primary)' }}
+                    >
+                        <span aria-hidden="true" className="text-lg leading-6">⚠</span>
+                        <div>
+                            <p className="font-semibold">Couldn't read the saved budget data</p>
+                            <p className="text-sm">Changes you make here won't be saved. Your saved budget data hasn't been changed or deleted.</p>
+                        </div>
+                    </div>
+                )}
 
                 {/* Tab Navigation */}
                 <div className="flex gap-2 px-6 pt-4 border-b border-gray-200">
@@ -1024,7 +1043,9 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                 {/* Footer */}
                 <div className="border-t border-gray-200 p-4 bg-gray-50 flex justify-between items-center">
                     <div className="text-sm text-gray-600">
-                        Last updated: {new Date(budget.lastUpdated).toLocaleString()}
+                        {budgetUnreadable
+                            ? 'Last updated: not available'
+                            : `Last updated: ${new Date(budget.lastUpdated).toLocaleString()}`}
                     </div>
                     <div className="flex gap-3">
                         <button
