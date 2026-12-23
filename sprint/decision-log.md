@@ -347,3 +347,19 @@ Decision: Include them in this ticket, with the same refused save pattern and no
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-15
 ```
+
+```
+Ticket: Set Design view fills empty set data only on the flat scene list
+Question: Confirm the lane and severity. (D1)
+Decision: Bug, Low.
+Decided by: Jeremy (Product Owner and Stakeholder)
+Date: 2026-12-23
+```
+
+```
+Ticket: Set Design view fills empty set data only on the flat scene list
+Question: What should Set Design do on open when a scene has no set data? (D2)
+Decision: Option A, nothing on open. Also stop the tools, supplies and rentals lists from saving on open; they save only when changed.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-23
+```

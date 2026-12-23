@@ -371,38 +371,31 @@ function SetDesignView({ production, onSave }) {
   };
   const setDesignBudget = getBudgetData();
   
+  // Saves a shop list only when it differs from what is stored, so opening
+  // Set Design writes nothing. An empty list with no saved key stays unsaved.
+  const saveListIfChanged = (key, list) => {
+    try {
+      const next = JSON.stringify(list);
+      const stored = localStorage.getItem(key);
+      if (stored === next || (stored === null && next === '[]')) return;
+      localStorage.setItem(key, next);
+    } catch (e) {
+      console.error('Could not save ' + key, e);
+      window.showToast?.("Couldn't save this list. Your browser storage may be full. Export a backup from Settings, Data Management, then try again.", 'error');
+    }
+  };
+
   React.useEffect(() => {
-    localStorage.setItem(`tools_inventory_${production.id}`, JSON.stringify(toolsInventory));
+    saveListIfChanged(`tools_inventory_${production.id}`, toolsInventory);
   }, [toolsInventory, production.id]);
 
   React.useEffect(() => {
-    localStorage.setItem(`consumables_inventory_${production.id}`, JSON.stringify(consumables));
+    saveListIfChanged(`consumables_inventory_${production.id}`, consumables);
   }, [consumables, production.id]);
 
   React.useEffect(() => {
-    localStorage.setItem(`rentals_${production.id}`, JSON.stringify(rentals));
+    saveListIfChanged(`rentals_${production.id}`, rentals);
   }, [rentals, production.id]);
-
-  React.useEffect(() => {
-    if (!production || !Array.isArray(production.scenes)) return;
-    const needsSave = production.scenes.some(scene =>
-        !scene.set || !Array.isArray(scene.set.pieces)
-    );
-    if (!needsSave) return;
-    const updated = {
-        ...production,
-        scenes: production.scenes.map(scene => {
-            if (!scene.set) {
-                return { ...scene, set: { pieces: [], notes: '' } };
-            }
-            if (!Array.isArray(scene.set.pieces)) {
-                return { ...scene, set: { ...scene.set, pieces: [] } };
-            }
-            return scene;
-        })
-    };
-    onSave(updated);
-  }, []);
 
   const handleUpdateTool = (toolId, field, value) => {
     setToolsInventory(prev =>
