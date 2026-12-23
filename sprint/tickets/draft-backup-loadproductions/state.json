@@ -3,11 +3,11 @@
   "title": "Data Management full backup calls an undefined productions method",
   "url": null,
   "type": "bug",
-  "stage": "Intake",
+  "stage": "Ready for Dev",
   "owner": "Conductor",
-  "lane": null,
-  "has_ui": "unknown",
-  "skip_prototype": false,
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
   "tracker_synced": false,
   "next_ids": {
     "D": 1,
@@ -19,9 +19,9 @@
     "drift": null,
     "ux_spec": null,
     "copy": null,
-    "brief": null,
-    "build_notes": null,
-    "qa_plan": null
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
   },
   "history": [
     {
@@ -43,9 +43,29 @@
       "at": "2026-12-11T17:20:00",
       "stage": "Intake",
       "note": "Priority reset by Jeremy: 1 of 6 after Budget cost totals empty when scenes live under acts"
+    },
+    {
+      "at": "2026-12-23T14:01:00",
+      "stage": "Intake",
+      "note": "Bug confirmed on main by code reading and a harness run: backup and numbers card both throw."
+    },
+    {
+      "at": "2026-12-23T14:15:00",
+      "stage": "Gate",
+      "note": "Jeremy said 'Build it'. Ticket and brief written directly in a cloud session (same as recent follow-ups). Small copy change, no layout change; prototype skipped."
+    },
+    {
+      "at": "2026-12-23T14:20:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/backup-loadproductions (not pushed). qa-plan.md written. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-23T14:25:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA B1 to B8 passed in his Chrome; his data restored. Awaiting his yes to open the PR."
     }
   ],
   "paused": null,
   "created": "2026-12-11T11:00:00",
-  "updated": "2026-12-11T17:20:00"
+  "updated": "2026-12-23T14:25:00"
 }
