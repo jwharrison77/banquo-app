@@ -15,6 +15,7 @@ Branch: `ticket/money-two-decimals`
 - Departments: totals, "+1% = +$100.00", Spent per department, line item table $1,250.00. Pass.
 - Revenue: +$1,234.50, -$1,329.00, -$94.50, "currently $94.50 in the red." Pass.
 - Chart hover labels (budget doughnut, department bars, revenue doughnut): two decimals. Axis stays "$1,250". Pass.
-- Royalties: "No cap" shows. Slider labels showed "$0": fixed after this run, recheck pending.
+- Royalties: "No cap" shows. Slider labels showed "$0": fixed in c63ff76.
+- Recheck after c63ff76: $22.50, $1,250.00, $75.50, $1.50 and cap $3,500.25. Pass. No console errors. Data restored identical (29 keys).
 - No console errors. His data restored identical (29 keys).
 - The "split evenly" pop-up can't be reached today: its button isn't wired (onAutoAllocate is passed but never used). Left as is.
