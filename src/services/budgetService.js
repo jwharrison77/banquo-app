@@ -210,14 +210,21 @@ const BudgetService = (() => {
         return true;
     };
 
-    const calculateBudgetSummary = (productionId) => {
+    // Spent figures are worked out live from the production's scenes and line
+    // items (see getSpentCents), so the Financial page and the Board Dashboard
+    // agree without the Production Budget being opened first. Pass the
+    // production when you have it; otherwise it's looked up by id. Reading never
+    // writes the worked-out figures back to saved data.
+    const calculateBudgetSummary = (productionId, production) => {
         const budget = getProductionBudget(productionId);
+        const prod = production !== undefined ? production : findProduction(productionId);
+        const spentCents = getSpentCents(prod, budget.departments);
 
         const totalAllocated = Object.values(budget.departments)
             .reduce((sum, dept) => sum + (parseFloat(dept.allocated) || 0), 0);
 
-        const totalSpent = Object.values(budget.departments)
-            .reduce((sum, dept) => sum + (parseFloat(dept.spent) || 0), 0);
+        const totalSpent = Object.values(spentCents)
+            .reduce((sum, cents) => sum + cents, 0) / 100;
 
         const totalRevenue = Object.values(budget.revenue)
             .reduce((sum, val) => sum + (parseFloat(val) || 0), 0);
@@ -235,15 +242,18 @@ const BudgetService = (() => {
             percentUsed,
             netIncome,
             isOverBudget: totalSpent > totalAllocated,
-            departments: Object.entries(budget.departments).map(([name, dept]) => ({
-                name,
-                allocated: dept.allocated || 0,
-                spent: dept.spent || 0,
-                remaining: (dept.allocated || 0) - (dept.spent || 0),
-                percentUsed: dept.allocated > 0 ? ((dept.spent || 0) / dept.allocated) * 100 : 0,
-                isOverBudget: (dept.spent || 0) > (dept.allocated || 0),
-                itemCount: dept.items?.length || 0
-            }))
+            departments: Object.entries(budget.departments).map(([name, dept]) => {
+                const spent = (spentCents[name] || 0) / 100;
+                return {
+                    name,
+                    allocated: dept.allocated || 0,
+                    spent,
+                    remaining: (dept.allocated || 0) - spent,
+                    percentUsed: dept.allocated > 0 ? (spent / dept.allocated) * 100 : 0,
+                    isOverBudget: spent > (dept.allocated || 0),
+                    itemCount: dept.items?.length || 0
+                };
+            })
         };
     };
 
@@ -252,7 +262,7 @@ const BudgetService = (() => {
         const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
 
         return productions.map(prod => {
-            const summary = calculateBudgetSummary(prod.id);
+            const summary = calculateBudgetSummary(prod.id, prod);
             return {
                 productionId: prod.id,
                 productionTitle: prod.title,
@@ -318,6 +328,42 @@ const BudgetService = (() => {
         });
 
         return { departmentCents, scenesWithCosts };
+    };
+
+    // The production with this id, or null if it's missing or the saved
+    // productions can't be read. Read only.
+    const findProduction = (productionId) => {
+        try {
+            const parsed = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+            if (!Array.isArray(parsed)) return null;
+            return parsed.find(p => p?.id === productionId) || null;
+        } catch (error) {
+            console.error('Error reading productions for budget summary:', error);
+            return null;
+        }
+    };
+
+    // Spent per department, in whole cents, worked out the way the Production
+    // Budget shows it after its sync on open: scene costs plus the department's
+    // own line items. A department with no scene costs to read (or no
+    // production, or a production with no scenes) uses its saved spent.
+    // Read only: never changes saved data.
+    const getSpentCents = (production, departments) => {
+        const depts = isBudgetSet(departments) ? departments : {};
+        const scenes = production ? getProductionScenes(production) : [];
+        const sceneCents = scenes.length > 0 ? sumSceneCostsCents(scenes).departmentCents : null;
+        const result = {};
+        Object.entries(depts).forEach(([name, dept]) => {
+            if (!isBudgetSet(dept)) return;
+            if (sceneCents && Object.prototype.hasOwnProperty.call(sceneCents, name)) {
+                const items = Array.isArray(dept.items) ? dept.items : [];
+                const itemsCents = items.reduce((sum, item) => sum + toCents(item?.actualCost), 0);
+                result[name] = items.length ? itemsCents + sceneCents[name] : sceneCents[name];
+            } else {
+                result[name] = toCents(dept.spent);
+            }
+        });
+        return result;
     };
 
     // Returns { budget, outcome, scenesWithCosts }.
@@ -397,22 +443,12 @@ const BudgetService = (() => {
         if (totalBudget <= 0) return null;
 
         const departments = isBudgetSet(budget.departments) ? budget.departments : {};
-        const scenes = getProductionScenes(production);
-        const sceneCents = scenes.length > 0 ? sumSceneCostsCents(scenes).departmentCents : null;
-
         let allocatedCents = 0;
-        let spentCents = 0;
-        Object.entries(departments).forEach(([name, dept]) => {
-            if (!isBudgetSet(dept)) return;
-            allocatedCents += toCents(dept.allocated);
-            if (sceneCents && Object.prototype.hasOwnProperty.call(sceneCents, name)) {
-                const items = Array.isArray(dept.items) ? dept.items : [];
-                const itemsCents = items.reduce((sum, item) => sum + toCents(item?.actualCost), 0);
-                spentCents += items.length ? itemsCents + sceneCents[name] : sceneCents[name];
-            } else {
-                spentCents += toCents(dept.spent);
-            }
+        Object.values(departments).forEach(dept => {
+            if (isBudgetSet(dept)) allocatedCents += toCents(dept.allocated);
         });
+        const spentCents = Object.values(getSpentCents(production, departments))
+            .reduce((sum, cents) => sum + cents, 0);
 
         const percentUsed = allocatedCents > 0 ? (spentCents / allocatedCents) * 100 : 0;
         const status = spentCents > allocatedCents ? 'over' : percentUsed > 90 ? 'warning' : 'on_track';

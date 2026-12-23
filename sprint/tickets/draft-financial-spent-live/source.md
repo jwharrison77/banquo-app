@@ -1,0 +1,1 @@
+Found during QA of "Board Dashboard over-budget colour reads only the flat scene list" (2026-12-23): the Financial page uses the spent figure saved at the last Production Budget sync, so before that production's Production Budget was opened it said On Track ($0 spent) while the Board Dashboard already said Over Budget. After the Production Budget was opened both agreed.
