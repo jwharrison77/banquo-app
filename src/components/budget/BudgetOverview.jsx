@@ -38,7 +38,7 @@ function BudgetOverview({ budget, summary, canEditBudget = true, onUpdateTotalBu
                         className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors"
                         title="Sync costs from scene-level department data"
                     >
-                        🔄 Sync Costs
+                        <span aria-hidden="true">🔄</span> Sync Costs
                     </button>}
                 </div>
             </div>

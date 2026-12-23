@@ -1067,10 +1067,8 @@ function ProductionBudgetManager({ production, onClose, onSave }) {
                                     if (onClose) onClose();
                                     return;
                                 }
+                                // The page that opened the budget shows the one success message.
                                 if (onSave) onSave();
-                                if (window.showToast) {
-                                    window.showToast('✅ Budget saved', 'success');
-                                }
                             }}
                             className="px-4 py-2 bg-[#8B1A2B] text-white rounded-lg hover:bg-[#6e1522] transition-colors"
                         >

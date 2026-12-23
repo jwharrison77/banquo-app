@@ -230,24 +230,191 @@
   
   <!-- Toast notification utility -->
   <script>
-    window.showToast = (message, type) => {
-      const colors = { success: '#16a34a', error: '#dc2626', warning: '#d97706', info: '#2563eb' };
-      const toast = document.createElement('div');
-      toast.textContent = message;
-      Object.assign(toast.style, {
-        position: 'fixed', top: '16px', right: '16px', zIndex: '9999',
-        padding: '12px 20px', borderRadius: '8px', color: '#fff', fontFamily: 'sans-serif',
-        fontSize: '14px', fontWeight: '500', boxShadow: '0 4px 12px rgba(0,0,0,0.2)',
-        backgroundColor: colors[type] || colors.info,
-        opacity: '0', transition: 'opacity 0.2s ease'
-      });
-      document.body.appendChild(toast);
-      requestAnimationFrame(() => { toast.style.opacity = '1'; });
-      setTimeout(() => {
+    (function () {
+      // Type shown by colour, icon and a word. Colours checked against velvet #1c1413
+      // (text 4.5:1 or more): success 9.49, error 7.51, warning (gold) 7.49, info 8.60.
+      var ICON = {
+        success: '<path d="M4 10.5l4 4 8-9" />',
+        error: '<path d="M5 5l10 10M15 5L5 15" />',
+        warning: '<path d="M10 3l8 14H2z" /><path d="M10 8v4M10 14.5v.5" />',
+        info: '<circle cx="10" cy="10" r="7.5" /><path d="M10 9v5M10 6v.5" />'
+      };
+      var TYPES = {
+        success: { label: 'Done', color: '#6fcf8e' },
+        error: { label: 'Error', color: '#f08a8a' },
+        warning: { label: 'Warning', color: '#c9a14a' },
+        info: { label: 'Note', color: '#8ab4f8' }
+      };
+      var stack = null, politeRegion = null, alertRegion = null, lastFocus = null;
+
+      function reducedMotion() {
+        return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+      }
+
+      function srOnly(el) {
+        Object.assign(el.style, {
+          position: 'absolute', width: '1px', height: '1px', padding: '0', margin: '-1px',
+          overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: '0'
+        });
+      }
+
+      function setup() {
+        if (stack) return;
+        // Live regions exist before any message so screen readers announce what is put in them.
+        politeRegion = document.createElement('div');
+        politeRegion.setAttribute('role', 'status');
+        politeRegion.setAttribute('aria-live', 'polite');
+        srOnly(politeRegion);
+        alertRegion = document.createElement('div');
+        alertRegion.setAttribute('role', 'alert');
+        alertRegion.setAttribute('aria-live', 'assertive');
+        srOnly(alertRegion);
+        stack = document.createElement('section');
+        stack.setAttribute('aria-label', 'Messages');
+        Object.assign(stack.style, {
+          position: 'fixed', top: '16px', right: '16px', zIndex: '9999',
+          display: 'flex', flexDirection: 'column', gap: '8px',
+          width: '380px', maxWidth: 'calc(100vw - 32px)', maxHeight: 'calc(100vh - 32px)',
+          overflowY: 'auto', pointerEvents: 'none'
+        });
+        document.body.appendChild(politeRegion);
+        document.body.appendChild(alertRegion);
+        document.body.appendChild(stack);
+
+        // Remember where focus was outside the messages, to put it back after a dismiss.
+        document.addEventListener('focusin', function (e) {
+          if (stack && !stack.contains(e.target)) lastFocus = e.target;
+        });
+        // Escape dismisses the newest message when focus is in a message or on the page itself,
+        // so it doesn't fight a dialog's own Escape.
+        document.addEventListener('keydown', function (e) {
+          if (e.key !== 'Escape' || !stack || !stack.firstChild) return;
+          var t = e.target;
+          if (stack.contains(t)) {
+            var own = t.closest ? t.closest('[data-toast]') : null;
+            dismiss(own || stack.firstChild);
+          } else if (t === document.body || t === document.documentElement) {
+            dismiss(stack.firstChild);
+          }
+        });
+      }
+
+      function announce(region, text) {
+        // Clear first so the same message said twice is still announced.
+        region.textContent = '';
+        setTimeout(function () { region.textContent = text; }, 100);
+      }
+
+      function dismiss(toast) {
+        if (!toast || toast._gone) return;
+        toast._gone = true;
+        clearTimeout(toast._timer);
+        var hadFocus = toast.contains(document.activeElement);
+        var next = toast.nextElementSibling || toast.previousElementSibling;
+        function remove() {
+          toast.remove();
+          if (hadFocus) {
+            var nextBtn = next && !next._gone ? next.querySelector('button') : null;
+            if (nextBtn) nextBtn.focus();
+            else if (lastFocus && document.contains(lastFocus) && lastFocus.focus) lastFocus.focus();
+          }
+        }
+        if (reducedMotion()) { remove(); return; }
         toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 250);
-      }, 3000);
-    };
+        setTimeout(remove, 200);
+      }
+
+      function startTimer(toast) {
+        if (toast._ms == null) return;
+        toast._startedAt = Date.now();
+        toast._timer = setTimeout(function () { dismiss(toast); }, toast._ms);
+      }
+
+      function pauseTimer(toast) {
+        if (toast._ms == null || toast._paused) return;
+        toast._paused = true;
+        clearTimeout(toast._timer);
+        toast._ms = Math.max(2000, toast._ms - (Date.now() - toast._startedAt));
+      }
+
+      function resumeTimer(toast) {
+        if (toast._ms == null || !toast._paused) return;
+        if (toast.matches(':hover') || toast.contains(document.activeElement)) return;
+        toast._paused = false;
+        startTimer(toast);
+      }
+
+      window.showToast = function (message, type, duration) {
+        var kind = TYPES[type] ? type : 'info';
+        var meta = TYPES[kind];
+        var text = String(message == null ? '' : message);
+        setup();
+
+        var toast = document.createElement('div');
+        toast.setAttribute('data-toast', kind);
+        Object.assign(toast.style, {
+          display: 'flex', alignItems: 'flex-start', gap: '10px',
+          padding: '12px 8px 12px 14px', borderRadius: '6px',
+          background: '#1c1413', color: '#f4ede2',
+          border: '1px solid #8a6f3a', borderLeft: '4px solid ' + meta.color,
+          boxShadow: '0 4px 12px rgba(0,0,0,0.35)',
+          fontFamily: 'Inter, system-ui, sans-serif', fontSize: '14px', lineHeight: '1.45',
+          pointerEvents: 'auto', opacity: reducedMotion() ? '1' : '0',
+          transition: reducedMotion() ? 'none' : 'opacity 0.2s ease'
+        });
+
+        var icon = document.createElement('span');
+        icon.setAttribute('aria-hidden', 'true');
+        icon.style.cssText = 'flex:none;width:20px;height:20px;margin-top:1px;color:' + meta.color;
+        icon.innerHTML = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[kind] + '</svg>';
+
+        var body = document.createElement('div');
+        body.style.cssText = 'flex:1;min-width:0;overflow-wrap:anywhere;';
+        var label = document.createElement('span');
+        label.textContent = meta.label + ': ';
+        label.style.cssText = 'font-weight:600;color:' + meta.color;
+        var msg = document.createElement('span');
+        msg.textContent = text;
+        body.appendChild(label);
+        body.appendChild(msg);
+
+        var close = document.createElement('button');
+        close.type = 'button';
+        close.setAttribute('aria-label', 'Dismiss message');
+        close.innerHTML = '<svg width="16" height="16" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>';
+        close.style.cssText = 'flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;' +
+          'margin:-4px 0;background:transparent;border:0;border-radius:4px;color:#cfc6b3;cursor:pointer;outline-offset:2px;';
+        close.addEventListener('focus', function () { close.style.outline = '2px solid #f5d97c'; });
+        close.addEventListener('blur', function () { close.style.outline = 'none'; });
+        close.addEventListener('mouseenter', function () { close.style.color = '#f4ede2'; });
+        close.addEventListener('mouseleave', function () { close.style.color = '#cfc6b3'; });
+        close.addEventListener('click', function () { dismiss(toast); });
+
+        toast.appendChild(icon);
+        toast.appendChild(body);
+        toast.appendChild(close);
+
+        // Errors stay until dismissed. Others stay at least 6 seconds, longer for long messages,
+        // and never less than a duration the caller asks for.
+        if (kind === 'error') {
+          toast._ms = null;
+        } else {
+          var readMs = Math.min(15000, 6000 + Math.max(0, text.length - 60) * 50);
+          toast._ms = Math.max(readMs, Number(duration) || 0);
+        }
+        toast.addEventListener('mouseenter', function () { pauseTimer(toast); });
+        toast.addEventListener('mouseleave', function () { resumeTimer(toast); });
+        toast.addEventListener('focusin', function () { pauseTimer(toast); });
+        toast.addEventListener('focusout', function () { setTimeout(function () { resumeTimer(toast); }, 0); });
+
+        stack.insertBefore(toast, stack.firstChild);
+        announce(kind === 'error' ? alertRegion : politeRegion, meta.label + ': ' + text);
+        if (!reducedMotion()) requestAnimationFrame(function () { toast.style.opacity = '1'; });
+        startTimer(toast);
+      };
+
+      setup();
+    })();
   </script>
 
   <!-- Script loading error handler -->
