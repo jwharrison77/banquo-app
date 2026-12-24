@@ -62,7 +62,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
 
   const session = window.actorAuthService?.loadSession();
   const currentActor = isWizardPreview
-    ? (wizardPreviewData || { firstName: 'Your', lastName: 'Profile', email: '', roles: [], artistLocation: '', geoOptIn: true })
+    ? (wizardPreviewData || { firstName: 'Your', lastName: 'Profile', email: '', roles: [], artistLocation: '', geoOptIn: false })
     : (session ? window.actorAuthService?.getCurrentActor() : null);
 
   useEffect(() => {

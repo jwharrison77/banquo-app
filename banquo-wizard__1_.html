@@ -2309,7 +2309,7 @@
     </div>
 
     <label class="opt-in">
-      <input type="checkbox" id="geo-opt-in" checked />
+      <input type="checkbox" id="geo-opt-in" />
       <span class="opt-in-text">
         <strong>Make me visible to local theatre organizations.</strong>
         When a theatre in your area joins Banquo, your profile appears in their local talent pool automatically, so you're discoverable on day one. Once the platform is live, you'll also be searchable across the full database. You can change this any time.
@@ -2665,7 +2665,7 @@
             <div class="portal-toggle-sub">When a theatre in your area joins Banquo, your profile appears in their local talent pool.</div>
           </div>
           <label class="portal-toggle">
-            <input type="checkbox" id="portal-vis-local" checked />
+            <input type="checkbox" id="portal-vis-local" />
             <span class="portal-toggle-slider"></span>
           </label>
         </div>
@@ -2675,7 +2675,7 @@
             <div class="portal-toggle-sub">Once the platform goes live, theatres anywhere can find you through search.</div>
           </div>
           <label class="portal-toggle">
-            <input type="checkbox" checked />
+            <input type="checkbox" />
             <span class="portal-toggle-slider"></span>
           </label>
         </div>
@@ -3078,7 +3078,7 @@
       email: state.email || '',
       roles: Array.from(state.roles),
       artistLocation: state.artistLocation || '',
-      geoOptIn: state.geoOptIn !== false,
+      geoOptIn: state.geoOptIn === true,
     };
     try {
       localStorage.setItem('showsuite_wizard_actor_preview', JSON.stringify(previewPayload));
@@ -3155,7 +3155,7 @@
 
     if (type === 'artist') {
       const geoCheckbox = document.getElementById('geo-opt-in');
-      state.geoOptIn = geoCheckbox ? geoCheckbox.checked : true;
+      state.geoOptIn = geoCheckbox ? geoCheckbox.checked : false;
     }
 
     const payload = {
@@ -3216,6 +3216,7 @@
     document.getElementById('portal-first').value  = state.firstName;
     document.getElementById('portal-last').value   = state.lastName;
     document.getElementById('portal-email').value  = state.email;
+    document.getElementById('portal-vis-local').checked = state.geoOptIn === true;
 
     const fullName = [state.firstName, state.lastName].filter(Boolean).join(' ');
     document.getElementById('portal-name').textContent = fullName || 'Your profile';
