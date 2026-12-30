@@ -28,3 +28,7 @@ Measured on main 2026-12-24 by rendering every hover class combination in the ap
 - The Privacy Policy and Terms links on About Banquo (separate ticket in progress).
 - Calendar event color classes in `CalendarView.jsx` (`getEventColorClasses` is never called).
 - Resting state colors already covered by the Dec 15 contrast ticket.
+
+## Follow-up (2026-12-30)
+
+After PR 35 merged, Jeremy found the Privacy Policy and Terms of Use links on About Banquo still barely change on hover: no change in light mode, a faint brightening in dark mode. Their hover color lost to the card text rule. He asked for crimson #7a1f24 on hover in light mode and bold gold #c9a14a in dark mode. Fixed on `ticket/legal-links-hover` (H7 in `style.css`, plus a `legal-link` class on the two links).

@@ -213,9 +213,9 @@
         React.createElement(
           'p',
           { className: 'mt-1' },
-          React.createElement('a', { href: 'privacy.html', target: '_blank', rel: 'noopener noreferrer', className: 'hover:text-gray-800' }, 'Privacy Policy'),
+          React.createElement('a', { href: 'privacy.html', target: '_blank', rel: 'noopener noreferrer', className: 'legal-link' }, 'Privacy Policy'),
           ' • ',
-          React.createElement('a', { href: 'terms.html', target: '_blank', rel: 'noopener noreferrer', className: 'hover:text-gray-800' }, 'Terms of Use')
+          React.createElement('a', { href: 'terms.html', target: '_blank', rel: 'noopener noreferrer', className: 'legal-link' }, 'Terms of Use')
         )
       )
     );
