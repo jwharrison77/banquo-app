@@ -20,11 +20,24 @@
     "qa_plan": "qa-plan.md"
   },
   "history": [
-    { "at": "2026-12-30T11:30:00", "stage": "Intake", "note": "Backlog item 1. Jeremy said start with item 1." },
-    { "at": "2026-12-30T11:40:00", "stage": "Ready for Dev", "note": "Built on ticket/sample-data-guard (not pushed). Harness cases pass. Awaiting Jeremy's yes to push, then QA." }
+    {
+      "at": "2026-12-30T11:30:00",
+      "stage": "Intake",
+      "note": "Backlog item 1. Jeremy said start with item 1."
+    },
+    {
+      "at": "2026-12-30T11:40:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/sample-data-guard (not pushed). Harness cases pass. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-30T11:50:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA 6/6 passed in his Chrome (Browser 2627, test profile, data restored)."
+    }
   ],
   "paused": null,
   "created": "2026-12-30T11:30:00",
-  "updated": "2026-12-30T11:40:00",
+  "updated": "2026-12-30T11:50:00",
   "decisions": []
 }
