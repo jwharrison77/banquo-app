@@ -795,6 +795,7 @@ function App() {
                 {themeMode === 'dark' ? '☀️' : '🌙'}
               </button>
             </div>
+            {window.LegalLinks && <window.LegalLinks onDark className="mt-2 text-xs" />}
           </div>
         )}
       </aside>}
