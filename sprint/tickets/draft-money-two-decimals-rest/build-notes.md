@@ -24,3 +24,12 @@ Branch: `ticket/money-two-decimals-rest-batch2`, off main af09b70 (after PR 37).
 - The Donate button shows $0.00 before an amount is typed (was "$0").
 - `donationsService.js` loads before `money.js`, so the allocation message falls back to a plain two decimal format if the helper isn't there. At runtime it always is.
 - Left as is: the ✅ in the two donation pop-ups (separate from money), Data Management storage sizes in KB.
+
+## QA batch 2, 2026-12-30 (Browser 2627, localhost:8080, sample donations of $250.50, $1,250.25, $1,250.50, $2,500.50 and $75.50, all removed after)
+- Admin dashboard: Donations (YTD) $10,800.75, Total lifetime $22,050.75, recent donations $1,250.25 and $250.50. Pass. (The test profile's unreadable productions data stops this dashboard loading its numbers, so it was set to an empty list during the test and put back after.)
+- Settings: Donor Levels table ($0.00, $249.00, $1,000.00), Campaigns & Funds cards ($10,450.75), Data Management "raised" line ($22,050.75). Pass.
+- "Donation recorded" pop-up: "$1,250.50 donation from Margaret Henderson recorded". Pass.
+- Allocation message: "Only $1,250.25 available. Already allocated: $0.00". Pass, nothing written.
+- Donor portal: lifetime and this year totals, recent gifts, history totals, Average Donation $1,718.97. Pass. Donate button reads "Donate $0.00" when empty and "Donate $2,500.50" with 2500.5 typed; the typed field keeps 2500.5. Pass.
+- Donor thank-you pop-up: can't be seen, because the portal reloads the page right after a gift (pre-existing). Same helper as the other pop-ups.
+- No console errors. His data restored identical (21 keys).
