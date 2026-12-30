@@ -189,14 +189,30 @@ const DepartmentDashboard = () => {
   const userRole = localStorage.getItem('showsuite_user_role') || 'admin';
   const staffContactId = localStorage.getItem('showsuite_staff_contact_id') || '';
 
-  const [allProductions, setAllProductions] = useState(() =>
-    JSON.parse(localStorage.getItem('showsuite_productions') || '[]')
+  // Null while the saved productions can't be read. Never throws.
+  const readProductions = () => {
+    const readable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+    return readable ? (window.productionsService ? window.productionsService.getAll() : []) : null;
+  };
+
+  const [allProductions, setAllProductions] = useState(() => readProductions() || []);
+  // True when the dashboard opened while productions couldn't be read: the page stays up
+  // and every productions part shows a short note instead of zeros or "no alerts".
+  const [productionsUnreadable, setProductionsUnreadable] = useState(() =>
+    window.productionsService?.isReadable?.() === false
   );
 
+  // Re-reads the productions. While they can't be read, the data already shown stays.
+  const reloadProductions = () => {
+    const list = readProductions();
+    if (list) {
+      setAllProductions(list);
+      setProductionsUnreadable(false);
+    }
+  };
+
   useEffect(() => {
-    const onFocus = () => {
-      setAllProductions(JSON.parse(localStorage.getItem('showsuite_productions') || '[]'));
-    };
+    const onFocus = () => reloadProductions();
     window.addEventListener('focus', onFocus);
     return () => window.removeEventListener('focus', onFocus);
   }, []);
@@ -294,6 +310,9 @@ const DepartmentDashboard = () => {
 
   const fmt = (n) => `$${n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
+  const spotUnavailable = () =>
+    React.createElement('p', { className: 'text-sm text-gray-400' }, window.productionsRecoveryCopy?.spotUnavailable);
+
   const StatCard = ({ value, label }) =>
     React.createElement('div', {
       className: 'bg-surface rounded-lg p-4 border border-gray-700'
@@ -312,7 +331,7 @@ const DepartmentDashboard = () => {
         React.createElement('h1', { className: 'text-3xl font-bold text-primary-color mb-1' },
           `${config.icon} ${config.label} Dashboard`
         ),
-        React.createElement('p', { className: 'text-gray-400' },
+        !productionsUnreadable && React.createElement('p', { className: 'text-gray-400' },
           `${assignedProductions.length} production${assignedProductions.length !== 1 ? 's' : ''} · ${headerCount} ${itemWord} total`
         )
       ),
@@ -321,10 +340,19 @@ const DepartmentDashboard = () => {
       }, `👤 ${staffName}`)
     ),
 
+    productionsUnreadable && window.ProductionsDashboardNotice && React.createElement(window.ProductionsDashboardNotice, {
+      stillWorks: 'department',
+      onRecover: reloadProductions
+    }),
+
     // Quick stats
     React.createElement('div', { className: 'grid grid-cols-2 lg:grid-cols-4 gap-4' },
       ...Object.entries(stats).map(([key, value]) =>
-        React.createElement(StatCard, { key, value, label: config.statLabels[key] || key })
+        React.createElement(StatCard, {
+          key,
+          value: productionsUnreadable ? (window.productionsRecoveryCopy?.tileUnavailable || 'Not available') : value,
+          label: config.statLabels[key] || key
+        })
       )
     ),
 
@@ -334,7 +362,9 @@ const DepartmentDashboard = () => {
       // ── Budget panel (only when budgetField is configured) ──
       config.budgetField
         ? React.createElement(DashboardPanel, { panelKey: 'budget', title: '💰 Budget' },
-            totalAllocated === 0
+            productionsUnreadable
+              ? spotUnavailable()
+              : totalAllocated === 0
               ? React.createElement('p', { className: 'text-gray-500 text-sm italic' }, 'No budget allocated yet')
               : React.createElement('div', { className: 'space-y-3' },
                   // Overall bar
@@ -380,9 +410,11 @@ const DepartmentDashboard = () => {
       // ── Alerts ──
       React.createElement(DashboardPanel, {
         panelKey: 'alerts',
-        title: `🔔 Alerts${budgetAlerts.length + overdueItems.length > 0 ? ` (${budgetAlerts.length + overdueItems.length})` : ''}`
+        title: `🔔 Alerts${!productionsUnreadable && budgetAlerts.length + overdueItems.length > 0 ? ` (${budgetAlerts.length + overdueItems.length})` : ''}`
       },
-        budgetAlerts.length === 0 && overdueItems.length === 0
+        productionsUnreadable
+          ? spotUnavailable()
+          : budgetAlerts.length === 0 && overdueItems.length === 0
           ? React.createElement('p', { className: 'text-gray-500 text-sm italic' }, '✓ No alerts — everything looks good')
           : React.createElement('div', { className: 'space-y-2' },
               ...budgetAlerts.map(b =>
@@ -425,7 +457,9 @@ const DepartmentDashboard = () => {
 
       // ── Upcoming Events ──
       React.createElement(DashboardPanel, { panelKey: 'upcomingEvents', title: '📅 Upcoming Events' },
-        upcomingEvents.length === 0
+        productionsUnreadable
+          ? spotUnavailable()
+          : upcomingEvents.length === 0
           ? React.createElement('p', { className: 'text-gray-500 text-sm italic' }, 'No upcoming events')
           : React.createElement('div', { className: 'space-y-1' },
               ...upcomingEvents.map((ev, idx) =>
@@ -459,7 +493,9 @@ const DepartmentDashboard = () => {
 
       // ── My Productions ──
       React.createElement(DashboardPanel, { panelKey: 'myProductions', title: '🎭 My Productions' },
-        assignedProductions.length === 0
+        productionsUnreadable
+          ? spotUnavailable()
+          : assignedProductions.length === 0
           ? React.createElement('div', { className: 'text-center py-6' },
               React.createElement('p', { className: 'text-gray-500 text-sm' }, 'No productions assigned yet'),
               React.createElement('p', { className: 'text-gray-600 text-xs mt-1' }, 'Ask your admin to assign you to a production')
