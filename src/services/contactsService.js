@@ -34,7 +34,39 @@
   }
 
   function safeWriteLS(key, value) {
+    refuseIfUnreadable();
     localStorage.setItem(key, JSON.stringify(value));
+  }
+
+  // True when the saved value is missing (nothing saved yet) or reads as a list.
+  // Damaged text, a value that isn't a list, or storage that can't be reached is
+  // unreadable. Re-reads every call.
+  function isReadable() {
+    let raw;
+    try {
+      raw = localStorage.getItem(LS_KEY);
+    } catch (_) {
+      return false;
+    }
+    if (!raw) return true;
+    try {
+      return Array.isArray(JSON.parse(raw));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  // Never write over saved data that couldn't be read. Throws so the caller stops,
+  // and tells the user the change wasn't saved.
+  function refuseIfUnreadable() {
+    if (isReadable()) return;
+    const message = 'Couldn\'t save your change because the saved contacts couldn\'t be read. Nothing was changed.';
+    try {
+      if (typeof window !== 'undefined') window.showToast?.(message, 'error');
+    } catch (_) {}
+    const error = new Error(message);
+    error.name = 'SavedDataUnreadableError';
+    throw error;
   }
 
   function isNonEmptyString(v) {
@@ -103,6 +135,8 @@
    * @returns {Array<any>} contacts array
    */
   function loadContacts() {
+    // Damaged saved contacts read as none; the migrations below never run on them.
+    if (!isReadable()) return [];
     const data = safeParseLS(LS_KEY);
     const arr = Array.isArray(data) ? data : [];
     return migrateToStaffSchema(migrateToDonorSchema(arr));
@@ -418,6 +452,7 @@
     // Storage
     loadContacts,
     saveContactsToLS,
+    isReadable,
 
     // Migration
     migrateToDonorSchema,

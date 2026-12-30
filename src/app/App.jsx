@@ -468,6 +468,8 @@ const PassThrough = ({ children }) => children;
 function App() {
   // Bumped by Try Again on the Messages recovery surface so App reads productions again
   const [, setRecoveryTick] = useState(0);
+  // Bumped by Try Again on the saved data notice so the screen redraws and reads again
+  const [savedDataTick, setSavedDataTick] = useState(0);
 
   const [appData, setAppData] = useState({
     contacts: [],
@@ -504,11 +506,23 @@ function App() {
   }, []);
 
   useEffect(() => {
+    // A damaged or missing list reads as empty instead of stopping the whole app.
+    // The notice at the top of the screen says which saved data couldn't be read.
+    const readList = (key) => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        console.warn(`Couldn't read ${key}. Showing it as empty and leaving it as it is.`, e);
+        return [];
+      }
+    };
+
     const loadData = () => {
-      const contacts = JSON.parse(localStorage.getItem('showsuite_contacts') || '[]');
-      const donations = JSON.parse(localStorage.getItem('showsuite_donations') || '[]');
-      const campaigns = JSON.parse(localStorage.getItem('showsuite_campaigns') || '[]');
-      const donorLevels = JSON.parse(localStorage.getItem('showsuite_donorLevels') || '[]');
+      const contacts = readList('showsuite_contacts');
+      const donations = readList('showsuite_donations');
+      const campaigns = readList('showsuite_campaigns');
+      const donorLevels = readList('showsuite_donorLevels');
 
       setAppData({ contacts, donations, campaigns, donorLevels });
       console.log('📊 Loaded app data:', {
@@ -686,6 +700,8 @@ function App() {
   // screens that need them show the recovery surface instead of crashing the app.
   const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
   const RecoveryBoundary = window.AppErrorBoundary || PassThrough;
+  // Same check for saved contacts, donations, campaigns and donor levels
+  const savedDataUnreadable = window.unreadableSavedData ? window.unreadableSavedData().length > 0 : false;
 
   // Show escape banner when an admin is viewing the actor portal
   // (role is 'actor' but the stored role before switching was admin/super_admin)
@@ -825,7 +841,20 @@ function App() {
 
         {/* Scrollable Content */}
         <main className="flex-1 overflow-y-auto focus:outline-none" tabIndex={-1}>
-          <RecoveryBoundary resetKey={location.pathname} userRole={userRole} pathname={location.pathname}>
+          {savedDataUnreadable && window.SavedDataNotice && (
+            <div className="px-6 pt-6 max-w-7xl mx-auto">
+              <window.SavedDataNotice
+                userRole={userRole}
+                pathname={location.pathname}
+                onRecover={() => {
+                  // Reload app data and redraw the screen so it reads the data again
+                  window.dispatchEvent(new CustomEvent('contactsUpdated'));
+                  setSavedDataTick(t => t + 1);
+                }}
+              />
+            </div>
+          )}
+          <RecoveryBoundary key={savedDataTick} resetKey={location.pathname} userRole={userRole} pathname={location.pathname}>
           <Switch>
             <Route exact path="/">
               <div className="p-6 max-w-7xl mx-auto">

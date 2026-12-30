@@ -305,6 +305,156 @@
     );
   }
 
+  // ---------- Contacts, donations, campaigns and donor levels ----------
+
+  // Saved lists that get the same safety net as productions. Labels are the words the
+  // notice and the refused save toast use.
+  const SAVED_DATA_AREAS = [
+    { key: 'showsuite_contacts', label: 'contacts' },
+    { key: 'showsuite_donations', label: 'donations' },
+    { key: 'showsuite_campaigns', label: 'campaigns' },
+    { key: 'showsuite_donor_levels', label: 'donor levels' },
+  ];
+
+  const SAVED_DATA_COPY = {
+    noticeLine1: (list) => `Couldn't read the saved ${list}. Nothing was changed or deleted. Until it's fixed, they show as empty and changes to them won't save.`,
+    noticeLine2: 'Download a copy first, before you restore or reset anything. If you have a backup, use Restore from Backup in Settings, Data Management.',
+    limited: 'Couldn\'t read some saved data, so parts of this page may be empty. Nothing was changed or deleted. Let the person who manages Banquo for your theatre know.',
+    download: 'Download a Copy',
+    downloaded: 'Downloaded a copy of the data that couldn\'t be read. Nothing in Banquo was changed.',
+    downloadFailed: 'Couldn\'t download a copy. Nothing was changed.',
+    stillUnreadable: 'Checked again and still couldn\'t read it. Nothing was changed.',
+  };
+
+  // Missing (nothing saved yet) is readable. Damaged text, a value that isn't a list,
+  // or storage that can't be reached is not. Re-reads every call.
+  const storedListReadable = (key) => {
+    let raw;
+    try {
+      raw = localStorage.getItem(key);
+    } catch (e) {
+      return false;
+    }
+    if (!raw) return true;
+    try {
+      return Array.isArray(JSON.parse(raw));
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const unreadableSavedData = () => SAVED_DATA_AREAS.filter(area => !storedListReadable(area.key));
+
+  // "contacts", "contacts and donations", "contacts, donations and campaigns"
+  const joinLabels = (labels) => labels.length <= 1
+    ? (labels[0] || '')
+    : `${labels.slice(0, -1).join(', ')} and ${labels[labels.length - 1]}`;
+
+  // Hands the stored text of each unreadable list to the browser exactly as stored,
+  // in one text file with the key above each value. Reads only.
+  const downloadUnreadableSavedData = (areas) => {
+    try {
+      const parts = areas.map(area => {
+        const raw = localStorage.getItem(area.key);
+        return `${area.key}\n${raw === null ? '' : raw}\n`;
+      });
+      const d = new Date();
+      const name = `banquo-unreadable-data-${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}.txt`;
+      const blob = new Blob([parts.join('\n')], { type: 'text/plain' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = name;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      URL.revokeObjectURL(url);
+      return true;
+    } catch (e) {
+      console.error('[AppRecovery] Download failed:', e);
+      return false;
+    }
+  };
+
+  /**
+   * Notice at the top of every screen while saved contacts, donations, campaigns or
+   * donor levels can't be read. Renders nothing when they all read fine.
+   * props:
+   *   userRole, pathname: actors, and anyone on the actor or donor portal, get the
+   *     limited version (no download)
+   *   onRecover(): called when Try Again finds everything readable again
+   */
+  function SavedDataNotice({ userRole, pathname, onRecover }) {
+    const [status, setStatus] = useState('');
+    const frameRef = useRef(null);
+    useEffect(() => () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); }, []);
+
+    const areas = unreadableSavedData();
+    if (areas.length === 0) return null;
+
+    const role = userRole || currentRole();
+    const path = pathname || currentPath();
+    const limited = role === 'actor' || path.startsWith('/actor-portal') || path.startsWith('/donor-portal');
+
+    const announce = (text) => {
+      setStatus('');
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(() => setStatus(text));
+    };
+
+    const handleDownload = () => {
+      if (downloadUnreadableSavedData(areas)) {
+        global.showToast?.(SAVED_DATA_COPY.downloaded, 'success');
+        announce(SAVED_DATA_COPY.downloaded);
+      } else {
+        global.showToast?.(SAVED_DATA_COPY.downloadFailed, 'error');
+        announce(SAVED_DATA_COPY.downloadFailed);
+      }
+    };
+
+    const handleTryAgain = () => {
+      if (unreadableSavedData().length === 0) {
+        setStatus('');
+        onRecover?.();
+      } else {
+        announce(SAVED_DATA_COPY.stillUnreadable);
+      }
+    };
+
+    const buttonBase = 'px-5 rounded-lg text-sm font-medium min-h-[44px]';
+    const label = joinLabels(areas.map(area => area.label));
+
+    return (
+      <section className="p-5 rounded-lg" aria-label={`Couldn't read the saved ${limited ? 'data' : label}`}
+        style={{ backgroundColor: 'var(--color-bg-elevated)', border: '2px solid var(--color-warning)' }}>
+        <div className="flex items-start gap-3">
+          <span className="text-2xl" aria-hidden="true">⚠️</span>
+          <div className="flex-1">
+            <p role="alert" className="text-base" style={{ color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
+              {limited ? SAVED_DATA_COPY.limited : SAVED_DATA_COPY.noticeLine1(label)}
+            </p>
+            {!limited && (
+              <p className="mt-2 text-base" style={{ color: 'var(--color-text-secondary)', lineHeight: 1.5 }}>
+                {SAVED_DATA_COPY.noticeLine2}
+              </p>
+            )}
+            <div className="mt-4 flex flex-wrap gap-3">
+              {!limited && (
+                <button type="button" className={`btn-primary ${buttonBase}`} onClick={handleDownload}>
+                  {SAVED_DATA_COPY.download}
+                </button>
+              )}
+              <button type="button" className={`${limited ? 'btn-primary' : 'btn-secondary'} ${buttonBase}`} onClick={handleTryAgain}>
+                {COPY.tryAgain}
+              </button>
+            </div>
+            <p role="status" className="mt-3 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{status}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   // Short line in a productions spot on a dashboard while productions can't be read.
   function ProductionsSpotUnavailable() {
     return (
@@ -425,4 +575,6 @@
   global.productionsRecoveryCopy = COPY;
   global.productionsReadable = productionsReadable;
   global.useProductionsRefusal = useProductionsRefusal;
+  global.SavedDataNotice = SavedDataNotice;
+  global.unreadableSavedData = unreadableSavedData;
 })(window);
