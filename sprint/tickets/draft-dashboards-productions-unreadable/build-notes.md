@@ -11,3 +11,16 @@ Files changed:
 
 Differs from the brief: none. The Board Dashboard adds a small "Productions at Risk" card with C2 while unreadable, so the board never reads a missing risk list as all clear.
 Checked: all five files compile with Babel. No browser in this cloud session; QA runs in Jeremy's test Chrome.
+
+## QA results (2026-12-30, Jeremy's test Chrome, Browser 2627, local server 8080)
+
+Test data saved before and restored after (all 21 keys matched).
+1. Pass. Admin dashboard with `{}`: notice with both buttons, Active Productions "Not available", Upcoming Events and Production Budgets show the note, donations, donors, roster and Quick Actions real.
+2. Pass. Production-Specific shows the note, Add Donation saves nothing and focuses Donation Type. Unrestricted $25 gift saved; productions data stayed `{}`.
+3. Not clicked (would save a file to Jeremy's Downloads). Uses the same download code as the full recovery message.
+4. Pass. Try Again while damaged says "Checked again and still couldn't read...". After restoring productions, Try Again brings back real productions and budget widget, no leftover note.
+5. Pass. Board member with `not json`: board sentence, Productions at Risk, Active Productions and Upcoming Shows show the note, KPI "Not available"; runway numbers saved; Financial Summary and Board Members real. Try Again after restore clears it.
+6. Pass. Healthy data looked as before on the admin dashboard.
+7. Pass. Tab reaches Download Productions Data with a visible gold focus ring.
+
+Found, left alone: a donation logged today shows yesterday's date in Recent Donations (date is saved as a UTC day). Existing behavior.
