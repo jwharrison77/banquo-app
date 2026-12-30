@@ -1,0 +1,54 @@
+{
+  "id": "draft-donor-data-unreadable",
+  "title": "Damaged contacts, donations, campaigns or donor levels at start up",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-30T20:12:00",
+      "stage": "Intake",
+      "note": "Jeremy said yes to backlog To do item 1."
+    },
+    {
+      "at": "2026-12-30T20:16:00",
+      "stage": "Blocked",
+      "note": "Sent findings, plan and wording. Jeremy approved it as written."
+    },
+    {
+      "at": "2026-12-30T20:35:00",
+      "stage": "Ready for Dev",
+      "note": "Built on claude/project-thread-6gupxm (not pushed). Compiles; service harness 16 of 16. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-30T20:32:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's Push it. QA 6 of 6 passed in his Chrome (Browser 2627); data restored."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-30T20:12:00",
+  "updated": "2026-12-30T20:32:00",
+  "decisions": [
+    {
+      "at": "2026-12-30",
+      "by": "Jeremy",
+      "decision": "Plan and notice wording approved as written."
+    }
+  ]
+}

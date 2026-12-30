@@ -156,10 +156,12 @@ const DataManagementSettings = () => {
         version: '1.1.0',
         exportDate: new Date().toISOString(),
         data: {
-          contacts: window.contactsService.loadContacts(),
-          donations: window.donationsService.loadDonations(),
-          donorLevels: window.donorLevelsService.loadDonorLevels(),
-          campaigns: window.campaignsService.loadCampaigns(),
+          // A list that can't be read is left out, so restoring this backup never
+          // replaces it with an empty list.
+          ...(window.contactsService.isReadable?.() !== false ? { contacts: window.contactsService.loadContacts() } : {}),
+          ...(window.donationsService.isReadable?.() !== false ? { donations: window.donationsService.loadDonations() } : {}),
+          ...(window.donorLevelsService.isReadable?.() !== false ? { donorLevels: window.donorLevelsService.loadDonorLevels() } : {}),
+          ...(window.campaignsService.isReadable?.() !== false ? { campaigns: window.campaignsService.loadCampaigns() } : {}),
           importLogs: window.importLogsService?.loadImportLogs() || [],
           mappingPresets: window.mappingPresetsService?.loadMappingPresets() || [],
           acknowledgmentTemplates: window.acknowledgmentService.loadTemplates(),
@@ -640,16 +642,19 @@ const DataManagementSettings = () => {
       // Clear donations
       localStorage.removeItem('showsuite_donations');
       
-      // Clear donor profiles from contacts
-      const contacts = window.contactsService.loadContacts();
-      contacts.forEach(contact => {
-        if (contact.isDonor) {
-          contact.isDonor = false;
-          contact.donorProfile = null;
-          contact.tags = contact.tags?.filter(tag => tag !== 'Donor') || [];
-        }
-      });
-      localStorage.setItem('showsuite_contacts', JSON.stringify(contacts));
+      // Clear donor profiles from contacts. Saved contacts that can't be read are left
+      // as they are, so this never replaces them with an empty list.
+      if (window.contactsService.isReadable?.() !== false) {
+        const contacts = window.contactsService.loadContacts();
+        contacts.forEach(contact => {
+          if (contact.isDonor) {
+            contact.isDonor = false;
+            contact.donorProfile = null;
+            contact.tags = contact.tags?.filter(tag => tag !== 'Donor') || [];
+          }
+        });
+        localStorage.setItem('showsuite_contacts', JSON.stringify(contacts));
+      }
       
       alert('Donor data has been deleted. The page will now reload.');
       window.location.reload();
