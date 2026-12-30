@@ -20,14 +20,35 @@
     "qa_plan": "qa-plan.md"
   },
   "history": [
-    { "at": "2026-12-30T13:00:00", "stage": "Intake", "note": "Backlog item 1. Jeremy said yes to starting it." },
-    { "at": "2026-12-30T13:04:00", "stage": "Blocked", "note": "Asked Jeremy: leave passwords out, or keep with a warning. He picked leave them out." },
-    { "at": "2026-12-30T13:10:00", "stage": "Ready for Dev", "note": "Built on ticket/backup-no-temp-passwords (not pushed). Harness checks pass. Awaiting Jeremy's yes to push, then QA." }
+    {
+      "at": "2026-12-30T13:00:00",
+      "stage": "Intake",
+      "note": "Backlog item 1. Jeremy said yes to starting it."
+    },
+    {
+      "at": "2026-12-30T13:04:00",
+      "stage": "Blocked",
+      "note": "Asked Jeremy: leave passwords out, or keep with a warning. He picked leave them out."
+    },
+    {
+      "at": "2026-12-30T13:10:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/backup-no-temp-passwords (not pushed). Harness checks pass. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-30T13:20:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA 5/5 passed in his Chrome (Browser 2627, test profile, data restored)."
+    }
   ],
   "paused": null,
   "created": "2026-12-30T13:00:00",
-  "updated": "2026-12-30T13:10:00",
+  "updated": "2026-12-30T13:20:00",
   "decisions": [
-    { "at": "2026-12-30", "by": "Jeremy", "decision": "Leave temporary passwords out of backups." }
+    {
+      "at": "2026-12-30",
+      "by": "Jeremy",
+      "decision": "Leave temporary passwords out of backups."
+    }
   ]
 }
