@@ -3,12 +3,19 @@ const BoardDashboard = () => {
   const [isEditingRunway, setIsEditingRunway] = React.useState(false);
   const [runwayForm, setRunwayForm] = React.useState(runwaySettings);
 
-  // Throws while the saved productions can't be read, so the recovery surface shows
-  // instead of a board view with no productions (AppRecovery.jsx).
-  const productions = window.productionsService.getAll();
+  // Bumped when Try Again finds the productions readable, so the board view re-reads them.
+  const [, setRecoverTick] = React.useState(0);
+
+  // Checked on every render, never cached. While the saved productions can't be read,
+  // only the productions parts are hidden; donations, runway and board members keep
+  // working. No productions part ever shows "none" or "no risk" because of it.
+  const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+  const productions = productionsReadable ? window.productionsService.getAll() : [];
   const donations   = window.donationsService?.loadDonations?.() || [];
   const contacts    = window.contactsService?.loadContacts?.()   || [];
-  const atRiskProductions = window.breakEvenService?.getAllAtRisk?.() || [];
+  const atRiskProductions = productionsReadable ? (window.breakEvenService?.getAllAtRisk?.() || []) : [];
+  const recoveryCopy = window.productionsRecoveryCopy || {};
+  const spotUnavailable = () => React.createElement('p', { className: 'text-sm', style: { color: 'var(--color-text-secondary)' } }, recoveryCopy.spotUnavailable);
 
   // Financial summary
   const currentYear  = new Date().getFullYear();
@@ -56,7 +63,7 @@ const BoardDashboard = () => {
   };
 
   const kpis = [
-    { label: 'Active Productions', value: activeProds.length,   icon: '🎭' },
+    { label: 'Active Productions', value: productionsReadable ? activeProds.length : (recoveryCopy.tileUnavailable || 'Not available'), icon: '🎭' },
     { label: 'YTD Donations',       value: fmt(ytdTotal),        icon: '💰' },
     { label: 'Unique Donors',       value: uniqueDonors,         icon: '🤝' },
     { label: 'Board Members',       value: boardMembers.length,  icon: '👥' },
@@ -189,7 +196,17 @@ const BoardDashboard = () => {
       )
     ),
 
+    !productionsReadable && window.ProductionsDashboardNotice && React.createElement(window.ProductionsDashboardNotice, {
+      stillWorks: 'board',
+      onRecover: () => setRecoverTick(t => t + 1)
+    }),
+
     runwayCard,
+
+    !productionsReadable && React.createElement('div', { className: 'bg-surface rounded-lg p-5 border border-gray-700 banquo-card' },
+      React.createElement('div', { className: 'text-sm font-semibold uppercase tracking-wide mb-3', style: { color: 'var(--color-text-secondary)' } }, 'Productions at Risk'),
+      spotUnavailable()
+    ),
 
     atRiskProductions.length > 0 && React.createElement('div', {
       className: 'rounded-lg p-6 border-2 border-red-600 bg-red-950/40 banquo-card'
@@ -232,7 +249,9 @@ const BoardDashboard = () => {
       // Active Productions
       React.createElement('div', { className: 'bg-surface rounded-lg p-5 border border-gray-700 banquo-card' },
         React.createElement('h3', { className: 'text-lg font-semibold mb-4', style: { color: 'var(--color-text-primary)' } }, '🎬 Active Productions'),
-        activeProds.length === 0
+        !productionsReadable
+          ? spotUnavailable()
+          : activeProds.length === 0
           ? React.createElement('p', { className: 'text-sm italic', style: { color: 'var(--color-text-secondary)' } }, 'No active productions')
           : React.createElement('div', { className: 'space-y-2' },
               ...activeProds.map(prod => {
@@ -265,7 +284,9 @@ const BoardDashboard = () => {
       // Upcoming Shows & Auditions
       React.createElement('div', { className: 'bg-surface rounded-lg p-5 border border-gray-700 banquo-card' },
         React.createElement('h3', { className: 'text-lg font-semibold mb-4', style: { color: 'var(--color-text-primary)' } }, '📅 Upcoming Shows & Auditions'),
-        upcomingShows.length === 0
+        !productionsReadable
+          ? spotUnavailable()
+          : upcomingShows.length === 0
           ? React.createElement('p', { className: 'text-sm italic', style: { color: 'var(--color-text-secondary)' } }, 'No upcoming shows or auditions')
           : React.createElement('div', { className: 'space-y-2' },
               ...upcomingShows.map((ev, idx) =>

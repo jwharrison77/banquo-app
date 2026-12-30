@@ -34,6 +34,13 @@
     c5: 'Still couldn\'t show this screen. Other screens are still available from the sidebar.',
     c5NoSidebar: 'Still couldn\'t show this screen.',
     saveRefused: 'Couldn\'t save your change because the saved productions couldn\'t be read. Nothing was changed.',
+    // Dashboards that keep working while productions can't be read (approved 2026-12-30).
+    dashboardNotice: 'Couldn\'t read the saved productions, so the parts of this dashboard that use them are hidden. Nothing was changed or deleted.',
+    dashboardStillWorks: 'Donations, donors and quick actions still work.',
+    boardStillWorks: 'Donations, runway and board members still work.',
+    spotUnavailable: 'Not available while productions can\'t be read.',
+    tileUnavailable: 'Not available',
+    donationProductionUnavailable: 'Production-specific gifts need the saved productions, which can\'t be read right now. You can still record this gift as Unrestricted or Restricted.',
   };
 
   // Error kinds. A refused save carries its own kind so the boundary can say the
@@ -225,6 +232,76 @@
   }
 
   /**
+   * Notice at the top of a dashboard that keeps working while the saved productions
+   * can't be read. Only the productions parts of that dashboard are hidden.
+   * props:
+   *   stillWorks: 'dashboard' | 'board' (which "still works" sentence to show)
+   *   onRecover(): called when Try Again finds the productions readable again
+   */
+  function ProductionsDashboardNotice({ stillWorks, onRecover }) {
+    const [status, setStatus] = useState('');
+    const frameRef = useRef(null);
+    const limited = currentRole() === 'actor';
+
+    const announce = (text) => {
+      setStatus('');
+      if (frameRef.current) cancelAnimationFrame(frameRef.current);
+      frameRef.current = requestAnimationFrame(() => setStatus(text));
+    };
+
+    useEffect(() => () => { if (frameRef.current) cancelAnimationFrame(frameRef.current); }, []);
+
+    const handleDownload = () => {
+      if (downloadProductionsData()) {
+        global.showToast?.(COPY.c1a, 'success');
+        announce(COPY.c1a);
+      } else {
+        global.showToast?.(COPY.c1b, 'error');
+        announce(COPY.c1b);
+      }
+    };
+
+    const handleTryAgain = () => {
+      if (productionsReadable()) onRecover?.();
+      else announce(COPY.c4);
+    };
+
+    const buttonBase = 'px-5 rounded-lg text-sm font-medium min-h-[44px]';
+
+    return (
+      <section className="p-5 rounded-lg" aria-label={COPY.c1Heading}
+        style={{ backgroundColor: 'var(--color-bg-elevated)', border: '2px solid var(--color-warning)' }}>
+        <div className="flex items-start gap-3">
+          <span className="text-2xl" aria-hidden="true">⚠️</span>
+          <div className="flex-1">
+            <p role="alert" className="text-base" style={{ color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
+              {COPY.dashboardNotice} {stillWorks === 'board' ? COPY.boardStillWorks : COPY.dashboardStillWorks}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-3">
+              {!limited && (
+                <button type="button" className={`btn-primary ${buttonBase}`} onClick={handleDownload}>
+                  {COPY.download}
+                </button>
+              )}
+              <button type="button" className={`${limited ? 'btn-primary' : 'btn-secondary'} ${buttonBase}`} onClick={handleTryAgain}>
+                {COPY.tryAgain}
+              </button>
+            </div>
+            <p role="status" className="mt-3 text-sm" style={{ color: 'var(--color-text-secondary)' }}>{status}</p>
+          </div>
+        </div>
+      </section>
+    );
+  }
+
+  // Short line in a productions spot on a dashboard while productions can't be read.
+  function ProductionsSpotUnavailable() {
+    return (
+      <p className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>{COPY.spotUnavailable}</p>
+    );
+  }
+
+  /**
    * Error boundary around routed screens. Shows the recovery surface instead of a
    * blank screen. Resets when resetKey (the route path) changes.
    */
@@ -332,6 +409,9 @@
 
   global.AppRecoverySurface = AppRecoverySurface;
   global.AppErrorBoundary = AppErrorBoundary;
+  global.ProductionsDashboardNotice = ProductionsDashboardNotice;
+  global.ProductionsSpotUnavailable = ProductionsSpotUnavailable;
+  global.productionsRecoveryCopy = COPY;
   global.productionsReadable = productionsReadable;
   global.useProductionsRefusal = useProductionsRefusal;
 })(window);

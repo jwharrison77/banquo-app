@@ -363,3 +363,19 @@ Decision: Option A, nothing on open. Also stop the tools, supplies and rentals l
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-23
 ```
+
+```
+Ticket: Dashboards swap out whole when saved productions can't be read
+Question: Which screens should stay usable first when productions can't be read: dashboards, donor portal or actor portal? (D2)
+Decision: Dashboards (main dashboard, Board Dashboard and the Add Donation form).
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```
+
+```
+Ticket: Dashboards swap out whole when saved productions can't be read
+Question: Approve the dashboard notice, the "Not available" note and the Add Donation note as written?
+Decision: Approved as written.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```
