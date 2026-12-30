@@ -58,6 +58,7 @@
         icon: '⚙️',
         items: [
           { id: 'users', label: 'User Management', icon: '👥' },
+          ...(global.cloudAuthService?.isPreviewOn?.() ? [{ id: 'cloud-account', label: 'Cloud Account', icon: '☁️' }] : []),
           { id: 'preferences', label: 'User Preferences', icon: '👤' },
           { id: 'about', label: 'About Banquo', icon: 'ℹ️' }
         ]
@@ -180,6 +181,7 @@
   const UsersSettingsComponent = global.UsersSettings;
   const ImportHistoryComp = global.ImportHistory;
   const MappingPresetsManagerComp = global.MappingPresetsManager;
+  const CloudAccountSettingsComponent = global.CloudAccountSettings;
 
   /**
    * Main Settings Component
@@ -228,7 +230,7 @@
     const validSections = [
       'overview', 'organization', 'donor-levels', 'campaigns', 'acknowledgments',
       'import-history', 'mapping-presets', 'data-management',
-      'preferences', 'about', 'venues'
+      'preferences', 'about', 'venues', 'cloud-account'
     ];
 
     // Warn before leaving with unsaved changes
@@ -251,6 +253,7 @@
 
       if (sectionMatch && sectionMatch[1]) {
         if (validSections.includes(sectionMatch[1])) {
+          if (sectionMatch[1] === 'cloud-account') global.cloudAuthService?.turnPreviewOn?.();
           setActiveSection(sectionMatch[1]);
         }
       }
@@ -467,7 +470,9 @@
           activeSection === 'venues' && VenuesSettingsComponent &&
             React.createElement(VenuesSettingsComponent),
           activeSection === 'users' && UsersSettingsComponent &&
-            React.createElement(UsersSettingsComponent)
+            React.createElement(UsersSettingsComponent),
+          activeSection === 'cloud-account' && CloudAccountSettingsComponent &&
+            React.createElement(CloudAccountSettingsComponent)
         )
       )
     );

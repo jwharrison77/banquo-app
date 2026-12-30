@@ -2,7 +2,7 @@
 
 Edit this file to match what the team is accepting right now. Every agent reads it. If an agent's instructions and this file ever disagree, the agent flags the conflict instead of picking one.
 
-Last updated: 2026-12-10
+Last updated: 2026-12-30
 
 ## Current focus
 
@@ -25,6 +25,7 @@ Every ticket carries exactly one lane. The product-manager agent proposes a lane
 - Props: enhanced CSV import
 - Calendar: audition and rehearsal scheduling
 - Board tools
+- Cloud saving with Supabase: sign in and saved data that work on any device (approved by Jeremy, 2026-12-30). Built in steps; see `sprint/tickets/draft-cloud-staff-sign-in/`.
 
 ### Signals that an item may not be small
 

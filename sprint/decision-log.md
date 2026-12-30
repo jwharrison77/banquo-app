@@ -403,3 +403,11 @@ Decision: Approved as written.
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-30
 ```
+
+```
+Ticket: Staff can sign in to a cloud account with an emailed code
+Question: Which cloud service, and should cloud saving start now?
+Decision: Supabase. Cloud saving is a Committed initiative, starting with step 1 (staff sign in).
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```

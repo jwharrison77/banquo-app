@@ -2823,3 +2823,12 @@ html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visibl
   color: #c9a14a !important;
   font-weight: 700;
 }
+
+/* Cloud Account settings (CloudAccountSettings.jsx): visible focus ring */
+.cloud-account :is(button, input):focus-visible {
+  outline: 2px solid #f5d97c;
+  outline-offset: 2px;
+}
+[data-theme="light"] .cloud-account :is(button, input):focus-visible {
+  outline-color: #7a1f24;
+}

@@ -9,6 +9,7 @@ Always loaded. Read before touching any code in this repo.
 - Tailwind from the CDN (`cdn.tailwindcss.com`), plus `style.css` for theme tokens and custom classes.
 - React Router v5 (5.3.4 UMD) with `HashRouter`. URLs look like `/#/productions/123`.
 - Chart.js 4.4.0, PapaParse (local `papaparse.min.js`), SheetJS (xlsx 0.18.5), Lucide icons, all from CDNs except PapaParse.
+- Supabase JS 2.121.0 (UMD from jsDelivr, exposes `window.supabase`) for cloud sign in. Part of the Committed "Cloud saving" initiative. Its settings live in `src/services/cloudConfig.js` (public project address and publishable key only, never the secret key).
 - No TypeScript, no bundler, no backend. All data lives in the browser's localStorage. See `data-contract.md`.
 
 ## Wiring rule: every new file needs two script tags
