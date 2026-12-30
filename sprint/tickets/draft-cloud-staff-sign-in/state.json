@@ -1,0 +1,32 @@
+{
+  "id": "draft-cloud-staff-sign-in",
+  "title": "Staff can sign in to a cloud account with an emailed code",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Committed",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    { "at": "2026-12-30T17:46:00", "stage": "Intake", "note": "Cloud saving step 1. Jeremy picked Supabase and said yes to starting step 1." },
+    { "at": "2026-12-30T18:05:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-jckx5l (not pushed). Checks pass. Awaiting Jeremy's yes to push, then QA with his Supabase project." }
+  ],
+  "paused": null,
+  "created": "2026-12-30T17:46:00",
+  "updated": "2026-12-30T18:05:00",
+  "decisions": [
+    { "at": "2026-12-30", "by": "Jeremy", "decision": "Use Supabase for cloud saving; make it a Committed initiative and start step 1." }
+  ]
+}
