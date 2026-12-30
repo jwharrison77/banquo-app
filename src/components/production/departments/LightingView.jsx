@@ -255,9 +255,9 @@ function LightingView({ production, onUpdateScene }) {
       React.createElement(
         'div',
         { className: 'text-right' },
-        React.createElement('div', { className: 'text-2xl font-bold', style: { color: 'var(--color-warning)' } }, '$' + lightingBudget.spent.toFixed(2)),
+        React.createElement('div', { className: 'text-2xl font-bold', style: { color: 'var(--color-warning)' } }, window.formatMoney(lightingBudget.spent)),
         React.createElement('div', { className: 'text-sm', style: { color: 'var(--color-warning)' } },
-          lightingBudget.allocated > 0 ? 'of $' + lightingBudget.allocated.toFixed(2) + ' allocated' : 'No budget allocated'
+          lightingBudget.allocated > 0 ? 'of ' + window.formatMoney(lightingBudget.allocated) + ' allocated' : 'No budget allocated'
         )
       )
     ),
@@ -275,7 +275,7 @@ function LightingView({ production, onUpdateScene }) {
       React.createElement('div', { className: 'text-xs mt-1', style: { color: 'var(--color-warning)' } },
         lightingBudget.spent > lightingBudget.allocated
           ? 'Over budget'
-          : '$' + (lightingBudget.allocated - lightingBudget.spent).toFixed(2) + ' remaining'
+          : window.formatMoney(lightingBudget.allocated - lightingBudget.spent) + ' remaining'
       )
     )
   );

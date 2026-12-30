@@ -1034,10 +1034,10 @@ function SetDesignView({ production, onSave }) {
                 'div',
                 { className: 'mt-2 flex items-center gap-4 text-xs', style: { color: 'var(--color-text-muted)' } },
                 React.createElement('span', null,
-                  'Built: $', budgetTotals.setPiecesCost.toFixed(2)
+                  'Built: ', window.formatMoney(budgetTotals.setPiecesCost)
                 ),
                 budgetTotals.rentalCosts > 0 && React.createElement('span', null,
-                  'Rentals: $', budgetTotals.rentalCosts.toFixed(2)
+                  'Rentals: ', window.formatMoney(budgetTotals.rentalCosts)
                 )
               )
             ),
@@ -1045,10 +1045,10 @@ function SetDesignView({ production, onSave }) {
               'div',
               { className: 'text-right' },
               React.createElement('div', { className: 'text-3xl font-bold text-blue-700' },
-                '$' + setDesignBudget.spent.toFixed(2)
+                window.formatMoney(setDesignBudget.spent)
               ),
               React.createElement('div', { className: 'text-xs', style: { color: 'var(--color-text-muted)' } },
-                setDesignBudget.allocated > 0 ? 'of $' + setDesignBudget.allocated.toFixed(2) + ' allocated' : 'Total Set Cost'
+                setDesignBudget.allocated > 0 ? 'of ' + window.formatMoney(setDesignBudget.allocated) + ' allocated' : 'Total Set Cost'
               )
             )
           ),
@@ -1066,7 +1066,7 @@ function SetDesignView({ production, onSave }) {
             React.createElement('div', { className: 'text-xs text-blue-700 mt-1' },
               setDesignBudget.spent > setDesignBudget.allocated
                 ? 'Over budget'
-                : '$' + (setDesignBudget.allocated - setDesignBudget.spent).toFixed(2) + ' remaining'
+                : window.formatMoney(setDesignBudget.allocated - setDesignBudget.spent) + ' remaining'
             )
           )
         ),
@@ -1346,7 +1346,7 @@ function SetDesignView({ production, onSave }) {
                 { className: 'p-4 bg-green-50 border border-green-200 rounded-lg' },
                 React.createElement('div', { className: 'text-sm mb-1', style: { color: 'var(--color-text-secondary)' } }, 'Total Rental Cost'),
                 React.createElement('div', { className: 'text-3xl font-bold text-green-700' },
-                  '$' + calculateRentalCosts().totalRentalCost.toFixed(2)
+                  window.formatMoney(calculateRentalCosts().totalRentalCost)
                 )
               ),
               React.createElement(
@@ -1354,7 +1354,7 @@ function SetDesignView({ production, onSave }) {
                 { className: 'p-4 bg-yellow-50 border border-yellow-200 rounded-lg' },
                 React.createElement('div', { className: 'text-sm mb-1', style: { color: 'var(--color-text-secondary)' } }, 'Total Deposits Held'),
                 React.createElement('div', { className: 'text-3xl font-bold text-yellow-700' },
-                  '$' + calculateRentalCosts().totalDeposits.toFixed(2)
+                  window.formatMoney(calculateRentalCosts().totalDeposits)
                 )
               ),
               React.createElement(
@@ -2121,7 +2121,7 @@ function SetDesignView({ production, onSave }) {
                         new Date(piece.dueDate).toLocaleDateString()
                       ) : React.createElement('div', { className: 'text-sm', style: { color: 'var(--color-text-muted)' } }, 'No due date'),
                       piece.cost && React.createElement('div', { className: 'text-sm mt-1', style: { color: 'var(--color-text-secondary)' } },
-                        '$', parseFloat(piece.cost).toFixed(2)
+                        window.formatMoney(piece.cost)
                       )
                     )
                   )

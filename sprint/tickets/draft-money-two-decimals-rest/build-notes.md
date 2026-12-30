@@ -33,3 +33,11 @@ Branch: `ticket/money-two-decimals-rest-batch2`, off main af09b70 (after PR 37).
 - Donor portal: lifetime and this year totals, recent gifts, history totals, Average Donation $1,718.97. Pass. Donate button reads "Donate $0.00" when empty and "Donate $2,500.50" with 2500.5 typed; the typed field keeps 2500.5. Pass.
 - Donor thank-you pop-up: can't be seen, because the portal reloads the page right after a gift (pre-existing). Same helper as the other pop-ups.
 - No console errors. His data restored identical (21 keys).
+
+# Build notes: batch 3 (department pages)
+
+Branch: `ticket/money-two-decimals-rest-batch3`, off main a81de2c (after PR 38).
+
+- 24 amounts across `PropsView.jsx`, `WardrobeView.jsx`, `LightingView.jsx`, `SoundDepartmentView.jsx` and `SetDesignView.jsx` now use `window.formatMoney`, so they get a comma: $1,250.00 instead of $1250.00.
+- "Over budget" wording unchanged.
+- Left as is: the "$" shown inside cost fields and the two decimal tidy-up when you leave a cost field (typed values, Business Rule 3).

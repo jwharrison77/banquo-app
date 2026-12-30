@@ -37,3 +37,7 @@ Every amount on the Financial page reads like $250.50 or $1,250.00, never $250.5
 - Donor portal: dashboard totals, recent gifts, the Donate button and the thank-you pop-up (`DonorDashboard.jsx`); history totals, average and each gift (`DonorDonationHistory.jsx`)
 - Settings: Campaigns cards, Donor Levels table, Data Management "raised" line
 - Messages: the "donation recorded" pop-up (`AddDonationModal.jsx`) and the "Only $X available" allocation message (`donationsService.js`)
+
+## Batch 3 scope (2026-12-30)
+- Department pages: Props, Wardrobe, Lighting, Sound and Set Design budget cards (spent, allocated, remaining), scene cost totals, each item's cost, and Set Design's built, rental and deposit totals
+- Do not change: the "$" signs inside cost fields, or how a typed cost is tidied when you leave the field
