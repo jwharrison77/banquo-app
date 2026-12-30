@@ -47,11 +47,6 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   const [navExpanded, setNavExpanded] = useState({ productions: true });
   const [refreshKey, setRefreshKey] = useState(0);
   const [actorUnreadCount, setActorUnreadCount] = useState(0);
-  // Hands an unreadable productions read to the recovery surface (see AppRecovery.jsx).
-  const refuseProductions = window.useProductionsRefusal ? window.useProductionsRefusal() : () => {};
-  // The productions the sidebar last listed, kept in memory only, so a re-render the
-  // actor didn't start never switches the list to "No productions yet".
-  const lastActorProductionsRef = React.useRef(null);
 
   const wizardPreviewData = (() => {
     if (!isWizardPreview) return null;
@@ -93,22 +88,25 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
     });
   }
 
-  const portalProductionsUnreadable = () => !isWizardPreview && window.productionsService?.isReadable?.() === false;
+  // Checked on every render, never cached. While the saved productions can't be read the
+  // portal stays up: only the productions list, My Productions, production pages and the
+  // calendar show a short note; messages, rehearsal notes, profile and resources work.
+  const productionsUnreadable = !isWizardPreview && window.productionsService?.isReadable?.() === false;
 
   const actorProductions = (() => {
-    if (portalProductionsUnreadable()) {
-      if (lastActorProductionsRef.current) return lastActorProductionsRef.current;
-      // First load while unreadable: getAll throws, so the recovery surface replaces the
-      // portal instead of an empty productions list.
-      window.productionsService.getAll();
-    }
+    if (productionsUnreadable) return [];
     try {
-      const all = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-      const mine = all.filter(p => (p.characters || []).some(c => c.actorId === currentActor.id));
-      lastActorProductionsRef.current = mine;
-      return mine;
+      const all = window.productionsService ? window.productionsService.getAll() : [];
+      return all.filter(p => (p.characters || []).some(c => c.actorId === currentActor.id));
     } catch { return []; }
   })();
+
+  const productionsSpotPanel = (title) => (
+    <div style={{ padding: '32px' }}>
+      <h2 className="text-xl font-bold mb-4" style={{ color: 'var(--color-text-primary)' }}>{title}</h2>
+      {window.ProductionsSpotUnavailable ? <window.ProductionsSpotUnavailable /> : null}
+    </div>
+  );
 
   const navItems = isWizardPreview
     ? [
@@ -124,8 +122,6 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
       ];
 
   const navigate = (viewId, prodId = null) => {
-    // Any page change while unreadable shows the recovery surface over the portal.
-    if (portalProductionsUnreadable()) { refuseProductions('display'); return; }
     setPortalView(viewId);
     setActiveProductionId(prodId);
   };
@@ -135,6 +131,8 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   window.onNavigateToRehearsalNotes = () => navigate('rehearsal-notes');
 
   const renderContent = () => {
+    if (productionsUnreadable && portalView === 'production') return productionsSpotPanel('Production');
+    if (productionsUnreadable && portalView === 'calendar') return productionsSpotPanel('Calendar');
     if (portalView === 'production' && activeProductionId) {
       const prod = actorProductions.find(p => p.id === activeProductionId);
       if (prod && window.ActorProductionDashboard) {
@@ -197,6 +195,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
     return window.ActorSelfDashboard ? React.createElement(window.ActorSelfDashboard, {
       key: refreshKey,
       actor: currentActor,
+      productionsUnreadable,
       onEditProfile: () => navigate('edit-profile'),
       onViewRehearsalNotes: () => navigate('rehearsal-notes'),
     }) : null;
@@ -246,7 +245,6 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
                 className={`ap-nav-item${isNavActive(item.id) ? ' ap-nav-item--active' : ''}`}
                 onClick={() => {
                   if (item.expandable) {
-                    if (portalProductionsUnreadable()) { refuseProductions('display'); return; }
                     setNavExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] }));
                   } else {
                     navigate(item.id);
@@ -271,7 +269,9 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
               {/* Productions sub-items */}
               {item.id === 'productions' && navExpanded.productions && (
                 <div className="ap-nav-subitems">
-                  {actorProductions.length === 0 ? (
+                  {productionsUnreadable ? (
+                    <div className="ap-nav-empty">{window.productionsRecoveryCopy?.spotUnavailable}</div>
+                  ) : actorProductions.length === 0 ? (
                     <div className="ap-nav-empty">No productions yet</div>
                   ) : actorProductions.map(prod => {
                     const isActive = activeProductionId === prod.id;
@@ -308,6 +308,11 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
 
       {/* ── Main content ── */}
       <main className="ap-content">
+        {productionsUnreadable && window.ProductionsDashboardNotice && (
+          <div style={{ padding: '24px 32px 0' }}>
+            <window.ProductionsDashboardNotice stillWorks="actor" limited onRecover={() => setRefreshKey(k => k + 1)} />
+          </div>
+        )}
         {renderContent()}
       </main>
     </div>
