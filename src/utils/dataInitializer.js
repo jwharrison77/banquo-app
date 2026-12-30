@@ -1,7 +1,7 @@
 /**
  * dataInitializer.js
  * Seeds sample data into localStorage for testing/demo purposes.
- * Call initializeSampleData() for first-run seeding (skips if data exists).
+ * Call initializeSampleData() for first-run seeding (skips if any saved work exists).
  * Call forceResetDemoData() to always restore all demo data.
  */
 
@@ -842,21 +842,53 @@ const seedAllDemoData = () => {
   console.log('   - 3 Productions (Tootsie, Into the Woods, A Midsummer Night\'s Dream)');
 };
 
-// ─── First-Run Init (skips if data already exists) ───────────────────────────
+// ─── Saved Work Check ─────────────────────────────────────────────────────────
+
+// Keys that hold someone's own work. If any of them is saved, start up never seeds
+// sample data, so real shows, contacts and volunteers can't be replaced.
+// showsuite_campaigns and showsuite_donor_levels are left out on purpose: their
+// services write default values on every load, before this check runs.
+const SAVED_WORK_KEYS = [
+  'showsuite_productions', 'showsuite_contacts', 'showsuite_donations', 'showsuite_actors',
+  'showsuite_donorLevels', 'showsuite_production_budgets', 'showsuite_venues', 'showsuite_users',
+  'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications',
+  'calendarEvents', 'scenestave_cue_sheets', 'scenestave_messages'
+];
+// Per production or per actor keys, for example calendar_events_prod_demo_1
+const SAVED_WORK_PREFIXES = ['calendar_events_', 'actor_calendar_'];
+
+// True when this browser holds any saved work. Also true if storage can't be read,
+// so a read error never leads to seeding.
+const hasSavedBanquoWork = () => {
+  try {
+    if (SAVED_WORK_KEYS.some(key => localStorage.getItem(key) !== null)) return true;
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && SAVED_WORK_PREFIXES.some(prefix => key.startsWith(prefix))) return true;
+    }
+    return false;
+  } catch (error) {
+    console.warn('Could not check saved data. Skipping sample data so nothing is overwritten.', error);
+    return true;
+  }
+};
+
+// ─── First-Run Init (only on a browser with no saved work) ───────────────────
 
 const initializeSampleData = () => {
-  // Never seed over saved productions that exist but can't be read: seeding would
-  // replace them with demo data. Skip the whole first-run seed in that state.
-  if (localStorage.getItem('showsuite_productions') && window.productionsService?.isReadable && !window.productionsService.isReadable()) {
-    console.warn('📦 Saved productions could not be read. Skipping first-run sample data so nothing is overwritten.');
-    return false;
-  }
-  if (localStorage.getItem('showsuite_contacts') && localStorage.getItem('showsuite_productions')) {
-    console.log('📦 Sample data already exists. Skipping initialization.');
+  if (hasSavedBanquoWork()) {
+    console.log('📦 Saved data found. Skipping sample data.');
     return false;
   }
   console.log('🌱 First-run: seeding demo data...');
-  seedAllDemoData();
+  try {
+    seedAllDemoData();
+    // Lets the volunteer sample data seed in the same first run
+    window.banquoSampleDataSeededThisLoad = true;
+  } catch (error) {
+    console.error('Could not save sample data:', error);
+    return false;
+  }
   return true;
 };
 
@@ -869,3 +901,4 @@ const forceResetDemoData = () => {
 
 window.initializeSampleData  = initializeSampleData;
 window.forceResetDemoData    = forceResetDemoData;
+window.hasSavedBanquoWork    = hasSavedBanquoWork;
