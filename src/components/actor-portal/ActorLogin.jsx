@@ -418,6 +418,7 @@ function ActorLogin({ onLoginSuccess }) {
           >
             ← Back to Banquo
           </button>
+          {window.LegalLinks && <window.LegalLinks className="mt-2 text-xs" />}
         </div>
       </div>
     </div>

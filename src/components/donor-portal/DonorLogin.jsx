@@ -137,6 +137,7 @@ function DonorLogin({ onLoginSuccess }) {
 
                 <div className="mt-6 pt-6 border-t border-gray-200 text-center text-sm text-gray-600">
                     <p>Don't have an account? Contact us to become a donor.</p>
+                    {window.LegalLinks && <window.LegalLinks className="mt-3 text-xs" />}
                 </div>
             </div>
         </div>
