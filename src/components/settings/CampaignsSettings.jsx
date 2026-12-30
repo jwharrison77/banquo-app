@@ -356,13 +356,7 @@
       }
     };
 
-    const formatCurrency = (amount) => {
-      return new Intl.NumberFormat('en-US', {
-        style: 'currency',
-        currency: 'USD',
-        minimumFractionDigits: 0
-      }).format(amount || 0);
-    };
+    const formatCurrency = (amount) => window.formatMoney(amount);
 
     const formatDate = (dateString) => {
       return new Date(dateString).toLocaleDateString('en-US', {

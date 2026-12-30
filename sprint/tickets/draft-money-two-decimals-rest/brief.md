@@ -31,3 +31,9 @@ Every amount on the Financial page reads like $250.50 or $1,250.00, never $250.5
 - How amounts are calculated or rounded before saving
 - Reports tab (every report there is a CSV download) and `financialExportService.js`
 - Chart edge labels, donor counts and percentages
+
+## Batch 2 scope (2026-12-30)
+- Admin dashboard donation cards: this year, lifetime and recent donations (`SuperAdminDashboard.jsx`)
+- Donor portal: dashboard totals, recent gifts, the Donate button and the thank-you pop-up (`DonorDashboard.jsx`); history totals, average and each gift (`DonorDonationHistory.jsx`)
+- Settings: Campaigns cards, Donor Levels table, Data Management "raised" line
+- Messages: the "donation recorded" pop-up (`AddDonationModal.jsx`) and the "Only $X available" allocation message (`donationsService.js`)

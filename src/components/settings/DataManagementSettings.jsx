@@ -619,13 +619,7 @@ const DataManagementSettings = () => {
   /**
    * Format currency
    */
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-US', {
-      style: 'currency',
-      currency: 'USD',
-      minimumFractionDigits: 0
-    }).format(amount || 0);
-  };
+  const formatCurrency = (amount) => window.formatMoney(amount);
   
   /**
    * Format date

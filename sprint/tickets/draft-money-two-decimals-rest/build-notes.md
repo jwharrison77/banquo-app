@@ -13,3 +13,14 @@ Branch: `ticket/money-two-decimals-rest`, off main f369932.
 - Donation trend chart: hover label $1,250.25, edge label $1,250. Pass.
 - The campaign comparison and recurring vs one-time charts aren't shown on any screen today, so their hover change can't be seen. Left as is.
 - No console errors. His data restored identical (21 keys).
+
+# Build notes: batch 2 (dashboard cards, donor portal, settings, messages)
+
+Branch: `ticket/money-two-decimals-rest-batch2`, off main af09b70 (after PR 37).
+
+- About 17 amounts across 8 files now use `window.formatMoney`.
+- Settings Campaigns, Donor Levels and Data Management each had their own formatter that dropped cents; each now calls the helper.
+- Donor portal history "Average Donation" used to round to whole dollars; it now shows cents like every other amount.
+- The Donate button shows $0.00 before an amount is typed (was "$0").
+- `donationsService.js` loads before `money.js`, so the allocation message falls back to a plain two decimal format if the helper isn't there. At runtime it always is.
+- Left as is: the ✅ in the two donation pop-ups (separate from money), Data Management storage sizes in KB.

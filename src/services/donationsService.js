@@ -516,7 +516,8 @@
     const alreadyAllocated = (donation.allocations || []).reduce((sum, a) => sum + a.amount, 0);
     const available = parseFloat(donation.amount) - alreadyAllocated;
     if (amount > available) {
-      throw new Error('Only $' + available.toFixed(2) + ' available. Already allocated: $' + alreadyAllocated.toFixed(2));
+      const fm = (typeof window !== 'undefined' && window.formatMoney) || ((n) => '$' + Number(n).toFixed(2));
+      throw new Error('Only ' + fm(available) + ' available. Already allocated: ' + fm(alreadyAllocated));
     }
 
     if (!donation.allocations) donation.allocations = [];
