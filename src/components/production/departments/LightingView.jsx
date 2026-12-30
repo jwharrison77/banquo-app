@@ -233,7 +233,8 @@ function LightingView({ production, onUpdateScene }) {
     return {
       allocated: parseFloat(dept.allocated) || 0,
       spent: typeof liveSpent === 'number' ? liveSpent : (parseFloat(dept.spent) || 0),
-      itemCount: dept.items?.length || 0
+      // Scene items with a cost filled in, same lists as the spent figure.
+      itemCount: window.budgetService?.countItemsWithCost?.(localProduction, 'lighting')?.withCost || 0
     };
   };
   const lightingBudget = getBudgetData();
@@ -249,7 +250,7 @@ function LightingView({ production, onUpdateScene }) {
         null,
         React.createElement('h3', { className: 'font-semibold', style: { color: 'var(--color-warning)' } }, '💡 Lighting Budget'),
         React.createElement('p', { className: 'text-sm', style: { color: 'var(--color-warning)' } },
-          lightingBudget.itemCount + ' fixture' + (lightingBudget.itemCount !== 1 ? 's' : '') + ' with cost data'
+          lightingBudget.itemCount + ' item' + (lightingBudget.itemCount !== 1 ? 's' : '') + ' with cost data'
         )
       ),
       React.createElement(
