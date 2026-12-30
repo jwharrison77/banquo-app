@@ -42,6 +42,44 @@ const DataManagementSettings = () => {
     return keys;
   };
 
+  // Invited client admins carry a temporary password in plain text. It is only shown on screen
+  // (Banquo never checks it at sign in), so backups leave it out. Unreadable data is copied as is.
+  const USERS_KEY = 'showsuite_users';
+  const withoutTempPasswords = (raw) => {
+    try {
+      const users = JSON.parse(raw);
+      if (!Array.isArray(users)) return raw;
+      return JSON.stringify(users.map(user => {
+        if (!user || typeof user !== 'object' || !('tempPassword' in user)) return user;
+        const { tempPassword, ...rest } = user;
+        return rest;
+      }));
+    } catch (error) {
+      return raw;
+    }
+  };
+  // On restore, keep any temporary password this browser still holds for the same user
+  const withCurrentTempPasswords = (raw) => {
+    try {
+      const current = JSON.parse(localStorage.getItem(USERS_KEY) || '[]');
+      if (!Array.isArray(current)) return raw;
+      const tempById = {};
+      current.forEach(user => {
+        if (user && user.id && typeof user.tempPassword === 'string') tempById[user.id] = user.tempPassword;
+      });
+      if (Object.keys(tempById).length === 0) return raw;
+      const restored = JSON.parse(raw);
+      if (!Array.isArray(restored)) return raw;
+      return JSON.stringify(restored.map(user =>
+        user && typeof user === 'object' && !user.tempPassword && tempById[user.id]
+          ? { ...user, tempPassword: tempById[user.id] }
+          : user
+      ));
+    } catch (error) {
+      return raw;
+    }
+  };
+
   React.useEffect(() => {
     loadStats();
     loadLastBackupInfo();
@@ -110,7 +148,8 @@ const DataManagementSettings = () => {
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
         if (key && isBackupKey(key)) {
-          savedKeys[key] = localStorage.getItem(key);
+          const value = localStorage.getItem(key);
+          savedKeys[key] = key === USERS_KEY ? withoutTempPasswords(value) : value;
         }
       }
       const backupData = {
@@ -223,7 +262,8 @@ const DataManagementSettings = () => {
         if (data.productions) {
           localStorage.setItem('showsuite_productions', JSON.stringify(data.productions));
         }
-        savedEntries.forEach(([key, value]) => localStorage.setItem(key, value));
+        savedEntries.forEach(([key, value]) =>
+          localStorage.setItem(key, key === USERS_KEY ? withCurrentTempPasswords(value) : value));
 
         alert('Backup restored. The page will reload now.');
         window.location.reload();
