@@ -2779,9 +2779,9 @@ html:not([data-theme="light"]) :is(.legal-link:hover, .legal-link:focus-visible)
 /* H8. Help, Privacy Policy and Terms of Use links on the sidebar footer and
        the donor and actor sign in screens. Each link is at least 24px tall.
        The sidebar is dark in both themes, so its links use pale text
-       (#D1D5DB, 9.96:1 on the light theme sidebar) and bold gold on hover
-       and focus in both themes (6.07:1 on the light theme sidebar). Focus
-       rings follow the design system: ghost glow on dark, crimson on light. */
+       (#D1D5DB, at least 9.96:1) and bold gold on hover and focus (at least
+       6.07:1). Focus rings follow the design system: ghost glow on dark,
+       crimson on light. */
 .legal-links {
   display: flex;
   flex-wrap: wrap;
@@ -2801,14 +2801,16 @@ html:not([data-theme="light"]) :is(.legal-link:hover, .legal-link:focus-visible)
   outline-offset: 2px;
 }
 html:not([data-theme="light"]) .legal-links .legal-link:focus-visible,
-.legal-links .legal-link--on-dark:focus-visible {
+html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visible {
   outline-color: #f5d97c;
 }
-.legal-link--on-dark {
+/* The light mode "text on dark gradient" rule (section 13) is very specific,
+   so the sidebar selectors below carry html and .sidebar-gradient to win. */
+html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark {
   color: #D1D5DB !important;
 }
-.legal-link--on-dark:hover,
-.legal-link--on-dark:focus-visible {
+html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:hover,
+html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visible {
   color: #c9a14a !important;
   font-weight: 700;
 }
