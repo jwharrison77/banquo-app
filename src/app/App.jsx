@@ -241,8 +241,11 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
         <nav className="ap-sidebar-nav">
           {navItems.map(item => (
             <div key={item.id}>
-              <div
+              <button
+                type="button"
                 className={`ap-nav-item${isNavActive(item.id) ? ' ap-nav-item--active' : ''}`}
+                aria-current={isNavActive(item.id) ? 'page' : undefined}
+                aria-expanded={item.expandable ? !!navExpanded[item.id] : undefined}
                 onClick={() => {
                   if (item.expandable) {
                     setNavExpanded(prev => ({ ...prev, [item.id]: !prev[item.id] }));
@@ -262,9 +265,9 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
                   </span>
                 )}
                 {item.expandable && (
-                  <span className="ap-nav-chevron">{navExpanded[item.id] ? '▼' : '▶'}</span>
+                  <span className="ap-nav-chevron" aria-hidden="true">{navExpanded[item.id] ? '▼' : '▶'}</span>
                 )}
-              </div>
+              </button>
 
               {/* Productions sub-items */}
               {item.id === 'productions' && navExpanded.productions && (
@@ -276,14 +279,16 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
                   ) : actorProductions.map(prod => {
                     const isActive = activeProductionId === prod.id;
                     return (
-                      <div
+                      <button
+                        type="button"
                         key={prod.id}
                         className={`ap-nav-subitem${isActive ? ' ap-nav-subitem--active' : ''}`}
+                        aria-current={isActive ? 'page' : undefined}
                         onClick={() => navigate('production', prod.id)}
                       >
-                        <div className="ap-nav-subitem-title">{prod.title}</div>
-                        <div className="ap-nav-subitem-status">{prod.status || 'Active'}</div>
-                      </div>
+                        <span className="ap-nav-subitem-title">{prod.title || 'Untitled production'}</span>
+                        <span className="ap-nav-subitem-status">{prod.status || 'Active'}</span>
+                      </button>
                     );
                   })}
                 </div>
