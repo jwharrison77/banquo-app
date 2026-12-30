@@ -395,3 +395,11 @@ Decision: Approved as written.
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-30
 ```
+
+```
+Ticket: Department dashboard swaps out whole when saved productions can't be read
+Question: Approve the department dashboard notice as written?
+Decision: Approved as written.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```

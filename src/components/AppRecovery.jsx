@@ -40,6 +40,7 @@
     boardStillWorks: 'Donations, runway and board members still work.',
     donorNotice: 'Couldn\'t read the saved productions, so upcoming shows are hidden. Nothing was changed or deleted. Your giving history, profile and documents still work, and you can still give.',
     actorNotice: 'Couldn\'t read the saved productions, so your productions and calendar are hidden. Nothing was changed or deleted. Your messages, rehearsal notes, profile and resources still work.',
+    departmentNotice: 'Couldn\'t read the saved productions, so this dashboard\'s items, budget, alerts and events are hidden. Nothing was changed or deleted. Other screens in the sidebar still work.',
     donorProductionGiftUnavailable: 'Gifts to a specific production can\'t be made right now. You can still choose General Support or Restricted Gift.',
     spotUnavailable: 'Not available while productions can\'t be read.',
     tileUnavailable: 'Not available',
@@ -238,7 +239,7 @@
    * Notice at the top of a dashboard that keeps working while the saved productions
    * can't be read. Only the productions parts of that dashboard are hidden.
    * props:
-   *   stillWorks: 'dashboard' | 'board' | 'donor' | 'actor' (which message to show)
+   *   stillWorks: 'dashboard' | 'board' | 'donor' | 'actor' | 'department' (which message to show)
    *   onRecover(): called when Try Again finds the productions readable again
    *   limited: true hides Download Productions Data (donor portal); defaults to the actor role
    */
@@ -283,6 +284,8 @@
                 ? COPY.donorNotice
                 : stillWorks === 'actor'
                 ? COPY.actorNotice
+                : stillWorks === 'department'
+                ? COPY.departmentNotice
                 : `${COPY.dashboardNotice} ${stillWorks === 'board' ? COPY.boardStillWorks : COPY.dashboardStillWorks}`}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
