@@ -366,9 +366,9 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
       React.createElement(
         'div',
         { className: 'text-right' },
-        React.createElement('div', { className: 'text-2xl font-bold', style: { color: 'var(--color-info)' } }, '$' + soundBudget.spent.toFixed(2)),
+        React.createElement('div', { className: 'text-2xl font-bold', style: { color: 'var(--color-info)' } }, window.formatMoney(soundBudget.spent)),
         React.createElement('div', { className: 'text-sm', style: { color: 'var(--color-info)' } },
-          soundBudget.allocated > 0 ? 'of $' + soundBudget.allocated.toFixed(2) + ' allocated' : 'No budget allocated'
+          soundBudget.allocated > 0 ? 'of ' + window.formatMoney(soundBudget.allocated) + ' allocated' : 'No budget allocated'
         )
       )
     ),
@@ -386,7 +386,7 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
       React.createElement('div', { className: 'text-xs mt-1', style: { color: 'var(--color-info)' } },
         soundBudget.spent > soundBudget.allocated
           ? 'Over budget'
-          : '$' + (soundBudget.allocated - soundBudget.spent).toFixed(2) + ' remaining'
+          : window.formatMoney(soundBudget.allocated - soundBudget.spent) + ' remaining'
       )
     )
   );

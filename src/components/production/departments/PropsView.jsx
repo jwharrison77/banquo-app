@@ -1077,10 +1077,10 @@ function PropsView({ production, onSave, onUpdateScene }) {
           React.createElement(
             'div',
             { className: 'text-3xl font-bold text-green-700' },
-            `$${propsBudget.spent.toFixed(2)}`
+            window.formatMoney(propsBudget.spent)
           ),
           React.createElement('div', { className: 'text-xs', style: { color: 'var(--color-text-muted)' } },
-            propsBudget.allocated > 0 ? 'of $' + propsBudget.allocated.toFixed(2) + ' allocated' : 'Total Props Cost'
+            propsBudget.allocated > 0 ? 'of ' + window.formatMoney(propsBudget.allocated) + ' allocated' : 'Total Props Cost'
           )
         )
       ),
@@ -1098,7 +1098,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
         React.createElement('div', { className: 'text-xs text-green-700 mt-1' },
           propsBudget.spent > propsBudget.allocated
             ? 'Over budget'
-            : '$' + (propsBudget.allocated - propsBudget.spent).toFixed(2) + ' remaining'
+            : window.formatMoney(propsBudget.allocated - propsBudget.spent) + ' remaining'
         )
       )
     ),
@@ -1325,7 +1325,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
             scene.props?.items && calculateSceneCost(scene.props.items) > 0 && React.createElement(
               'span',
               { className: 'px-3 py-1 bg-green-100 text-green-700 rounded-full text-sm font-medium' },
-              `$${calculateSceneCost(scene.props.items).toFixed(2)}`
+              window.formatMoney(calculateSceneCost(scene.props.items))
             ),
             React.createElement(
               'button',
@@ -1380,7 +1380,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
                         : 'bg-gray-100 text-gray-700'
                     }`
                   },
-                  `$${parseFloat(prop.cost).toFixed(2)}`
+                  window.formatMoney(prop.cost)
                 ),
                 React.createElement(
                   'button',

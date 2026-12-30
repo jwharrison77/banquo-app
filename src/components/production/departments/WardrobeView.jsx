@@ -1073,10 +1073,10 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
           React.createElement(
             'div',
             { className: 'text-3xl font-bold text-rose-700' },
-            `$${wardrobeBudget.spent.toFixed(2)}`
+            window.formatMoney(wardrobeBudget.spent)
           ),
           React.createElement('div', { className: 'text-xs', style: { color: 'var(--color-text-muted)' } },
-            wardrobeBudget.allocated > 0 ? 'of $' + wardrobeBudget.allocated.toFixed(2) + ' allocated' : 'Total Costume Cost'
+            wardrobeBudget.allocated > 0 ? 'of ' + window.formatMoney(wardrobeBudget.allocated) + ' allocated' : 'Total Costume Cost'
           )
         )
       ),
@@ -1094,7 +1094,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
         React.createElement('div', { className: 'text-xs text-rose-700 mt-1' },
           wardrobeBudget.spent > wardrobeBudget.allocated
             ? 'Over budget'
-            : '$' + (wardrobeBudget.allocated - wardrobeBudget.spent).toFixed(2) + ' remaining'
+            : window.formatMoney(wardrobeBudget.allocated - wardrobeBudget.spent) + ' remaining'
         )
       )
     ),
@@ -1321,7 +1321,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
             scene.wardrobe?.items && calculateSceneCost(scene.wardrobe.items) > 0 && React.createElement(
               'span',
               { className: 'px-3 py-1 bg-pink-100 text-pink-700 rounded-full text-sm font-medium' },
-              `$${calculateSceneCost(scene.wardrobe.items).toFixed(2)}`
+              window.formatMoney(calculateSceneCost(scene.wardrobe.items))
             ),
             React.createElement(
               'button',
@@ -1376,7 +1376,7 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
                         : 'bg-gray-100 text-gray-700'
                     }`
                   },
-                  `$${parseFloat(costume.cost).toFixed(2)}`
+                  window.formatMoney(costume.cost)
                 ),
                 React.createElement(
                   'button',
