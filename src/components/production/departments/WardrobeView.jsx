@@ -233,31 +233,14 @@ function WardrobeView({ production, onSave, onUpdateScene }) {
     setFilterAct('');
   };
 
-  // Calculate budget totals
+  // Calculate budget totals: every costume list the spent figure reads, in
+  // both scene shapes, so the count matches the cost above it.
   const calculateBudgetTotals = () => {
-    let totalCost = 0;
-    let costumesWithCost = 0;
-    let totalCostumes = 0;
-    
-    (production.acts || []).forEach(act => {
-      (act.scenes || []).forEach(scene => {
-        if (scene.wardrobe?.items?.length) {
-          scene.wardrobe.items.forEach(costume => {
-            totalCostumes++;
-            if (costume.cost && !isNaN(parseFloat(costume.cost))) {
-              totalCost += parseFloat(costume.cost);
-              costumesWithCost++;
-            }
-          });
-        }
-      });
-    });
-    
+    const counts = window.budgetService?.countItemsWithCost?.(production, 'wardrobe') || { total: 0, withCost: 0 };
     return {
-      totalCost,
-      costumesWithCost,
-      totalCostumes,
-      costumesWithoutCost: totalCostumes - costumesWithCost
+      costumesWithCost: counts.withCost,
+      totalCostumes: counts.total,
+      costumesWithoutCost: counts.total - counts.withCost
     };
   };
 

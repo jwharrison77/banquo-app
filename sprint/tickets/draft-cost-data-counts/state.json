@@ -1,0 +1,43 @@
+{
+  "id": "draft-cost-data-counts",
+  "title": "\"With cost data\" counts miss items that have a cost",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Bug",
+  "has_ui": "no",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": {
+    "ticket": "ticket.md",
+    "drift": null,
+    "ux_spec": null,
+    "copy": null,
+    "brief": "brief.md",
+    "build_notes": "build-notes.md",
+    "qa_plan": "qa-plan.md"
+  },
+  "history": [
+    {
+      "at": "2026-12-30T12:37:00",
+      "stage": "Intake",
+      "note": "Backlog item 1. Jeremy said yes to starting it."
+    },
+    {
+      "at": "2026-12-30T12:50:00",
+      "stage": "Ready for Dev",
+      "note": "Built on ticket/cost-data-counts (not pushed). Harness checks pass. Awaiting Jeremy's yes to push, then QA."
+    },
+    {
+      "at": "2026-12-30T12:55:00",
+      "stage": "Ready for Dev",
+      "note": "Pushed at Jeremy's 'Push it'. QA 5/5 passed in his Chrome (Browser 2627, test profile, data restored)."
+    }
+  ],
+  "paused": null,
+  "created": "2026-12-30T12:37:00",
+  "updated": "2026-12-30T12:55:00",
+  "decisions": []
+}

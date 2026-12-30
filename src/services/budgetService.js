@@ -283,6 +283,21 @@ const BudgetService = (() => {
     // Whole cents, so totals are exact ($0.10 + $0.20 = $0.30).
     const toCents = (value) => Math.round((parseFloat(value) || 0) * 100);
 
+    // The lists in one scene that hold each department's costs.
+    const getSceneCostLists = (scene) => ({
+        lighting: [scene.lighting?.fixtures, scene.lighting?.gels, scene.lighting?.cues],
+        sound: [scene.sound?.cues, scene.sound?.music, scene.sound?.equipment],
+        wardrobe: [scene.wardrobe?.costumes, scene.wardrobe?.items],
+        props: [scene.props?.items],
+        set: [scene.set?.pieces, scene.set?.elements]
+    });
+
+    // An item's cost as saved. Props imported from CSV can use "Cost".
+    const getItemCost = (dept, item) => {
+        if (dept === 'props') return parseFloat(item?.cost) || parseFloat(item?.Cost) || 0;
+        return item?.cost;
+    };
+
     // Scene department costs, in whole cents. Reads only the scenes passed in.
     const sumSceneCostsCents = (scenes) => {
         const departmentCents = { lighting: 0, sound: 0, wardrobe: 0, props: 0, set: 0 };
@@ -291,43 +306,45 @@ const BudgetService = (() => {
         scenes.forEach(scene => {
             if (!scene) return;
             let sceneHasCost = false;
-            const addCosts = (dept, list, getCost = item => item?.cost) => {
-                if (!Array.isArray(list)) return;
-                list.forEach(item => {
-                    const cents = toCents(getCost(item));
-                    if (cents > 0) {
-                        departmentCents[dept] += cents;
-                        sceneHasCost = true;
-                    }
+            Object.entries(getSceneCostLists(scene)).forEach(([dept, lists]) => {
+                lists.forEach(list => {
+                    if (!Array.isArray(list)) return;
+                    list.forEach(item => {
+                        const cents = toCents(getItemCost(dept, item));
+                        if (cents > 0) {
+                            departmentCents[dept] += cents;
+                            sceneHasCost = true;
+                        }
+                    });
                 });
-            };
-
-            if (scene.lighting) {
-                addCosts('lighting', scene.lighting.fixtures);
-                addCosts('lighting', scene.lighting.gels);
-                addCosts('lighting', scene.lighting.cues);
-            }
-            if (scene.sound) {
-                addCosts('sound', scene.sound.cues);
-                addCosts('sound', scene.sound.music);
-                addCosts('sound', scene.sound.equipment);
-            }
-            if (scene.wardrobe) {
-                addCosts('wardrobe', scene.wardrobe.costumes);
-                addCosts('wardrobe', scene.wardrobe.items);
-            }
-            if (scene.props) {
-                addCosts('props', scene.props.items, p => parseFloat(p?.cost) || parseFloat(p?.Cost) || 0);
-            }
-            if (scene.set) {
-                addCosts('set', scene.set.pieces);
-                addCosts('set', scene.set.elements);
-            }
+            });
 
             if (sceneHasCost) scenesWithCosts++;
         });
 
         return { departmentCents, scenesWithCosts };
+    };
+
+    // How many of a department's scene items there are, and how many have a
+    // cost filled in ($0 counts). Reads the same lists as the spent figure, in
+    // both scene shapes. Read only.
+    const countItemsWithCost = (production, department) => {
+        let total = 0;
+        let withCost = 0;
+        const scenes = production ? getProductionScenes(production) : [];
+        scenes.forEach(scene => {
+            if (!scene) return;
+            (getSceneCostLists(scene)[department] || []).forEach(list => {
+                if (!Array.isArray(list)) return;
+                list.forEach(item => {
+                    if (!item || typeof item !== 'object') return;
+                    total++;
+                    const raw = department === 'props' ? (item.cost ?? item.Cost) : item.cost;
+                    if (raw !== '' && raw !== null && raw !== undefined && !isNaN(parseFloat(raw))) withCost++;
+                });
+            });
+        });
+        return { total, withCost };
     };
 
     // The production with this id, or null if it's missing or the saved
@@ -483,6 +500,7 @@ const BudgetService = (() => {
         syncDepartmentCosts,
         getBudgetStatus,
         getDepartmentSpent,
+        countItemsWithCost,
         getStorageStatus,
         getRefusedSaveMessage,
         DEFAULT_BUDGET_STRUCTURE

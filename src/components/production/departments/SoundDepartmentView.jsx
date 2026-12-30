@@ -344,7 +344,8 @@ function SoundDepartmentView({ production, onUpdateScene, userRole }) {
     return {
       allocated: parseFloat(dept.allocated) || 0,
       spent: typeof liveSpent === 'number' ? liveSpent : (parseFloat(dept.spent) || 0),
-      itemCount: dept.items?.length || 0
+      // Scene items with a cost filled in, same lists as the spent figure.
+      itemCount: window.budgetService?.countItemsWithCost?.(localProduction, 'sound')?.withCost || 0
     };
   };
   const soundBudget = getBudgetData();
