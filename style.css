@@ -2762,3 +2762,16 @@ html[data-theme="light"] .hover\:bg-red-900:hover {
 html[data-theme="light"] :is(.text-violet-600, .text-violet-700, .text-purple-600, .text-purple-700):is(.hover\:bg-violet-100, .hover\:bg-violet-200, .hover\:bg-purple-100, .hover\:bg-purple-200):hover {
   color: #7a1f24 !important;
 }
+
+/* H7. About Banquo's Privacy Policy and Terms of Use links. Their hover
+       color lost to the card text rule, so light mode showed no change and
+       dark mode barely brightened. Hover and keyboard focus now use the
+       brand text color: crimson on light (10.25:1 on white), bold gold on
+       dark (7.97:1 on stage). */
+.legal-link:hover,
+.legal-link:focus-visible {
+  color: var(--color-accent-text) !important;
+}
+html:not([data-theme="light"]) :is(.legal-link:hover, .legal-link:focus-visible) {
+  font-weight: 700;
+}
