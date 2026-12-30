@@ -1,0 +1,23 @@
+{
+  "id": "draft-actor-portal-productions-unreadable",
+  "title": "Actor portal swaps out whole when saved productions can't be read",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": "brief.md", "build_notes": "build-notes.md", "qa_plan": "qa-plan.md" },
+  "history": [
+    { "at": "2026-12-30T19:28:00", "stage": "Intake", "note": "Jeremy said yes to the actor portal batch next." },
+    { "at": "2026-12-30T19:30:00", "stage": "Blocked", "note": "Sent the wording. Jeremy approved it as written." },
+    { "at": "2026-12-30T19:36:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-p8d04c (not pushed). Compiles. Awaiting Jeremy's yes to push, then QA." }
+  ],
+  "paused": null,
+  "created": "2026-12-30T19:28:00",
+  "updated": "2026-12-30T19:36:00",
+  "decisions": [ { "at": "2026-12-30", "by": "Jeremy", "decision": "Actor portal wording approved as written." } ]
+}

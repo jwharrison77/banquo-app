@@ -217,11 +217,13 @@ function ActorProductionDashboard({ production, actor }) {
 window.ActorProductionDashboard = ActorProductionDashboard;
 
 // ── ActorSelfDashboard ────────────────────────────────────────────────────────
-function ActorSelfDashboard({ actor, onEditProfile, onViewRehearsalNotes }) {
+function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onViewRehearsalNotes }) {
   const [productions, setProductions] = useState([]);
 
   useEffect(() => {
-    const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+    // While the saved productions can't be read, My Productions shows a short note instead.
+    if (productionsUnreadable) return;
+    const allProductions = window.productionsService ? window.productionsService.getAll() : [];
     setProductions(allProductions.filter(prod =>
       prod.characters?.some(char => char.actorId === actor.id)
     ));
@@ -359,7 +361,11 @@ function ActorSelfDashboard({ actor, onEditProfile, onViewRehearsalNotes }) {
       {/* My Productions */}
       <div>
         <h2 className="text-xl font-bold text-gray-900 mb-4">My Productions</h2>
-        {productions.length === 0 ? (
+        {productionsUnreadable ? (
+          <div className="bg-white rounded-lg p-6 shadow">
+            <p className="text-sm text-gray-700">{window.productionsRecoveryCopy?.spotUnavailable}</p>
+          </div>
+        ) : productions.length === 0 ? (
           <div className="bg-white rounded-lg p-12 shadow text-center">
             <p className="text-gray-500 text-lg mb-2">No productions yet</p>
             <p className="text-gray-400 text-sm">You'll see your productions here when you're cast in a role</p>
