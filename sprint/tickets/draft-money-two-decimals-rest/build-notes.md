@@ -41,3 +41,11 @@ Branch: `ticket/money-two-decimals-rest-batch3`, off main a81de2c (after PR 38).
 - 24 amounts across `PropsView.jsx`, `WardrobeView.jsx`, `LightingView.jsx`, `SoundDepartmentView.jsx` and `SetDesignView.jsx` now use `window.formatMoney`, so they get a comma: $1,250.00 instead of $1250.00.
 - "Over budget" wording unchanged.
 - Left as is: the "$" shown inside cost fields and the two decimal tidy-up when you leave a cost field (typed values, Business Rule 3).
+
+## QA batch 3, 2026-12-30 (Browser 2627, localhost:8080, a sample production with one scene, $5,000.00 per department and one rental, all removed after)
+- Props and Wardrobe: $1,250.50 of $5,000.00 allocated, $3,749.50 remaining, scene total and item cost $1,250.50. Pass.
+- Lighting: $1,250.50 of $5,000.00 allocated, $3,749.50 remaining. Pass.
+- Sound: $1,500.25 of $5,000.00 allocated, $3,499.75 remaining. Pass.
+- Set Design: spent $2,500.75, remaining $2,499.25, Built $2,500.75, Rentals $1,200.50, rental total $1,200.50, deposits $1,000.00, piece cost $2,500.75 on the By Scene, Build Schedule and Shop Workflow views. Pass.
+- No console errors. His data restored identical (21 keys). The department pages only open for a department role, so the role and test manager settings were set during the test and removed after.
+- Seen, not money: Lighting and Sound cards say "0 fixtures (items) with cost data" while a fixture has a cost (the count reads the budget's own item list, not scene costs). Pre-existing.
