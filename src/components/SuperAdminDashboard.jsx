@@ -52,6 +52,9 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
   const [upcomingEvents, setUpcomingEvents] = useState([]);
   const [showAddDonationModal, setShowAddDonationModal] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
+  const [productionsUnreadable, setProductionsUnreadable] = useState(false);
+  // Bumped when Try Again finds the productions readable, so the budget widget reloads.
+  const [recoverTick, setRecoverTick] = useState(0);
   const [ghostlightCollapsed, setGhostlightCollapsed] = useState(() => {
     try { return localStorage.getItem('banquo_dashboard_ghostlight_collapsed') !== 'false'; } catch { return true; }
   });
@@ -62,7 +65,11 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
 
   const loadDashboardData = () => {
     console.log('📊 Dashboard: loadDashboardData called');
-    const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+    // While the saved productions can't be read, only the productions parts of the
+    // dashboard are hidden; donations, donors and quick actions keep working.
+    const readable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+    setProductionsUnreadable(!readable);
+    const allProductions = readable ? window.productionsService.getAll() : [];
     const allDonations = window.donationsService?.loadDonations() || [];
     const allContacts = window.contactsService?.loadContacts() || [];
     const allActors = window.actorsService?.loadActors() || [];
@@ -186,6 +193,10 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
         <p className="mt-1" style={{ color: 'var(--color-text-secondary)' }}>The house is open. Here's where your production stands.</p>
       </div>
 
+      {productionsUnreadable && window.ProductionsDashboardNotice && (
+        <window.ProductionsDashboardNotice stillWorks="dashboard" onRecover={() => { loadDashboardData(); setRecoverTick(t => t + 1); }} />
+      )}
+
       {/* Key Metrics */}
       <div key={`metrics-${refreshKey}`} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div
@@ -198,8 +209,17 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
             <h3 className="text-sm font-medium opacity-90">Active Productions</h3>
             <span className="text-3xl">🎭</span>
           </div>
-          <div className="text-3xl font-bold mb-1">{metrics.activeProductions.length}</div>
-          <p className="text-sm opacity-75">{productions.length} total productions</p>
+          {productionsUnreadable ? (
+            <>
+              <div className="text-3xl font-bold mb-1">{window.productionsRecoveryCopy?.tileUnavailable || 'Not available'}</div>
+              <p className="text-sm opacity-90">{window.productionsRecoveryCopy?.spotUnavailable}</p>
+            </>
+          ) : (
+            <>
+              <div className="text-3xl font-bold mb-1">{metrics.activeProductions.length}</div>
+              <p className="text-sm opacity-75">{productions.length} total productions</p>
+            </>
+          )}
         </div>
 
         <div
@@ -445,7 +465,9 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* Upcoming Events */}
         <AdminDashboardPanel key={`events-${refreshKey}`} panelKey="upcomingEvents" title="Upcoming Events" icon="📅">
-          {upcomingEvents.length > 0 ? (
+          {productionsUnreadable && window.ProductionsSpotUnavailable ? (
+            <div className="py-4"><window.ProductionsSpotUnavailable /></div>
+          ) : upcomingEvents.length > 0 ? (
             <div className="space-y-3">
               {upcomingEvents.map((event, idx) => {
                 const { month, day } = formatDate(event.start || event.date);
@@ -526,7 +548,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
       {/* Budget Overview Widget */}
       {window.BudgetDashboardWidget && (
         <div className="lg:col-span-2">
-          {React.createElement(window.BudgetDashboardWidget, { userRole })}
+          {React.createElement(window.BudgetDashboardWidget, { userRole, key: `budget-${recoverTick}` })}
         </div>
       )}
 

@@ -7,15 +7,19 @@ function BudgetDashboardWidget({ userRole }) {
         netIncome: 0
     });
 
+    // Checked on every render. While the saved productions can't be read, this card shows
+    // a short note instead of budget figures, and the rest of the dashboard keeps working.
+    const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+
     React.useEffect(() => {
-        loadBudgetData();
+        if (productionsReadable) loadBudgetData();
     }, []);
 
     const loadBudgetData = () => {
         const summaries = window.budgetService.getAllProductionsBudgetSummary();
 
         // Filter active productions only
-        const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+        const productions = window.productionsService.getAll();
         const activeProductions = summaries.filter(s => {
             const prod = productions.find(p => p.id === s.productionId);
             if (!prod || !prod.calendar) return false;
@@ -36,6 +40,15 @@ function BudgetDashboardWidget({ userRole }) {
 
         setTotalStats(totals);
     };
+
+    if (!productionsReadable) {
+        return (
+            <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                <h2 className="text-lg font-semibold text-gray-900 mb-2">Production Budgets</h2>
+                {window.ProductionsSpotUnavailable ? <window.ProductionsSpotUnavailable /> : null}
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

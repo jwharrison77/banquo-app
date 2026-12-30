@@ -15,6 +15,9 @@ function AddDonationModal({ onClose, onSave }) {
     designatedProductionId: ''
   });
   const [productions, setProductions] = useState([]);
+  // True while the saved productions can't be read. The form still records gifts;
+  // only the Production-Specific choice needs the productions.
+  const [productionsUnreadable, setProductionsUnreadable] = useState(false);
   const [showNewDonorForm, setShowNewDonorForm] = useState(false);
   const [newDonorData, setNewDonorData] = useState({ name: '', email: '', phone: '' });
 
@@ -25,8 +28,9 @@ function AddDonationModal({ onClose, onSave }) {
     const allCampaigns = window.campaignsService?.loadCampaigns() || [];
     setCampaigns(allCampaigns);
 
-    const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-    setProductions(allProductions);
+    const readable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+    setProductionsUnreadable(!readable);
+    setProductions(readable ? window.productionsService.getAll() : []);
   }, []);
 
   const handleSubmit = (e) => {
@@ -37,6 +41,13 @@ function AddDonationModal({ onClose, onSave }) {
     console.log('   - formData.amount:', formData.amount);
     console.log('   - onSave type:', typeof onSave);
     console.log('   - onClose type:', typeof onClose);
+
+    // A production-specific gift needs a production. While productions can't be read the
+    // note under Donation Type says so, and nothing is saved.
+    if (formData.restrictionType === 'production-specific' && !formData.designatedProductionId) {
+      document.getElementById('donation-restriction-type')?.focus();
+      return;
+    }
 
     // Resolve contactId — either from dropdown or by creating new donor inline
     let contactId = formData.contactId;
@@ -321,6 +332,7 @@ function AddDonationModal({ onClose, onSave }) {
             <select
               id="donation-restriction-type"
               value={formData.restrictionType}
+              aria-describedby={formData.restrictionType === 'production-specific' && productionsUnreadable ? 'donation-production-unavailable' : undefined}
               onChange={e => {
                 const val = e.target.value;
                 field('restrictionType', val);
@@ -336,7 +348,12 @@ function AddDonationModal({ onClose, onSave }) {
           </div>
 
           {/* Production Selection (if production-specific) */}
-          {formData.restrictionType === 'production-specific' && (
+          {formData.restrictionType === 'production-specific' && productionsUnreadable && (
+            <p id="donation-production-unavailable" role="alert" className="text-sm text-gray-700">
+              {window.productionsRecoveryCopy?.donationProductionUnavailable}
+            </p>
+          )}
+          {formData.restrictionType === 'production-specific' && !productionsUnreadable && (
             <div>
               <label htmlFor="donation-production" className="block text-sm font-medium text-gray-700 mb-1">
                 Designated Production <span className="text-red-500">*</span>
