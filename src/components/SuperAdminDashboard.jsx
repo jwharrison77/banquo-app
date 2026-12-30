@@ -212,7 +212,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
             <h3 className="text-sm font-medium opacity-90">Donations (YTD)</h3>
             <span className="text-3xl">💰</span>
           </div>
-          <div className="text-3xl font-bold mb-1">${metrics.totalThisYear.toLocaleString()}</div>
+          <div className="text-3xl font-bold mb-1">{window.formatMoney(metrics.totalThisYear)}</div>
           <p className="text-sm opacity-75">{metrics.donationsThisYear.length} donations · Calendar YTD</p>
         </div>
 
@@ -227,7 +227,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
             <span className="text-3xl">👥</span>
           </div>
           <div className="text-3xl font-bold mb-1">{donors.length}</div>
-          <p className="text-sm opacity-75">Total lifetime: ${metrics.totalDonations.toLocaleString()}</p>
+          <p className="text-sm opacity-75">Total lifetime: {window.formatMoney(metrics.totalDonations)}</p>
         </div>
 
         <div
@@ -504,7 +504,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
                         )}
                       </div>
                       <div className="text-lg font-bold text-green-600">
-                        ${parseFloat(donation.amount || 0).toLocaleString()}
+                        {window.formatMoney(donation.amount)}
                       </div>
                     </div>
                   );

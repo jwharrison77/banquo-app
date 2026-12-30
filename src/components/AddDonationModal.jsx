@@ -115,7 +115,7 @@ function AddDonationModal({ onClose, onSave }) {
     }
 
     if (window.showToast) {
-      window.showToast(`✅ $${parseFloat(formData.amount).toLocaleString()} donation from ${donorDisplayName} recorded`, 'success');
+      window.showToast(`✅ ${window.formatMoney(formData.amount)} donation from ${donorDisplayName} recorded`, 'success');
     }
 
     console.log('💾 Calling onSave callback:', typeof onSave);

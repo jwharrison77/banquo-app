@@ -37,7 +37,7 @@ function DonorDonationHistory({ donations, stats }) {
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <div className="text-sm text-gray-600 mb-1">Lifetime Total</div>
                     <div className="text-3xl font-bold text-gray-900">
-                        ${stats.totalAmount.toLocaleString()}
+                        {window.formatMoney(stats.totalAmount)}
                     </div>
                     <div className="text-sm text-gray-500 mt-1">
                         {stats.totalDonations} donations
@@ -47,7 +47,7 @@ function DonorDonationHistory({ donations, stats }) {
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <div className="text-sm text-gray-600 mb-1">This Year</div>
                     <div className="text-3xl font-bold text-gray-900">
-                        ${stats.yearAmount.toLocaleString()}
+                        {window.formatMoney(stats.yearAmount)}
                     </div>
                     <div className="text-sm text-gray-500 mt-1">
                         {stats.yearDonations} donations
@@ -57,9 +57,7 @@ function DonorDonationHistory({ donations, stats }) {
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                     <div className="text-sm text-gray-600 mb-1">Average Donation</div>
                     <div className="text-3xl font-bold text-gray-900">
-                        ${stats.totalDonations > 0
-                            ? Math.round(stats.totalAmount / stats.totalDonations).toLocaleString()
-                            : '0'}
+                        {window.formatMoney(stats.totalDonations > 0 ? stats.totalAmount / stats.totalDonations : 0)}
                     </div>
                     <div className="text-sm text-gray-500 mt-1">per donation</div>
                 </div>
@@ -128,7 +126,7 @@ function DonorDonationHistory({ donations, stats }) {
                                         {new Date(donation.date).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 text-sm font-semibold text-green-600">
-                                        ${parseFloat(donation.amount).toLocaleString()}
+                                        {window.formatMoney(donation.amount)}
                                     </td>
                                     <td className="px-6 py-4 text-sm text-gray-600">
                                         {donation.campaignName || '—'}

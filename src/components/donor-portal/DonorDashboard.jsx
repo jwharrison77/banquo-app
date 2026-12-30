@@ -91,7 +91,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
         try {
             window.donationsService.addDonation(donation);
             if (window.showToast) {
-                window.showToast(`✅ Thank you for your $${parseFloat(amount).toLocaleString()} donation!`, 'success');
+                window.showToast(`✅ Thank you for your ${window.formatMoney(amount)} donation!`, 'success');
             }
             onSuccess();
         } catch (error) {
@@ -322,7 +322,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                             className="flex-1 px-4 py-2 rounded-lg font-semibold transition-colors"
                             style={{ background: 'var(--color-accent-gold)', color: 'var(--color-bg-base)' }}
                         >
-                            Donate ${amount ? parseFloat(amount).toLocaleString() : '0'}
+                            Donate {window.formatMoney(amount)}
                         </button>
                     </div>
                 </form>
@@ -345,7 +345,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                         <span className="text-3xl">💎</span>
                     </div>
                     <div className="text-3xl font-bold mb-1">
-                        ${stats.totalAmount.toLocaleString()}
+                        {window.formatMoney(stats.totalAmount)}
                     </div>
                     <p className="text-sm opacity-75">{stats.totalDonations} donations</p>
                 </div>
@@ -356,7 +356,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                         <span className="text-3xl">📅</span>
                     </div>
                     <div className="text-3xl font-bold mb-1">
-                        ${stats.yearAmount.toLocaleString()}
+                        {window.formatMoney(stats.yearAmount)}
                     </div>
                     <p className="text-sm opacity-75">{stats.yearDonations} donations</p>
                 </div>
@@ -403,7 +403,7 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                             <div key={donation.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                                 <div>
                                     <div className="font-medium text-gray-900">
-                                        ${parseFloat(donation.amount).toLocaleString()}
+                                        {window.formatMoney(donation.amount)}
                                     </div>
                                     <div className="text-sm text-gray-600">
                                         {new Date(donation.date).toLocaleDateString()}
