@@ -1,5 +1,8 @@
 function SendDonationModal({ donor, onClose, onSuccess }) {
     const [amount, setAmount] = React.useState('');
+    // Set once the gift is saved; the window then shows the thank you instead of the form.
+    const [savedGift, setSavedGift] = React.useState(null);
+    const thankYouHeadingRef = React.useRef(null);
     const [paymentMethod, setPaymentMethod] = React.useState('Credit Card');
     const [notes, setNotes] = React.useState('');
     const [giftPath, setGiftPath] = React.useState('general');
@@ -94,9 +97,12 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
 
         try {
             window.donationsService.addDonation(donation);
-            if (window.showToast) {
-                window.showToast(`✅ Thank you for your ${window.formatMoney(amount)} donation!`, 'success');
-            }
+            const giftTo = giftPath === 'production'
+                ? (selectedProduction?.title || 'this production')
+                : giftPath === 'restricted'
+                    ? (restrictionNote.trim() || 'your chosen purpose')
+                    : (selectedCampaign?.name || 'General Support');
+            setSavedGift({ amount: donation.amount, giftTo });
             onSuccess();
         } catch (error) {
             console.error('❌ Error creating donation:', error);
@@ -120,6 +126,43 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
 
     const labelStyle = { color: 'var(--color-text-secondary)' };
     const hintStyle  = { color: 'var(--color-text-muted)' };
+
+    // Move focus to the thank you so keyboard and screen reader users land on it.
+    React.useEffect(() => {
+        if (savedGift) thankYouHeadingRef.current?.focus();
+    }, [savedGift]);
+
+    if (savedGift) {
+        const firstName = donor?.firstName?.trim() || donor?.name?.trim().split(' ')[0];
+        return (
+            <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+                <div className="rounded-lg max-w-md w-full p-6 text-center" style={{ background: 'var(--color-bg-elevated)' }} onClick={(e) => e.stopPropagation()}>
+                    <h3
+                        ref={thankYouHeadingRef}
+                        tabIndex={-1}
+                        className="text-2xl font-bold mb-3 focus:outline-none"
+                        style={{ color: 'var(--color-text-primary)' }}
+                    >
+                        {firstName ? `Thank you, ${firstName}!` : 'Thank you!'}
+                    </h3>
+                    <p className="mb-1" style={{ color: 'var(--color-text-primary)' }}>
+                        Your {window.formatMoney(savedGift.amount)} gift to {savedGift.giftTo} is recorded.
+                    </p>
+                    <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>
+                        You'll see it in Recent Donations and your giving totals.
+                    </p>
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        className="w-full px-4 py-3 rounded-lg font-semibold transition-colors focus:outline-none focus:ring-2 focus:ring-amber-500 focus:ring-offset-2"
+                        style={{ background: 'var(--color-accent-gold)', color: 'var(--color-bg-base)' }}
+                    >
+                        Back to my dashboard
+                    </button>
+                </div>
+            </div>
+        );
+    }
 
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
@@ -340,7 +383,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
     );
 }
 
-function DonorDashboard({ donor, stats, donations, events, productionsUnreadable, onNavigate }) {
+function DonorDashboard({ donor, stats, donations, events, productionsUnreadable, onNavigate, onDonationSaved }) {
     const [showSendDonation, setShowSendDonation] = React.useState(false);
     console.log('🎯 DonorDashboard state:', { showSendDonation });
 
@@ -540,9 +583,8 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
                             setShowSendDonation(false);
                         }}
                         onSuccess={() => {
-                            console.log('✅ Donation successful, reloading');
-                            setShowSendDonation(false);
-                            window.location.reload();
+                            // Refresh the totals in place. A page reload here used to wipe the thank you.
+                            onDonationSaved?.();
                         }}
                     />
                 </>
