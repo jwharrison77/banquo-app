@@ -1,7 +1,16 @@
 const initializeVolunteerSampleData = () => {
-  // Check if data already exists
-  if (localStorage.getItem('contacts') && localStorage.getItem('volunteerOpportunities')) {
-    console.log('📦 Volunteer data already exists. Skipping initialization.');
+  // Only seed on a first run. Skip if any volunteer data is saved, or if other saved
+  // work exists and the main sample data didn't just seed, so nothing real is replaced.
+  try {
+    const volunteerKeys = ['contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications'];
+    const hasVolunteerData = volunteerKeys.some(key => localStorage.getItem(key) !== null);
+    const hasOtherWork = !window.banquoSampleDataSeededThisLoad && window.hasSavedBanquoWork?.() !== false;
+    if (hasVolunteerData || hasOtherWork) {
+      console.log('📦 Saved data found. Skipping volunteer sample data.');
+      return false;
+    }
+  } catch (error) {
+    console.warn('Could not check saved volunteer data. Skipping sample data.', error);
     return false;
   }
 
@@ -259,10 +268,15 @@ const initializeVolunteerSampleData = () => {
   ];
 
   // Save to localStorage
-  localStorage.setItem('volunteerOpportunities', JSON.stringify(opportunities));
-  localStorage.setItem('contacts', JSON.stringify(volunteers));
-  localStorage.setItem('volunteerShifts', JSON.stringify(shifts));
-  localStorage.setItem('volunteerApplications', JSON.stringify(applications));
+  try {
+    localStorage.setItem('volunteerOpportunities', JSON.stringify(opportunities));
+    localStorage.setItem('contacts', JSON.stringify(volunteers));
+    localStorage.setItem('volunteerShifts', JSON.stringify(shifts));
+    localStorage.setItem('volunteerApplications', JSON.stringify(applications));
+  } catch (error) {
+    console.error('Could not save volunteer sample data:', error);
+    return false;
+  }
 
   console.log('✅ Volunteer sample data initialized!');
   console.log('   - 5 Volunteer Opportunities');
