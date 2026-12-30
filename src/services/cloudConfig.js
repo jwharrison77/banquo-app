@@ -6,6 +6,6 @@
  * Leave them blank and the Cloud Account screen says sign in isn't set up.
  */
 window.BANQUO_CLOUD_CONFIG = {
-  url: '',
-  publishableKey: ''
+  url: 'https://kpjclsqthiyvdmywadlv.supabase.co',
+  publishableKey: 'sb_publishable_qLCuKXa-jfVFX6w5mX9zTw_O7ZVDxsc'
 };
