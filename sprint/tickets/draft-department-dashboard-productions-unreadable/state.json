@@ -14,10 +14,11 @@
   "history": [
     { "at": "2026-12-30T19:41:00", "stage": "Intake", "note": "Jeremy said yes to the department dashboard batch." },
     { "at": "2026-12-30T19:45:00", "stage": "Blocked", "note": "Sent the wording. Jeremy approved it as written." },
-    { "at": "2026-12-30T19:50:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-p8d04c (not pushed). Compiles. Awaiting Jeremy's yes to push, then QA." }
+    { "at": "2026-12-30T19:50:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-p8d04c (not pushed). Compiles. Awaiting Jeremy's yes to push, then QA." },
+    { "at": "2026-12-30T19:55:00", "stage": "Ready for Dev", "note": "Pushed at Jeremy's Push it. QA 3 of 3 passed in his Chrome (Browser 2627); data restored." }
   ],
   "paused": null,
   "created": "2026-12-30T19:41:00",
-  "updated": "2026-12-30T19:50:00",
+  "updated": "2026-12-30T19:55:00",
   "decisions": [ { "at": "2026-12-30", "by": "Jeremy", "decision": "Department dashboard wording approved as written." } ]
 }
