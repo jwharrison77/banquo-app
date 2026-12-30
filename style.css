@@ -2689,3 +2689,76 @@ html:not([data-theme="light"]) :is(.bg-indigo-300, .bg-indigo-400):is(.text-indi
 html:not([data-theme="light"]) :is(.bg-fuchsia-300, .bg-fuchsia-400):is(.text-fuchsia-700, .text-fuchsia-800, .text-fuchsia-900) { color: #701a75 !important; }
 html:not([data-theme="light"]) :is(.bg-pink-300, .bg-pink-400):is(.text-pink-700, .text-pink-800, .text-pink-900) { color: #831843 !important; }
 html:not([data-theme="light"]) :is(.bg-rose-300, .bg-rose-400):is(.text-rose-700, .text-rose-800, .text-rose-900) { color: #881337 !important; }
+
+/* ══════════════════════════════════════════════════════════════════════════
+   Hover fixes, both themes. What changes when the pointer is over something:
+   the change has to be easy to see, and the text has to stay readable
+   (4.5:1). Kept after the contrast fixes so it wins over them.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/* H1. Gray hover washes. In dark mode hover:bg-gray-50 was ink, the darkest
+       color in the theme, and hover:bg-gray-200 matched bg-gray-100, so
+       hovering showed little or no change. In light mode the wash was 1.04:1
+       against white. One hover token per theme: dark is velvet with 8% gold
+       (muted text 4.5:1 on it), light is gray-200 (muted text 4.95:1). */
+:root { --color-bg-hover: #2a1f17; --color-border-hover: #8a6f3a; }
+[data-theme="light"] { --color-bg-hover: #E5E7EB; }
+.hover\:bg-gray-50:hover,
+.hover\:bg-gray-100:hover,
+.hover\:bg-gray-200:hover,
+.hub-table tbody tr:hover,
+.smart-alloc-item:hover,
+html:not([data-theme="light"]) .hover\:bg-gray-700:not(.text-white):hover {
+  background-color: var(--color-bg-hover) !important;
+}
+
+/* H2. Cards and outlined buttons with a gray hover wash (for example the
+       Resources cards on Settings, About Banquo) also get a gold-dim edge on
+       hover, so the change shows on any surface (3.4:1 or more). */
+:is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-gray-200):is(.border, .border-2):hover {
+  border-color: var(--color-border-hover) !important;
+}
+
+/* H3. Dark mode: hover:text-gray-* kept Tailwind's dark grays, so text went
+       dark on a dark surface on hover (1.2:1 to 1.8:1). Use the same ladder
+       as the text-gray-* remap near the top of this file. */
+html:not([data-theme="light"]) :is(.hover\:text-gray-100, .hover\:text-gray-200, .hover\:text-gray-800, .hover\:text-gray-900, .hover\:text-black):hover {
+  color: var(--color-text-primary) !important;
+}
+html:not([data-theme="light"]) :is(.hover\:text-gray-300, .hover\:text-gray-600, .hover\:text-gray-700):hover {
+  color: var(--color-text-secondary) !important;
+}
+html:not([data-theme="light"]) :is(.hover\:text-gray-400, .hover\:text-gray-500):hover {
+  color: var(--color-text-muted) !important;
+}
+/* Light mode: gray-400 and gray-500 hover text is under 4.5:1. */
+html[data-theme="light"] :is(.hover\:text-gray-400, .hover\:text-gray-500):hover {
+  color: var(--color-text-muted) !important;
+}
+.dept-tab-btn--idle:hover {
+  color: var(--color-text-primary);
+  border-bottom-color: var(--color-border-strong);
+}
+
+/* H4. Menu items that fill with a strong color on hover (Volunteer
+       applications, Actions menu) kept their gold, pink or dark text on the
+       fill (2.5:1 to 3.7:1). White text on the fill: 4.8:1 or more. */
+html .hover\:text-white:is(.hover\:bg-violet-600, .hover\:bg-violet-700, .hover\:bg-purple-600, .hover\:bg-purple-700, .hover\:bg-red-600, .hover\:bg-red-700, .hover\:bg-blue-600, .hover\:bg-blue-700, .hover\:bg-green-600, .hover\:bg-green-700):hover {
+  color: #ffffff !important;
+}
+
+/* H5. Light mode: red hover text from 400 to 600 is under 4.5:1 on the
+       light surfaces, and pale red (200, 300) is near invisible. Use red-700.
+       The dark red-900 hover wash becomes a pale red one. */
+html[data-theme="light"] :is(.hover\:text-red-200, .hover\:text-red-300, .hover\:text-red-400, .hover\:text-red-500, .hover\:text-red-600):hover {
+  color: #b91c1c !important;
+}
+html[data-theme="light"] .hover\:bg-red-900:hover {
+  background-color: #fef2f2 !important;
+}
+
+/* H6. Light mode: crimson text on the pale crimson hover fill (for example
+       + Add Prop) was 3.98:1. Deepen the text on hover: 5.77:1. */
+html[data-theme="light"] :is(.text-violet-600, .text-violet-700, .text-purple-600, .text-purple-700):is(.hover\:bg-violet-100, .hover\:bg-violet-200, .hover\:bg-purple-100, .hover\:bg-purple-200):hover {
+  color: #7a1f24 !important;
+}
