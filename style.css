@@ -1662,7 +1662,7 @@ html[data-theme="light"] .prod-card-btn--primary:hover {
 .ap-sidebar-footer { padding: 12px 16px; border-top: 1px solid rgba(255,255,255,0.15); }
 .ap-logout-btn { width: 100%; padding: 8px 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 6px; color: #fff; font-size: 13px; cursor: pointer; transition: background 0.12s; text-align: left; }
 .ap-logout-btn:hover { background: rgba(255,255,255,0.2); }
-.ap-content { flex: 1; overflow-y: auto; background-color: var(--color-bg-page, #f9fafb); }
+.ap-content { flex: 1; overflow-y: auto; background-color: var(--color-bg-base); }
 .ap-progress-wrap { --progress-pct: 0%; }
 .ap-progress-fill { width: var(--progress-pct); }
 
