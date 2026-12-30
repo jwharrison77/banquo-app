@@ -385,7 +385,7 @@
   );
 
   // Utility functions
-  const formatCurrency = (amount) => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0 }).format(amount || 0);
+  const formatCurrency = (amount) => window.formatMoney(amount);
   const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const formatMonthLabel = (monthKey) => {
     const [year, month] = monthKey.split('-');
