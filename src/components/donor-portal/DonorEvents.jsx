@@ -1,10 +1,12 @@
-function DonorEvents({ events }) {
+function DonorEvents({ events, productionsUnreadable }) {
     return (
         <div className="space-y-6">
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">Upcoming Shows & Events</h2>
 
-                {events.length > 0 ? (
+                {productionsUnreadable ? (
+                    <p className="text-sm text-gray-600">{window.productionsRecoveryCopy?.spotUnavailable}</p>
+                ) : events.length > 0 ? (
                     <div className="space-y-4">
                         {events.map((event, idx) => (
                             <div key={idx} className="border border-gray-200 rounded-lg p-6 hover:shadow-md transition-shadow">

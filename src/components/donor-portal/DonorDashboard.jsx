@@ -11,7 +11,10 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
         ? window.CampaignsService.getActiveCampaigns()
         : (console.warn('CampaignsService unavailable — campaign dropdown disabled'), []);
 
-    const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]')
+    // While the saved productions can't be read, a gift can't go to a production; the
+    // other two choices still work.
+    const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+    const productions = (productionsReadable ? window.productionsService.getAll() : [])
         .filter(p => !p.status || !['cancelled', 'closed', 'archived'].includes(p.status.toLowerCase()));
 
     const selectPath = (path) => {
@@ -28,6 +31,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
             if (window.showToast) window.showToast('Please enter a valid donation amount', 'error');
             return;
         }
+        if (giftPath === 'production' && !productionsReadable) return;
         if (giftPath === 'production' && !selectedProductionId) {
             if (window.showToast) window.showToast('Please select a production', 'error');
             return;
@@ -194,7 +198,12 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                     </div>
 
                     {/* Production sub-fields */}
-                    {giftPath === 'production' && (
+                    {giftPath === 'production' && !productionsReadable && (
+                        <p role="alert" className="text-sm pl-1" style={labelStyle}>
+                            {window.productionsRecoveryCopy?.donorProductionGiftUnavailable}
+                        </p>
+                    )}
+                    {giftPath === 'production' && productionsReadable && (
                         <div className="space-y-3 pl-1">
                             <div>
                                 <label className="block text-sm font-medium mb-1" style={labelStyle}>
@@ -331,7 +340,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
     );
 }
 
-function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
+function DonorDashboard({ donor, stats, donations, events, productionsUnreadable, onNavigate }) {
     const [showSendDonation, setShowSendDonation] = React.useState(false);
     console.log('🎯 DonorDashboard state:', { showSendDonation });
 
@@ -366,8 +375,17 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                         <h3 className="text-sm font-medium opacity-90">Upcoming Shows</h3>
                         <span className="text-3xl">🎭</span>
                     </div>
-                    <div className="text-3xl font-bold mb-1">{events.length}</div>
-                    <p className="text-sm opacity-75">events to attend</p>
+                    {productionsUnreadable ? (
+                        <>
+                            <div className="text-3xl font-bold mb-1">{window.productionsRecoveryCopy?.tileUnavailable || 'Not available'}</div>
+                            <p className="text-sm opacity-90">{window.productionsRecoveryCopy?.spotUnavailable}</p>
+                        </>
+                    ) : (
+                        <>
+                            <div className="text-3xl font-bold mb-1">{events.length}</div>
+                            <p className="text-sm opacity-75">events to attend</p>
+                        </>
+                    )}
                 </div>
 
                 <div className="bg-gradient-to-br from-amber-700 to-orange-700 rounded-lg shadow-lg p-6 text-white">
@@ -437,7 +455,9 @@ function DonorDashboard({ donor, stats, donations, events, onNavigate }) {
                     </button>
                 </div>
 
-                {events.length > 0 ? (
+                {productionsUnreadable ? (
+                    <p className="text-sm text-gray-600">{window.productionsRecoveryCopy?.spotUnavailable}</p>
+                ) : events.length > 0 ? (
                     <div className="space-y-3">
                         {events.slice(0, 3).map((event, idx) => (
                             <div key={idx} className="flex items-start gap-4 p-3 bg-gray-50 rounded-lg">
