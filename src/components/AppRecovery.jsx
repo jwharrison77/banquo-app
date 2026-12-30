@@ -38,6 +38,8 @@
     dashboardNotice: 'Couldn\'t read the saved productions, so the parts of this dashboard that use them are hidden. Nothing was changed or deleted.',
     dashboardStillWorks: 'Donations, donors and quick actions still work.',
     boardStillWorks: 'Donations, runway and board members still work.',
+    donorNotice: 'Couldn\'t read the saved productions, so upcoming shows are hidden. Nothing was changed or deleted. Your giving history, profile and documents still work, and you can still give.',
+    donorProductionGiftUnavailable: 'Gifts to a specific production can\'t be made right now. You can still choose General Support or Restricted Gift.',
     spotUnavailable: 'Not available while productions can\'t be read.',
     tileUnavailable: 'Not available',
     donationProductionUnavailable: 'Production-specific gifts need the saved productions, which can\'t be read right now. You can still record this gift as Unrestricted or Restricted.',
@@ -235,13 +237,14 @@
    * Notice at the top of a dashboard that keeps working while the saved productions
    * can't be read. Only the productions parts of that dashboard are hidden.
    * props:
-   *   stillWorks: 'dashboard' | 'board' (which "still works" sentence to show)
+   *   stillWorks: 'dashboard' | 'board' | 'donor' (which message to show)
    *   onRecover(): called when Try Again finds the productions readable again
+   *   limited: true hides Download Productions Data (donor portal); defaults to the actor role
    */
-  function ProductionsDashboardNotice({ stillWorks, onRecover }) {
+  function ProductionsDashboardNotice({ stillWorks, onRecover, limited: limitedProp }) {
     const [status, setStatus] = useState('');
     const frameRef = useRef(null);
-    const limited = currentRole() === 'actor';
+    const limited = limitedProp ?? currentRole() === 'actor';
 
     const announce = (text) => {
       setStatus('');
@@ -275,7 +278,9 @@
           <span className="text-2xl" aria-hidden="true">⚠️</span>
           <div className="flex-1">
             <p role="alert" className="text-base" style={{ color: 'var(--color-text-primary)', lineHeight: 1.5 }}>
-              {COPY.dashboardNotice} {stillWorks === 'board' ? COPY.boardStillWorks : COPY.dashboardStillWorks}
+              {stillWorks === 'donor'
+                ? COPY.donorNotice
+                : `${COPY.dashboardNotice} ${stillWorks === 'board' ? COPY.boardStillWorks : COPY.dashboardStillWorks}`}
             </p>
             <div className="mt-4 flex flex-wrap gap-3">
               {!limited && (

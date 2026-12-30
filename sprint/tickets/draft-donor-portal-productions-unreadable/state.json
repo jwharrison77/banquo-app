@@ -1,0 +1,23 @@
+{
+  "id": "draft-donor-portal-productions-unreadable",
+  "title": "Donor portal swaps out whole when saved productions can't be read",
+  "url": null,
+  "type": "bug",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Bug",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": "brief.md", "build_notes": "build-notes.md", "qa_plan": "qa-plan.md" },
+  "history": [
+    { "at": "2026-12-30T18:58:00", "stage": "Intake", "note": "Jeremy said yes to the donor portal batch next." },
+    { "at": "2026-12-30T19:01:00", "stage": "Blocked", "note": "Sent the wording. Jeremy approved it as written." },
+    { "at": "2026-12-30T19:08:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-p8d04c (not pushed). Compiles. Awaiting Jeremy's yes to push, then QA." }
+  ],
+  "paused": null,
+  "created": "2026-12-30T18:58:00",
+  "updated": "2026-12-30T19:08:00",
+  "decisions": [ { "at": "2026-12-30", "by": "Jeremy", "decision": "Donor portal wording approved as written." } ]
+}

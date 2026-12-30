@@ -4,6 +4,9 @@ function DonorPortal() {
     const [donations, setDonations] = React.useState([]);
     const [events, setEvents] = React.useState([]);
     const [documents, setDocuments] = React.useState([]);
+    // True while the saved productions can't be read. The portal stays up; only the
+    // upcoming shows are hidden.
+    const [productionsUnreadable, setProductionsUnreadable] = React.useState(false);
 
     React.useEffect(() => {
         loadDonorData();
@@ -24,7 +27,9 @@ function DonorPortal() {
         setDonations(donorDonations);
 
         // Load events (productions with calendar items)
-        const productions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+        const readable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
+        setProductionsUnreadable(!readable);
+        const productions = readable ? window.productionsService.getAll() : [];
         const upcomingEvents = [];
         productions.forEach(prod => {
             if (prod.calendar) {
@@ -162,12 +167,19 @@ function DonorPortal() {
 
             {/* Content */}
             <div className="max-w-7xl mx-auto px-6 py-8">
+                {productionsUnreadable && window.ProductionsDashboardNotice && (
+                    <div className="mb-6">
+                        <window.ProductionsDashboardNotice stillWorks="donor" limited onRecover={loadDonorData} />
+                    </div>
+                )}
+
                 {activeView === 'dashboard' && DonorDashboardComponent && (
                     <DonorDashboardComponent
                         donor={donor}
                         stats={stats}
                         donations={donations}
                         events={events}
+                        productionsUnreadable={productionsUnreadable}
                         onNavigate={setActiveView}
                     />
                 )}
@@ -187,7 +199,7 @@ function DonorPortal() {
                 )}
 
                 {activeView === 'events' && DonorEventsComponent && (
-                    <DonorEventsComponent events={events} />
+                    <DonorEventsComponent events={events} productionsUnreadable={productionsUnreadable} />
                 )}
 
                 {activeView === 'documents' && DonorDocumentsComponent && (

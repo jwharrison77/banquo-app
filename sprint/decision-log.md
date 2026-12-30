@@ -379,3 +379,11 @@ Decision: Approved as written.
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-30
 ```
+
+```
+Ticket: Donor portal swaps out whole when saved productions can't be read
+Question: Approve the donor portal notice and the Support a Production note as written?
+Decision: Approved as written.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```
