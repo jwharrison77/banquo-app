@@ -181,6 +181,7 @@ function DonorPortal() {
                         events={events}
                         productionsUnreadable={productionsUnreadable}
                         onNavigate={setActiveView}
+                        onDonationSaved={loadDonorData}
                     />
                 )}
 
