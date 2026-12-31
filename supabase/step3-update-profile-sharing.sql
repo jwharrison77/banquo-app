@@ -1,6 +1,6 @@
 -- Banquo cloud saving, step 3 update: performers choose which theatres see their profile.
 -- Only for a project that already ran step3-actor-accounts.sql before Dec 31, 2026.
--- Paste this whole file into Supabase > SQL Editor > New query, and click Run. Run it once.
+-- Paste this whole file into Supabase > SQL Editor > New query, and click Run. Safe to run again.
 
 -- The old rule let any theatre with an email on its roster see that profile. Remove it.
 drop policy if exists "Theatres can see profiles on their roster" on public.performer_profiles;
@@ -45,16 +45,20 @@ as $$
   );
 $$;
 
+drop policy if exists "Performers can see who they share with" on public.performer_shares;
 create policy "Performers can see who they share with" on public.performer_shares
   for select to authenticated
   using (user_id = auth.uid());
+drop policy if exists "Performers can share with theatres that cast them" on public.performer_shares;
 create policy "Performers can share with theatres that cast them" on public.performer_shares
   for insert to authenticated
   with check (user_id = auth.uid() and public.has_cast_me(theatre_id));
+drop policy if exists "Performers can stop sharing" on public.performer_shares;
 create policy "Performers can stop sharing" on public.performer_shares
   for delete to authenticated
   using (user_id = auth.uid());
 
+drop policy if exists "Theatres can see profiles shared with them" on public.performer_profiles;
 create policy "Theatres can see profiles shared with them" on public.performer_profiles
   for select to authenticated
   using (public.shared_with_my_theatre(user_id, email));

@@ -1,5 +1,6 @@
 -- Banquo cloud saving, step 3: performer accounts and the actor portal.
 -- Run step 2 first. Then paste this whole file into Supabase > SQL Editor > New query, and click Run.
+-- Safe to run again: running it twice leaves the same setup.
 -- Every table has Row Level Security on:
 --   * a performer's profile can only be changed by that performer;
 --   * a theatre can read a performer's profile only after that performer chooses to share it with them;
@@ -111,49 +112,62 @@ create trigger actor_portal_data_touch
   for each row execute function public.touch_updated_at();
 
 -- Performer profiles
+drop policy if exists "Performers can see their own profile" on public.performer_profiles;
 create policy "Performers can see their own profile" on public.performer_profiles
   for select to authenticated
   using (user_id = auth.uid());
+drop policy if exists "Performers can create their own profile" on public.performer_profiles;
 create policy "Performers can create their own profile" on public.performer_profiles
   for insert to authenticated
   with check (user_id = auth.uid());
+drop policy if exists "Performers can change their own profile" on public.performer_profiles;
 create policy "Performers can change their own profile" on public.performer_profiles
   for update to authenticated
   using (user_id = auth.uid())
   with check (user_id = auth.uid());
+drop policy if exists "Performers can delete their own profile" on public.performer_profiles;
 create policy "Performers can delete their own profile" on public.performer_profiles
   for delete to authenticated
   using (user_id = auth.uid());
 
 -- Theatre roster: only the theatre's members
+drop policy if exists "Members can see their roster" on public.theatre_roster;
 create policy "Members can see their roster" on public.theatre_roster
   for select to authenticated
   using (public.is_theatre_member(theatre_id));
+drop policy if exists "Members can add to their roster" on public.theatre_roster;
 create policy "Members can add to their roster" on public.theatre_roster
   for insert to authenticated
   with check (public.is_theatre_member(theatre_id));
+drop policy if exists "Members can change their roster" on public.theatre_roster;
 create policy "Members can change their roster" on public.theatre_roster
   for update to authenticated
   using (public.is_theatre_member(theatre_id))
   with check (public.is_theatre_member(theatre_id));
+drop policy if exists "Members can remove from their roster" on public.theatre_roster;
 create policy "Members can remove from their roster" on public.theatre_roster
   for delete to authenticated
   using (public.is_theatre_member(theatre_id));
 
 -- Actor portal copies: the theatre's members manage them, the cast actor can only read their own
+drop policy if exists "Members can see portal copies" on public.actor_portal_data;
 create policy "Members can see portal copies" on public.actor_portal_data
   for select to authenticated
   using (public.is_theatre_member(theatre_id));
+drop policy if exists "Cast actors can see their own copy" on public.actor_portal_data;
 create policy "Cast actors can see their own copy" on public.actor_portal_data
   for select to authenticated
   using (public.is_my_cast_record(theatre_id, actor_id));
+drop policy if exists "Members can add portal copies" on public.actor_portal_data;
 create policy "Members can add portal copies" on public.actor_portal_data
   for insert to authenticated
   with check (public.is_theatre_member(theatre_id));
+drop policy if exists "Members can change portal copies" on public.actor_portal_data;
 create policy "Members can change portal copies" on public.actor_portal_data
   for update to authenticated
   using (public.is_theatre_member(theatre_id))
   with check (public.is_theatre_member(theatre_id));
+drop policy if exists "Members can remove portal copies" on public.actor_portal_data;
 create policy "Members can remove portal copies" on public.actor_portal_data
   for delete to authenticated
   using (public.is_theatre_member(theatre_id));
@@ -207,16 +221,20 @@ as $$
   );
 $$;
 
+drop policy if exists "Performers can see who they share with" on public.performer_shares;
 create policy "Performers can see who they share with" on public.performer_shares
   for select to authenticated
   using (user_id = auth.uid());
+drop policy if exists "Performers can share with theatres that cast them" on public.performer_shares;
 create policy "Performers can share with theatres that cast them" on public.performer_shares
   for insert to authenticated
   with check (user_id = auth.uid() and public.has_cast_me(theatre_id));
+drop policy if exists "Performers can stop sharing" on public.performer_shares;
 create policy "Performers can stop sharing" on public.performer_shares
   for delete to authenticated
   using (user_id = auth.uid());
 
+drop policy if exists "Theatres can see profiles shared with them" on public.performer_profiles;
 create policy "Theatres can see profiles shared with them" on public.performer_profiles
   for select to authenticated
   using (public.shared_with_my_theatre(user_id, email));
