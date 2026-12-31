@@ -142,12 +142,6 @@
     }
   }
 
-  // The theatre's actor id is swapped for one id ("me") so screens that match on
-  // actorId work the same, even when several theatres have cast this performer.
-  function swapId(value, theirId) {
-    return value === theirId ? ME : value;
-  }
-
   function buildFromRows(rows) {
     const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {}, starter: null, theatres: {} };
     const groups = {};
@@ -159,8 +153,19 @@
     });
     const seenCastmates = {};
     const seenStaff = {};
+    const seenProductions = {};
+    const seenPersonal = {};
+    const seenNotes = {};
+    // One theatre can have the same person on its roster more than once under one email.
+    // Every one of those records is this performer, so they all become "me" and each show
+    // appears once, with all of their roles in it.
+    const myIds = {};
     Object.values(groups).forEach(group => {
-      const theirId = group.actorId;
+      (myIds[group.theatreId] = myIds[group.theatreId] || {})[group.actorId] = true;
+    });
+    Object.values(groups).forEach(group => {
+      const mine = myIds[group.theatreId] || {};
+      const swapId = (value) => (Object.prototype.hasOwnProperty.call(mine, value) ? ME : value);
       const keys = group.keys;
       const productions = parse(keys.productions, []);
       const theatreId = group.theatreId;
@@ -181,16 +186,27 @@
       if (Array.isArray(productions)) {
         productions.forEach(p => {
           if (!p || typeof p !== 'object') return;
-          out.productions.push({
-            ...p,
-            characters: (Array.isArray(p.characters) ? p.characters : []).map(c => ({ ...c, actorId: swapId(c && c.actorId, theirId) }))
-          });
+          const characters = (Array.isArray(p.characters) ? p.characters : []).map(c => ({ ...c, actorId: swapId(c && c.actorId) }));
+          const key = theatreId + '|' + p.id;
+          const existing = seenProductions[key];
+          if (existing) {
+            characters.forEach((c, i) => {
+              if (c.actorId !== ME) return;
+              const match = existing.characters[i] && existing.characters[i].name === c.name
+                ? existing.characters[i]
+                : existing.characters.find(e => e.name === c.name);
+              if (match) match.actorId = ME;
+            });
+            return;
+          }
+          seenProductions[key] = { ...p, characters };
+          out.productions.push(seenProductions[key]);
         });
       }
       const castmates = parse(keys.castmates, []);
       if (Array.isArray(castmates)) {
         castmates.forEach(a => {
-          if (a && a.id && a.id !== theirId && !seenCastmates[a.id]) {
+          if (a && a.id && !mine[a.id] && !seenCastmates[a.id]) {
             seenCastmates[a.id] = true;
             out.castmates.push(a);
           }
@@ -212,9 +228,23 @@
         });
       }
       const personal = parse(keys.personal_events, []);
-      if (Array.isArray(personal)) out.personalEvents.push(...personal);
+      if (Array.isArray(personal)) {
+        personal.forEach(ev => {
+          const id = ev && ev.id;
+          if (id && seenPersonal[id]) return;
+          if (id) seenPersonal[id] = true;
+          out.personalEvents.push(ev);
+        });
+      }
       const actor = parse(keys.actor, {});
-      if (actor && Array.isArray(actor.rehearsalNotes)) out.notes.push(...actor.rehearsalNotes);
+      if (actor && Array.isArray(actor.rehearsalNotes)) {
+        actor.rehearsalNotes.forEach(note => {
+          const id = note && note.id;
+          if (id && seenNotes[id]) return;
+          if (id) seenNotes[id] = true;
+          out.notes.push(note);
+        });
+      }
       // What a theatre that cast them already has on file, used once to start their own profile
       if (!out.starter && actor && (actor.firstName || actor.lastName)) {
         const starter = { ...actor };
@@ -229,12 +259,12 @@
         if (!t || typeof t !== 'object') return;
         out.threads[threadId] = {
           ...t,
-          participants: (Array.isArray(t.participants) ? t.participants : []).map(p => ({ ...p, id: swapId(p && p.id, theirId) })),
-          participantIds: (Array.isArray(t.participantIds) ? t.participantIds : []).map(pid => swapId(pid, theirId)),
+          participants: (Array.isArray(t.participants) ? t.participants : []).map(p => ({ ...p, id: swapId(p && p.id) })),
+          participantIds: (Array.isArray(t.participantIds) ? t.participantIds : []).map(pid => swapId(pid)),
           messages: (Array.isArray(t.messages) ? t.messages : []).map(m => ({
             ...m,
-            senderId: swapId(m && m.senderId, theirId),
-            readBy: (Array.isArray(m && m.readBy) ? m.readBy : []).map(r => swapId(r, theirId))
+            senderId: swapId(m && m.senderId),
+            readBy: (Array.isArray(m && m.readBy) ? m.readBy : []).map(r => swapId(r))
           }))
         };
       });

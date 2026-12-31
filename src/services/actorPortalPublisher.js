@@ -205,18 +205,35 @@
   }
 
   // ---------- Bringing in performers' own profile edits ----------
+  // Only what the performer actually filled in replaces the theatre's copy, so a new or
+  // half finished profile can never blank out details the theatre already has.
+  function isFilled(value) {
+    if (value === null || value === undefined) return false;
+    if (typeof value === 'string') return value.trim() !== '';
+    if (Array.isArray(value)) return value.length > 0;
+    return true;
+  }
+
   function applyProfile(actor, profile) {
     const next = { ...actor };
     PROFILE_FIELDS.forEach(field => {
-      if (profile[field] === undefined) return;
-      if ((field === 'firstName' || field === 'lastName') && !String(profile[field] || '').trim()) return;
-      next[field] = profile[field];
+      if (isFilled(profile[field])) next[field] = profile[field];
     });
     const theirs = profile.actorProfile && typeof profile.actorProfile === 'object' ? profile.actorProfile : {};
     const ours = actor.actorProfile && typeof actor.actorProfile === 'object' ? actor.actorProfile : {};
-    next.actorProfile = { ...ours, ...theirs };
-    if ('credentials' in ours) next.actorProfile.credentials = ours.credentials; else delete next.actorProfile.credentials;
-    if ('rehearsalNotes' in ours) next.actorProfile.rehearsalNotes = ours.rehearsalNotes; else delete next.actorProfile.rehearsalNotes;
+    const merged = { ...ours };
+    Object.keys(theirs).forEach(field => {
+      if (field === 'credentials' || field === 'rehearsalNotes') return;
+      const value = theirs[field];
+      if (field === 'sizeCard' && value && typeof value === 'object' && !Array.isArray(value)) {
+        const card = { ...(ours.sizeCard && typeof ours.sizeCard === 'object' ? ours.sizeCard : {}) };
+        Object.keys(value).forEach(k => { if (isFilled(value[k])) card[k] = value[k]; });
+        merged.sizeCard = card;
+      } else if (isFilled(value)) {
+        merged[field] = value;
+      }
+    });
+    next.actorProfile = merged;
     next.updatedAt = new Date().toISOString();
     return next;
   }
