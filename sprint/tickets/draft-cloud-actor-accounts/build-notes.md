@@ -7,3 +7,4 @@
 - Profile saving shows a "Profile saved" message in both modes now.
 - RLS was tested on a local Postgres 16 with a stand in auth schema: other theatres, uncast roster actors, strangers, unconfirmed emails and signed out visitors all see nothing; a performer can't write portal copies or another profile; a theatre can't change a performer's profile.
 - Privacy policy and terms wording changed (performer accounts, cast actors' own part). Dates left at December 30, 2026 until Jeremy OKs the wording.
+- Dec 30 retest: a cast performer's first "Set up your profile" now starts from what the theatre already has for them (name, phone, roles, pronouns, bio, photo, sizes and other profile details), so they don't type it again. The theatre's copy of the actor now carries those profile details (never passwords or notes) for this.

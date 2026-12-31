@@ -34,6 +34,7 @@
     personalEvents: [],
     notes: [],
     threads: {},
+    starter: null,        // a theatre's record of this performer, used only to start their profile
     error: ''
   };
 
@@ -125,7 +126,7 @@
     }
     setState({
       status: 'signed-out', user: null, profile: null, productions: [], castmates: [], staff: [],
-      events: {}, personalEvents: [], notes: [], threads: {}, error: ''
+      events: {}, personalEvents: [], notes: [], threads: {}, starter: null, error: ''
     });
   }
 
@@ -146,7 +147,7 @@
   }
 
   function buildFromRows(rows) {
-    const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {} };
+    const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {}, starter: null };
     const groups = {};
     (rows || []).forEach(row => {
       if (!row || typeof row.value !== 'string') return;
@@ -197,6 +198,13 @@
       if (Array.isArray(personal)) out.personalEvents.push(...personal);
       const actor = parse(keys.actor, {});
       if (actor && Array.isArray(actor.rehearsalNotes)) out.notes.push(...actor.rehearsalNotes);
+      // What a theatre that cast them already has on file, used once to start their own profile
+      if (!out.starter && actor && (actor.firstName || actor.lastName)) {
+        const starter = { ...actor };
+        delete starter.id;
+        delete starter.rehearsalNotes;
+        out.starter = starter;
+      }
       const messages = parse(keys.messages, {});
       const threads = messages && messages.threads && typeof messages.threads === 'object' ? messages.threads : {};
       Object.keys(threads).forEach(threadId => {
@@ -294,7 +302,10 @@
   }
 
   async function createProfile({ firstName, lastName, phone, roles }) {
+    const starter = state.starter || {};
+    const fromTheatre = starter.actorProfile && typeof starter.actorProfile === 'object' ? starter.actorProfile : {};
     const actor = {
+      ...(starter.pronouns ? { pronouns: starter.pronouns } : {}),
       firstName: String(firstName || '').trim(),
       lastName: String(lastName || '').trim(),
       phone: String(phone || '').trim(),
@@ -302,9 +313,13 @@
       groups: ['Actor'],
       actorProfile: {
         resume: null, profilePhotoUrl: '', headshots: [], auditionVideos: [],
-        sizeCard: { height: '', weight: '', shirtSize: '', pantsSize: '', shoeSize: '', jacketSize: '', dressSize: '', chest: '', waist: '', inseam: '' },
         vocalRange: '', specialSkills: [], experienceLevel: '', unionAffiliation: [],
-        contractPreference: '', conflicts: []
+        contractPreference: '', conflicts: [],
+        ...fromTheatre,
+        sizeCard: {
+          height: '', weight: '', shirtSize: '', pantsSize: '', shoeSize: '', jacketSize: '', dressSize: '', chest: '', waist: '', inseam: '',
+          ...(fromTheatre.sizeCard && typeof fromTheatre.sizeCard === 'object' ? fromTheatre.sizeCard : {})
+        }
       },
       createdAt: new Date().toISOString()
     };
@@ -337,6 +352,7 @@
     getStatus: () => state.status,
     getError: () => state.error,
     getEmail: () => (state.user && state.user.email) || '',
+    getStarter: () => state.starter,
     buildFromRows
   };
 

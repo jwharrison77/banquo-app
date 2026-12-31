@@ -131,6 +131,14 @@
     });
   }
 
+  function ownProfile(profile) {
+    if (!profile || typeof profile !== 'object') return {};
+    const copy = { ...profile };
+    delete copy.credentials;
+    delete copy.rehearsalNotes;
+    return copy;
+  }
+
   function buildCopy(actor, productions, actors, contacts, messages) {
     const mine = productions.filter(p => characters(p).some(c => c.actorId === actor.id));
     const productionIds = mine.map(p => p.id);
@@ -173,10 +181,16 @@
     });
 
     return {
+      // The actor's own details as the theatre has them, so a performer setting up their
+      // profile for the first time starts from these instead of typing them again
       actor: JSON.stringify({
         id: actor.id,
         firstName: text(actor.firstName) || '',
         lastName: text(actor.lastName) || '',
+        phone: text(actor.phone) || '',
+        roles: Array.isArray(actor.roles) ? actor.roles : undefined,
+        pronouns: text(actor.pronouns),
+        actorProfile: ownProfile(actor.actorProfile),
         rehearsalNotes: Array.isArray(actor.rehearsalNotes) ? actor.rehearsalNotes : []
       }),
       productions: JSON.stringify(trimmed),

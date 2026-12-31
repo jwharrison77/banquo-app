@@ -30,6 +30,20 @@ function ActorLogin({ onLoginSuccess }) {
 
   const auth = window.cloudAuthService;
 
+  // A theatre that already cast this performer has their details on file: start from those
+  const starter = needsProfile ? cloud.getStarter?.() : null;
+  const [prefilled, setPrefilled] = useState(false);
+  React.useEffect(() => {
+    if (!starter || prefilled) return;
+    setProfile(prev => ({
+      firstName: prev.firstName || starter.firstName || '',
+      lastName: prev.lastName || starter.lastName || '',
+      phone: prev.phone || starter.phone || '',
+      roles: prev.roles.length ? prev.roles : (Array.isArray(starter.roles) ? starter.roles.filter(r => AL_PERFORMER_ROLES.includes(r)) : [])
+    }));
+    setPrefilled(true);
+  }, [starter, prefilled]);
+
   const handleSendCode = async (e) => {
     e.preventDefault();
     setError('');
@@ -148,6 +162,11 @@ function ActorLogin({ onLoginSuccess }) {
               <p className="text-sm" style={alLabelStyle}>
                 Your profile belongs to you. Theatres that cast you can see it, and you can change it any time.
               </p>
+              {prefilled && (
+                <p className="text-sm p-3 rounded-lg" style={{ color: 'var(--color-text-primary)', backgroundColor: 'var(--color-bg-elevated)' }}>
+                  ✓ We filled this in from what your theatre already has for you. Your bio, photo and other details come along too, so just check it and click Create my profile.
+                </p>
+              )}
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="pf-first" className="block text-sm font-medium mb-1" style={alLabelStyle}>First name</label>
