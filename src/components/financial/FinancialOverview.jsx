@@ -452,7 +452,7 @@
     }
 
     const prev = (allDonations || []).filter((d) => {
-      const date = new Date(d.date);
+      const date = window.parseDay(d.date);
       return date >= previousStart && date <= previousEnd;
     });
 
@@ -495,7 +495,7 @@
   };
 
   const formatCurrency = (amount) => window.formatMoney(amount);
-  const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const formatDate = (dateString) => window.parseDay(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   // Export to global scope
   global.FinancialOverview = FinancialOverview;

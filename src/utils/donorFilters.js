@@ -290,7 +290,7 @@
     
     for (const donation of donations) {
       if (!donation.date) continue;
-      const year = new Date(donation.date).getFullYear();
+      const year = window.parseDay(donation.date).getFullYear();
       
       if (year === currentYear) {
         currentYearDonors.add(donation.contactId);

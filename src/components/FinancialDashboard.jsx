@@ -220,7 +220,7 @@
         default:
           startDate = new Date(0);
       }
-      return donations.filter(d => new Date(d.date) >= startDate);
+      return donations.filter(d => window.parseDay(d.date) >= startDate);
     };
 
     const calculateMetrics = (donations, contacts, campaigns) => {
@@ -300,10 +300,10 @@
       // Start from date-range filtered donations unless custom range provided
       let workingDonations;
       if (filters.dateRange === 'custom' && (filters.customStartDate || filters.customEndDate)) {
-        const start = filters.customStartDate ? new Date(filters.customStartDate) : new Date(0);
-        const end = filters.customEndDate ? new Date(filters.customEndDate) : new Date();
+        const start = filters.customStartDate ? window.parseDay(filters.customStartDate) : new Date(0);
+        const end = filters.customEndDate ? window.parseDay(filters.customEndDate) : new Date();
         workingDonations = allDonations.filter(d => {
-          const dt = new Date(d.date);
+          const dt = window.parseDay(d.date);
           return dt >= start && dt <= end;
         });
       } else {

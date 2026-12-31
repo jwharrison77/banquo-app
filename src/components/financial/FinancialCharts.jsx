@@ -20,8 +20,7 @@
 
   function parseISODateUTC(s) {
     if (typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s)) {
-      const [y, m, d] = s.split('-').map(Number);
-      return new Date(Date.UTC(y, (m || 1) - 1, d || 1));
+      return window.parseDay(s);
     }
     return null;
   }
@@ -105,12 +104,12 @@
         let key;
         switch (period) {
           case 'day':
-            key = d.toISOString().split('T')[0];
+            key = window.dayKey(d);
             break;
           case 'week': {
             const weekStart = new Date(d);
             weekStart.setDate(d.getDate() - d.getDay());
-            key = weekStart.toISOString().split('T')[0];
+            key = window.dayKey(weekStart);
             break;
           }
           case 'month':
@@ -125,7 +124,7 @@
             key = d.getFullYear().toString();
             break;
           default:
-            key = d.toISOString().split('T')[0];
+            key = window.dayKey(d);
         }
         if (!grouped[key]) grouped[key] = 0;
         grouped[key] += Number(donation.amount || 0);

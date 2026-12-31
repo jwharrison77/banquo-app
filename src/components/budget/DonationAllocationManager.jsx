@@ -148,7 +148,7 @@ function DonationAllocationManager({ productionId, productionTitle, onClose }) {
                                                 {alloc.donorName || 'Anonymous'}
                                             </div>
                                             <div className="text-xs text-gray-500 mt-0.5">
-                                                {alloc.donationDate ? new Date(alloc.donationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}
+                                                {alloc.donationDate ? window.parseDay(alloc.donationDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }) : ''}
                                                 {alloc.restrictionType && alloc.restrictionType !== 'unrestricted' && (
                                                     <span className="ml-2 px-1.5 py-0.5 bg-amber-100 text-amber-700 rounded text-xs">
                                                         {alloc.restrictionType === 'production-specific' ? 'Designated' : 'Restricted'}

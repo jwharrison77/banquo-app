@@ -7,13 +7,13 @@ function DonorDonationHistory({ donations, stats }) {
 
         if (filter !== 'all') {
             const year = parseInt(filter);
-            filtered = filtered.filter(d => new Date(d.date).getFullYear() === year);
+            filtered = filtered.filter(d => window.parseDay(d.date).getFullYear() === year);
         }
 
         if (sortBy === 'date-desc') {
-            filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+            filtered.sort((a, b) => window.parseDay(b.date) - window.parseDay(a.date));
         } else if (sortBy === 'date-asc') {
-            filtered.sort((a, b) => new Date(a.date) - new Date(b.date));
+            filtered.sort((a, b) => window.parseDay(a.date) - window.parseDay(b.date));
         } else if (sortBy === 'amount-desc') {
             filtered.sort((a, b) => parseFloat(b.amount) - parseFloat(a.amount));
         } else if (sortBy === 'amount-asc') {
@@ -24,7 +24,7 @@ function DonorDonationHistory({ donations, stats }) {
     };
 
     const getYears = () => {
-        const years = new Set(donations.map(d => new Date(d.date).getFullYear()));
+        const years = new Set(donations.map(d => window.parseDay(d.date).getFullYear()));
         return Array.from(years).sort((a, b) => b - a);
     };
 
@@ -123,7 +123,7 @@ function DonorDonationHistory({ donations, stats }) {
                             {filteredDonations.map(donation => (
                                 <tr key={donation.id} className="hover:bg-gray-50">
                                     <td className="px-6 py-4 text-sm text-gray-900">
-                                        {new Date(donation.date).toLocaleDateString()}
+                                        {window.parseDay(donation.date).toLocaleDateString()}
                                     </td>
                                     <td className="px-6 py-4 text-sm font-semibold text-green-600">
                                         {window.formatMoney(donation.amount)}

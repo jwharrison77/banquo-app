@@ -145,7 +145,7 @@ Thank you for your generous support!`
         style: 'currency',
         currency: 'USD'
       }).format(donationData.amount),
-      '{{date}}': new Date(donationData.date).toLocaleDateString('en-US', {
+      '{{date}}': global.parseDay(donationData.date).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',
         day: 'numeric'

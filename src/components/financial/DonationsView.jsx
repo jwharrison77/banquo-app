@@ -46,7 +46,7 @@
         let compareResult = 0;
         switch (sortBy) {
           case 'date':
-            compareResult = new Date(a.date) - new Date(b.date);
+            compareResult = window.parseDay(a.date) - window.parseDay(b.date);
             break;
           case 'amount':
             compareResult = (a.amount || a.estimatedValue || 0) - (b.amount || b.estimatedValue || 0);
@@ -339,7 +339,7 @@
 
   // Utility functions
   const formatCurrency = (amount) => window.formatMoney(amount);
-  const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const formatDate = (dateString) => window.parseDay(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   // Export to global scope
   global.DonationsView = DonationsView;
