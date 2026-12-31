@@ -64,7 +64,7 @@ CSV imports validate structure (required columns, types, act and scene reference
 
 ## Staff invites (Committed, step 5)
 
-- The theatre's owner adds someone in Settings, User Management. While cloud saving is linked, Banquo saves their email in `theatre_invites` and opens a ready to send invite email in the owner's own mail app (a `mailto:` link). Nothing is emailed by Banquo itself.
+- The theatre's owner adds someone in Settings, User Management. While cloud saving is linked, Banquo saves their email in `theatre_invites` and shows the invite ready to send from the owner's own email (Open in Gmail, Open in Mail App, or Copy Invite). Nothing is emailed by Banquo itself.
 - When the invited person signs in at Settings, Cloud Account, `cloudSyncService` calls `accept_theatre_invites()`, which adds them to `theatre_members` as `staff` only once their sign in code has confirmed the invited email, then clears the invite. They load the theatre's data with Use Cloud Copy, and their `showsuite_users` record turns from `invited` to `active`.
 - Staff can't replace or delete the theatre's cloud copy: the Cloud Account screen hides those buttons, `startFromBrowser` refuses, and Row Level Security only lets the creator delete a theatre.
 - Removing a user or cancelling an invite in User Management calls `remove_theatre_staff()` first (owner only), which takes them out of `theatre_members` and `theatre_invites`.

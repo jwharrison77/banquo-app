@@ -23,7 +23,7 @@ Step 5 of cloud saving. Part one adds a Help page that answers the first questio
 ## Part two: staff invites
 
 - Jeremy's pick (2026-12-31): the invite email opens ready to send in his own mail app.
-- Owner adds someone in Settings, User Management. With cloud saving on, Banquo saves the invite in the cloud and opens the email. Pending invites get an Email Invite button to send it again.
+- Owner adds someone in Settings, User Management. With cloud saving on, Banquo saves the invite in the cloud and shows it ready to send: Open in Gmail, Open in Mail App or Copy Invite (a plain mailto link did nothing on a Mac with no mail app set up). Pending invites get an Email Invite button to show it again.
 - The invited person signs in at Settings, Cloud Account with that email and gets a code. Banquo adds them to the theatre as staff, and they click Use Cloud Copy. Their user record turns active.
 - Staff can't replace or delete the theatre's cloud copy.
 - Remove or Cancel Invite takes them out of the cloud copy first.
@@ -32,7 +32,7 @@ Step 5 of cloud saving. Part one adds a Help page that answers the first questio
 
 ### Acceptance
 
-- [ ] Adding a user with cloud saving on opens an invite email in the mail app.
+- [ ] Adding a user with cloud saving on shows the invite ready to send.
 - [ ] The invited email can sign in, sees "You've joined your theatre's cloud copy" and only Use Cloud Copy.
 - [ ] After Use Cloud Copy, the theatre's data shows and the user shows as active for the owner.
 - [ ] Cancel Invite and Remove take the person out of the cloud copy.
