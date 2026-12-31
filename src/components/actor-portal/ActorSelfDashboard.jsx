@@ -1,9 +1,15 @@
 const { useState, useEffect } = React;
 
+// Reads go through actorPortalData: this browser's data, or the performer's own cloud copy
+function portalActors() {
+  try { return window.actorPortalData ? window.actorPortalData.getActors() : JSON.parse(localStorage.getItem('showsuite_actors') || '[]'); }
+  catch (e) { return []; }
+}
+
 // ── RehearsalNotesView ────────────────────────────────────────────────────────
 function RehearsalNotesView({ actor }) {
   const notes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || []).sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
   }, [actor.id]);
@@ -66,7 +72,9 @@ window.RehearsalNotesView = RehearsalNotesView;
 
 // ── ActorProductionDashboard ──────────────────────────────────────────────────
 function getDirectorName(production) {
-  const staff = window.contactsService?.getProductionStaff?.(production.id) || [];
+  const staff = window.actorPortalData
+    ? window.actorPortalData.getProductionStaff(production.id)
+    : (window.contactsService?.getProductionStaff?.(production.id) || []);
   const d = staff.find(c =>
     (c.staffProfile?.productions || []).some(p => p.productionId === production.id && p.role === 'Director')
   );
@@ -91,7 +99,7 @@ function ActorProductionDashboard({ production, actor }) {
   );
 
   const myNotes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || [])
       .filter(n => n.productionId === production.id)
@@ -112,7 +120,7 @@ function ActorProductionDashboard({ production, actor }) {
   const coStars = (production.characters || [])
     .filter(c => c.actorId && c.actorId !== actor.id)
     .map(c => {
-      const allActors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+      const allActors = portalActors();
       const coActor = allActors.find(a => a.id === c.actorId);
       return coActor ? { name: `${coActor.firstName} ${coActor.lastName}`, character: c.name } : null;
     })
@@ -216,6 +224,73 @@ function ActorProductionDashboard({ production, actor }) {
 
 window.ActorProductionDashboard = ActorProductionDashboard;
 
+// ── ActorProfileSharing ───────────────────────────────────────────────────────
+// Signed in with an emailed code: the performer picks which theatres that cast them can see
+// their profile. Nothing is shared until they click Share.
+function ActorProfileSharing() {
+  const cloud = window.performerCloudService;
+  const [busyId, setBusyId] = useState(null);
+  const [error, setError] = useState('');
+  const theatres = cloud?.getTheatres ? cloud.getTheatres() : [];
+  if (!window.actorPortalData?.isCloud?.() || theatres.length === 0) return null;
+
+  const change = async (theatre, share) => {
+    setError('');
+    setBusyId(theatre.id);
+    try {
+      await cloud.setSharing(theatre.id, share);
+      window.showToast?.(share ? `Profile shared with ${theatre.name}` : `Stopped sharing with ${theatre.name}`, 'success');
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <h3 className="text-lg font-semibold text-gray-900">Who sees your profile</h3>
+      <p className="text-sm text-gray-600 mt-1">
+        Theatres that cast you only see your profile (bio, photo, resume, sizes and conflicts) if you share it.
+        You can stop sharing any time, but a theatre keeps what it already received.
+      </p>
+      {error && (
+        <div role="alert" className="mt-3 p-3 bg-red-50 border border-red-200 rounded-lg">
+          <p className="text-red-700 text-sm">{error}</p>
+        </div>
+      )}
+      <ul className="mt-4 space-y-3">
+        {theatres.map(theatre => (
+          <li key={theatre.id} className="flex items-center justify-between gap-4 p-3 rounded-lg bg-gray-50 border border-gray-100">
+            <div className="min-w-0">
+              <div className="font-medium text-gray-900">{theatre.name}</div>
+              <div className="text-sm text-gray-600">
+                {theatre.productions.length ? `Cast you in ${theatre.productions.join(', ')}` : 'Cast you in a show'}
+                {theatre.shared ? ' · ✓ Sharing your profile' : ' · Not shared'}
+              </div>
+            </div>
+            {theatre.shared ? (
+              <button type="button" disabled={busyId === theatre.id} onClick={() => change(theatre, false)}
+                className="flex-shrink-0 px-4 py-2 bg-gray-200 text-gray-800 rounded-lg text-sm font-medium hover:bg-gray-300 disabled:opacity-50"
+                style={{ minHeight: '44px' }}>
+                {busyId === theatre.id ? 'Stopping...' : 'Stop sharing'}
+              </button>
+            ) : (
+              <button type="button" disabled={busyId === theatre.id} onClick={() => change(theatre, true)}
+                className="flex-shrink-0 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-medium disabled:opacity-50"
+                style={{ minHeight: '44px' }}>
+                {busyId === theatre.id ? 'Sharing...' : 'Share my profile'}
+              </button>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+window.ActorProfileSharing = ActorProfileSharing;
+
 // ── ActorSelfDashboard ────────────────────────────────────────────────────────
 function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onViewRehearsalNotes }) {
   const [productions, setProductions] = useState([]);
@@ -223,7 +298,12 @@ function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onVie
   useEffect(() => {
     // While the saved productions can't be read, My Productions shows a short note instead.
     if (productionsUnreadable) return;
-    const allProductions = window.productionsService ? window.productionsService.getAll() : [];
+    let allProductions = [];
+    try {
+      allProductions = window.actorPortalData ? window.actorPortalData.getProductions() : window.productionsService.getAll();
+    } catch (e) {
+      allProductions = [];
+    }
     setProductions(allProductions.filter(prod =>
       prod.characters?.some(char => char.actorId === actor.id)
     ));
@@ -233,7 +313,7 @@ function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onVie
     production.characters?.filter(char => char.actorId === actor.id) || [];
 
   const recentNotes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || []).sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
   }, [actor.id]);
@@ -295,6 +375,8 @@ function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onVie
           </div>
         </div>
       )}
+
+      <ActorProfileSharing />
 
       {/* Profile Completion */}
       <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">

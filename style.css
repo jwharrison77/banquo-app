@@ -1626,6 +1626,16 @@ html[data-theme="light"] .prod-card-btn--primary:hover {
 /* ── Actor Portal: Sidebar nav ─────────────────────────────────────────────── */
 .ap-shell { display: flex; height: 100%; min-height: 100vh; overflow: hidden; }
 .ap-shell--with-banner { padding-top: 36px; }
+/* Performer portal: loading spinner and read only messages */
+.ap-portal-spinner { width: 32px; height: 32px; margin: 0 auto; border-radius: 50%; border: 3px solid var(--color-border); border-top-color: var(--color-accent-gold); animation: ap-spin 0.9s linear infinite; }
+@keyframes ap-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ap-portal-spinner { animation: none; } }
+.ap-rom-wrap { padding: 32px; max-width: 760px; }
+.ap-rom-thread { border: 1px solid var(--color-border); border-radius: 8px; background: var(--color-bg-surface); margin-bottom: 12px; }
+.ap-rom-thread-btn { width: 100%; text-align: left; padding: 12px 16px; min-height: 44px; display: flex; justify-content: space-between; gap: 12px; background: transparent; border: 0; cursor: pointer; color: var(--color-text-primary); }
+.ap-rom-thread-btn:focus-visible { outline: 2px solid var(--color-accent-gold); outline-offset: 2px; }
+.ap-rom-msg { padding: 12px 16px; border-top: 1px solid var(--color-border); }
+
 .ap-sidebar { width: 220px; flex-shrink: 0; background: var(--color-sidebar-bg); color: #fff; display: flex; flex-direction: column; overflow: hidden; }
 .ap-admin-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: var(--legacy-purple); color: #fff; font-size: 13px; }
 .ap-admin-banner-btn { background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.4); color: #fff; padding: 4px 12px; border-radius: 4px; cursor: pointer; font-size: 13px; transition: background 0.12s; }

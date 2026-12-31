@@ -47,6 +47,16 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   const [navExpanded, setNavExpanded] = useState({ productions: true });
   const [refreshKey, setRefreshKey] = useState(0);
   const [actorUnreadCount, setActorUnreadCount] = useState(0);
+  // Redraws when a performer signs in, loads, saves or signs out (performerCloudService)
+  const [, setPerformerTick] = useState(0);
+  useEffect(() => {
+    const redraw = () => setPerformerTick(t => t + 1);
+    window.addEventListener('banquo-performer-updated', redraw);
+    return () => window.removeEventListener('banquo-performer-updated', redraw);
+  }, []);
+  // Signed in with an emailed code: the portal reads the performer's own cloud copy, never this browser's data
+  const portalData = window.actorPortalData;
+  const cloudMode = !isWizardPreview && !!portalData?.isCloud?.();
 
   const wizardPreviewData = (() => {
     if (!isWizardPreview) return null;
@@ -58,16 +68,56 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   const session = window.actorAuthService?.loadSession();
   const currentActor = isWizardPreview
     ? (wizardPreviewData || { firstName: 'Your', lastName: 'Profile', email: '', roles: [], artistLocation: '', geoOptIn: false })
-    : (session ? window.actorAuthService?.getCurrentActor() : null);
+    : cloudMode
+      ? portalData.getCurrentActor()
+      : (session ? window.actorAuthService?.getCurrentActor() : null);
 
   useEffect(() => {
+    if (cloudMode) {
+      setActorUnreadCount(portalData.getUnreadCount());
+      return;
+    }
     const actorId = window.actorAuthService?.getCurrentActor()?.id;
     if (!actorId || !window.messagesService) return;
     const refresh = () => setActorUnreadCount(window.messagesService.getUnreadCount(actorId));
     refresh();
     window.addEventListener('messagesUpdated', refresh);
     return () => window.removeEventListener('messagesUpdated', refresh);
-  }, [portalView]);
+  }, [portalView, cloudMode, cloudMode && portalData.status()]);
+
+  const portalStatus = cloudMode ? portalData.status() : null;
+  if (portalStatus === 'loading' || portalStatus === 'error') {
+    return (
+      <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--color-bg-base)' }}>
+        <div className="rounded-2xl shadow-2xl max-w-md w-full p-6 text-center" style={{ backgroundColor: 'var(--color-bg-surface)' }} aria-live="polite">
+          {portalStatus === 'loading' ? (
+            <>
+              <div className="ap-portal-spinner" aria-hidden="true" />
+              <p className="mt-4" style={{ color: 'var(--color-text-primary)' }}>Loading your portal...</p>
+            </>
+          ) : (
+            <>
+              <p role="alert" className="mb-4" style={{ color: 'var(--color-text-primary)' }}>
+                ⚠️ {window.performerCloudService?.getError?.() || "Your portal didn't load."}
+              </p>
+              <button type="button" className="px-4 py-2 rounded-lg text-white font-medium"
+                style={{ background: '#7a1f24', minHeight: '44px' }}
+                onClick={() => window.performerCloudService?.retry?.()}>
+                Try again
+              </button>
+              <div className="mt-3">
+                <button type="button" className="text-sm underline bg-transparent border-0 cursor-pointer p-1"
+                  style={{ color: 'var(--color-accent-gold)' }}
+                  onClick={() => portalData.signOut()}>
+                  Sign out
+                </button>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   if (!currentActor && !isWizardPreview) {
     return window.ActorLogin ? React.createElement(window.ActorLogin, {
@@ -79,8 +129,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   if (portalView === 'edit-profile' && window.ActorSelfProfileEditor) {
     return React.createElement(window.ActorSelfProfileEditor, {
       actor: currentActor,
-      onSave: (updatedActor) => {
-        window.actorAuthService.updateSession(updatedActor);
+      onSave: () => {
         setRefreshKey(k => k + 1);
         setPortalView('dashboard');
       },
@@ -91,12 +140,12 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
   // Checked on every render, never cached. While the saved productions can't be read the
   // portal stays up: only the productions list, My Productions, production pages and the
   // calendar show a short note; messages, rehearsal notes, profile and resources work.
-  const productionsUnreadable = !isWizardPreview && window.productionsService?.isReadable?.() === false;
+  const productionsUnreadable = !isWizardPreview && !!portalData?.productionsUnreadable?.();
 
   const actorProductions = (() => {
-    if (productionsUnreadable) return [];
+    if (productionsUnreadable || isWizardPreview) return [];
     try {
-      const all = window.productionsService ? window.productionsService.getAll() : [];
+      const all = portalData ? portalData.getProductions() : [];
       return all.filter(p => (p.characters || []).some(c => c.actorId === currentActor.id));
     } catch { return []; }
   })();
@@ -147,6 +196,9 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
     }
     if (portalView === 'rehearsal-notes' && window.RehearsalNotesView) {
       return React.createElement(window.RehearsalNotesView, { actor: currentActor });
+    }
+    if (portalView === 'messages' && cloudMode && window.ActorReadOnlyMessages) {
+      return React.createElement(window.ActorReadOnlyMessages, { threads: portalData.getThreads() });
     }
     if (portalView === 'messages' && window.MessagesView) {
       return React.createElement(window.MessagesView, {
@@ -208,7 +260,7 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
       {/* ── Sidebar ── */}
       <aside className="ap-sidebar">
         {/* Exit to main app — only shown when an admin is previewing the actor portal */}
-        {onExitToApp && (
+        {onExitToApp && !cloudMode && (
           <button type="button" className="ap-exit-btn" onClick={onExitToApp}>
             ← Back to Banquo
           </button>
@@ -303,7 +355,11 @@ function ActorPortalView({ onExitToApp, hasBanner }) {
             <button
               type="button"
               className="ap-logout-btn"
-              onClick={() => { window.actorAuthService.logout(); window.location.reload(); }}
+              onClick={async () => {
+                if (cloudMode) { await portalData.signOut(); return; }
+                window.actorAuthService.logout();
+                window.location.reload();
+              }}
             >
               Sign out
             </button>
@@ -715,7 +771,7 @@ function App() {
   return (
     <div className="flex h-screen overflow-hidden bg-base">
 
-      {window.NotificationBell && React.createElement(window.NotificationBell, {
+      {window.NotificationBell && !(currentView === 'actor-portal' && userRole !== 'actor') && React.createElement(window.NotificationBell, {
         mode: ['director','lighting','sound','wardrobe','props','set','stage_manager','crew','board_member','actor'].includes(userRole) ? 'personal' : 'staff',
         contactId: userRole === 'actor'
           ? (window.actorAuthService?.getCurrentActor()?.id || null)
@@ -745,7 +801,7 @@ function App() {
       )}
 
       {/* Left Sidebar — hidden for actor portal (it renders its own sidebar) */}
-      {userRole !== 'actor' && <aside className={`
+      {userRole !== 'actor' && currentView !== 'actor-portal' && <aside className={`
         flex flex-col flex-shrink-0
         sidebar-gradient text-white
         transition-all duration-300
@@ -1060,7 +1116,7 @@ function App() {
             </Route>
 
             <Route path="/actor-portal">
-              <ActorPortalView onExitToApp={() => handleRoleChange('admin')} hasBanner />
+              <ActorPortalView onExitToApp={() => handleRoleChange('admin')} hasBanner={userRole === 'actor'} />
             </Route>
 
             <Route path="/donor-login">

@@ -182,6 +182,7 @@
     isValidEmail,
     isValidCode,
     normalizeEmail,
+    friendlyError,
     sendCode,
     verifyCode,
     getUser,
