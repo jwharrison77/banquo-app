@@ -2832,3 +2832,19 @@ html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visibl
 [data-theme="light"] .cloud-account :is(button, input):focus-visible {
   outline-color: #7a1f24;
 }
+
+/* Cloud save status in the sidebar footer (CloudSaveStatus.jsx). The sidebar is dark in both themes. */
+.cloud-save-status { color: #cfc6b3; }
+.cloud-save-status--error { color: #f5d97c; font-weight: 600; }
+.cloud-save-retry {
+  color: #f5d97c;
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cloud-save-retry:focus-visible { outline: 2px solid #f5d97c; outline-offset: 2px; }

@@ -17,6 +17,7 @@ After signing in to a cloud account (step 1), a staff member can turn on cloud s
 - [ ] Use Cloud Copy downloads a backup file of this browser's data (if any), replaces this browser's data with the cloud copy, and reloads.
 - [ ] When both have data, the panel offers Use Cloud Copy and Replace Cloud Copy, each with a confirmation that names what is replaced.
 - [ ] On page load with cloud saving on, changes made on another computer are brought in, and the app reloads once to show them. A key edited in this browser since its last cloud save keeps this browser's version.
+- [ ] While cloud saving is on, the sidebar footer shows "Saving..." after a change, then "Saved to cloud", or "Couldn't save to cloud" with Retry, or "Cloud saving paused" with Sign In when signed out. It's announced politely to screen readers and hidden when cloud saving is off.
 - [ ] Turn Off Cloud Saving stops copying and leaves both copies as they are.
 - [ ] Delete Cloud Copy asks first, then removes the theatre and all its saved data from the cloud. This browser's data stays.
 - [ ] Signed out, changes wait in this browser and are sent after signing back in.
@@ -32,6 +33,8 @@ After signing in to a cloud account (step 1), a staff member can turn on cloud s
 
 ## Decisions
 - 2026-12-30, Jeremy: Supabase; cloud saving is Committed; start step 2.
+- 2026-12-30, Jeremy: wording of the privacy policy and terms approved.
+- 2026-12-30, Jeremy: add an always visible cloud save status to the sidebar footer in step 2.
 
 ## Impact Checks
 - **Notifications and communications:** None new.
