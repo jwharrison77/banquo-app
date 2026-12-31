@@ -26,3 +26,12 @@ The full list, with files and line numbers: `knowledge/banquo/storage-keys.gener
 ## Imports
 
 CSV imports validate structure (required columns, types, act and scene references) before writing anything. A failed validation writes nothing.
+
+## Cloud saving (Committed, step 2)
+
+- `src/services/cloudSyncService.js` copies Banquo's data keys to the Supabase table `theatre_data`, one row per key, holding the key's stored text exactly. localStorage stays the working copy, and keys are never renamed or reshaped for the cloud.
+- It watches saves by wrapping `Storage.prototype.setItem` (the original call runs first and its errors still reach the caller). Removing a whole key is not copied, so Delete All Data on one computer never empties the cloud copy.
+- Which keys count as data: every `showsuite_` key except per person and screen layout keys, plus the full backup list. Keep `isSyncedKey` in step with `BACKUP_KEYS` in `DataManagementSettings.jsx` when either changes.
+- `tempPassword` on `showsuite_users` never leaves the browser.
+- Bookkeeping keys: `banquo_cloud_link`, `banquo_cloud_pending`, `banquo_cloud_synced`.
+- The database setup lives in `supabase/step2-cloud-saving.sql`.

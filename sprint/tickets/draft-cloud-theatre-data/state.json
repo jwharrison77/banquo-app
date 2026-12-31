@@ -1,0 +1,22 @@
+{
+  "id": "draft-cloud-theatre-data",
+  "title": "The theatre's data is copied to the cloud while staff work",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Committed",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": "brief.md", "build_notes": "build-notes.md", "qa_plan": "qa-plan.md" },
+  "history": [
+    { "at": "2026-12-30T19:00:00", "stage": "Intake", "note": "Cloud saving step 2. Jeremy said start step 2." },
+    { "at": "2026-12-30T19:40:00", "stage": "Ready for Dev", "note": "Built on claude/project-thread-jckx5l (not pushed). Privacy and terms wording waiting on Jeremy's OK." }
+  ],
+  "paused": null,
+  "created": "2026-12-30T19:00:00",
+  "updated": "2026-12-30T19:40:00",
+  "decisions": [ { "at": "2026-12-30", "by": "Jeremy", "decision": "Start cloud saving step 2." } ]
+}

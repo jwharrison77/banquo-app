@@ -2832,3 +2832,32 @@ html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visibl
 [data-theme="light"] .cloud-account :is(button, input):focus-visible {
   outline-color: #7a1f24;
 }
+
+/* Cloud save status in the sidebar footer (CloudSaveStatus.jsx). The sidebar is #0a0706 in both themes.
+   Measured: saved #0b3d1e on #86efac 8.80:1; saving #cfc6b3 on #1c1413 10.68:1 with a #8e8778 edge (5.63:1);
+   error #2a1a00 on #f5d97c 12.12:1. */
+.cloud-save-pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 2px 10px;
+  border-radius: 9999px;
+  font-weight: 600;
+  background: #1c1413;
+  color: #cfc6b3;
+  border: 1px solid #8e8778;
+}
+.cloud-save-pill--saved { background: #86efac; color: #0b3d1e; border-color: #86efac; }
+.cloud-save-pill--error { background: #f5d97c; color: #2a1a00; border-color: #f5d97c; }
+.cloud-save-retry {
+  color: #f5d97c;
+  text-decoration: underline;
+  background: transparent;
+  border: 0;
+  padding: 2px 4px;
+  min-height: 24px;
+  min-width: 24px;
+  cursor: pointer;
+  font-weight: 600;
+}
+.cloud-save-retry:focus-visible { outline: 2px solid #f5d97c; outline-offset: 2px; }

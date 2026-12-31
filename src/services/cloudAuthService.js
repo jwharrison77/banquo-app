@@ -161,8 +161,8 @@
     const c = getClient();
     if (!c) return function () {};
     try {
-      const { data } = c.auth.onAuthStateChange(function (_event, session) {
-        callback((session && session.user) || null);
+      const { data } = c.auth.onAuthStateChange(function (event, session) {
+        callback((session && session.user) || null, event);
       });
       return function () {
         try { data && data.subscription && data.subscription.unsubscribe(); } catch (e) { /* ignore */ }
@@ -174,6 +174,7 @@
   }
 
   global.cloudAuthService = {
+    getClient,
     isConfigured,
     isLibraryLoaded,
     isPreviewOn,

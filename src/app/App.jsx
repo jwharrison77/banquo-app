@@ -821,6 +821,7 @@ function App() {
                 {themeMode === 'dark' ? '☀️' : '🌙'}
               </button>
             </div>
+            {window.CloudSaveStatus && <window.CloudSaveStatus />}
             {window.LegalLinks && <window.LegalLinks onDark className="mt-2 text-xs" />}
           </div>
         )}

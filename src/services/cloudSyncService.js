@@ -1,0 +1,538 @@
+/**
+ * Cloud saving, step 2: copies the theatre's saved data to Supabase.
+ *
+ * Banquo keeps working from localStorage exactly as before. This file watches
+ * saves to Banquo's data keys and, once this browser is linked to a theatre,
+ * sends each changed key to the theatre_data table a moment later.
+ * Keys are never renamed or reshaped: each row holds one key's stored text.
+ *
+ * Left out on purpose: sign in sessions, screen layout memory, and removing a
+ * whole key (so Delete All Data on one computer never empties the cloud copy).
+ */
+(function (global) {
+  'use strict';
+
+  const LINK_KEY = 'banquo_cloud_link';
+  const PENDING_KEY = 'banquo_cloud_pending';
+  const SYNCED_KEY = 'banquo_cloud_synced';
+  const RELOAD_FLAG = 'banquo_cloud_reloaded';
+  const USERS_KEY = 'showsuite_users';
+  const UPLOAD_DELAY = 1500;
+  const MAX_BATCH_CHARS = 1500000;
+
+  // Same saved areas as the full backup (DataManagementSettings), plus every showsuite_ key
+  const DATA_KEYS = [
+    'showsuite_production_budgets', 'scenestave_alloc_mode', 'scenestave_locked_depts',
+    'showsuite_actors', 'showsuite_users', 'showsuite_venues',
+    'showsuite_organization', 'showsuite_branding_version', 'showsuite_org_runway',
+    'showsuite_user_preferences', 'scenestave_theme_mode', 'scenestave_button_theme',
+    'showsuite_notifications', 'showsuite_report_history', 'showsuite_donorLevels',
+    'scenestave_cue_sheets', 'scenestave_custom_field_values', 'scenestave_messages',
+    'calendarEvents',
+    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates'
+  ];
+  const DATA_PREFIXES = [
+    'calendar_events_', 'actor_calendar_', 'tools_inventory_', 'consumables_inventory_', 'rentals_'
+  ];
+  // showsuite_ keys that belong to one person or one screen, not to the theatre
+  const NOT_SYNCED = [
+    'showsuite_actor_session', 'showsuite_current_user', 'showsuite_current_role', 'showsuite_user_role',
+    'showsuite_staff_contact_id', 'showsuite_staff_notifications_seen_at', 'showsuite_active_production',
+    'showsuite_active_department_tab', 'showsuite_cast_list_collapsed', 'showsuite_crew_list_collapsed',
+    'showsuite_dashboard_panel_collapsed_v1', 'showsuite_dept_managers_collapsed',
+    'showsuite_import_draft_mapping', 'showsuite_import_progress', 'showsuite_last_backup',
+    'showsuite_scene_role_display_mode', 'showsuite_wizard_actor_preview', 'showsuite_data_version'
+  ];
+
+  function isSyncedKey(key) {
+    if (typeof key !== 'string' || !key) return false;
+    if (NOT_SYNCED.includes(key)) return false;
+    return key.startsWith('showsuite_') || DATA_KEYS.includes(key) ||
+      DATA_PREFIXES.some(prefix => key.startsWith(prefix));
+  }
+
+  // ---------- Raw storage (never queues an upload) ----------
+  const proto = global.Storage && global.Storage.prototype;
+  const rawSetItem = proto ? proto.setItem : null;
+  const rawRemoveItem = proto ? proto.removeItem : null;
+
+  function rawGet(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+  function rawSet(key, value) {
+    rawSetItem.call(localStorage, key, value);
+  }
+  function rawRemove(key) {
+    try { rawRemoveItem.call(localStorage, key); } catch (e) { /* storage unavailable */ }
+  }
+  function readJSON(key, fallback) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return fallback;
+      const parsed = JSON.parse(raw);
+      return parsed ?? fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+  function writeJSON(key, value) {
+    try { rawSet(key, JSON.stringify(value)); } catch (e) { console.error('cloudSyncService: could not save', key, e); }
+  }
+
+  function localDataKeys() {
+    const keys = [];
+    try {
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (isSyncedKey(key)) keys.push(key);
+      }
+    } catch (e) { /* storage unavailable */ }
+    return keys;
+  }
+
+  // ---------- Invited users' temporary passwords never leave the browser ----------
+  function withoutTempPasswords(raw) {
+    try {
+      const users = JSON.parse(raw);
+      if (!Array.isArray(users)) return raw;
+      return JSON.stringify(users.map(user => {
+        if (!user || typeof user !== 'object' || !('tempPassword' in user)) return user;
+        const { tempPassword, ...rest } = user;
+        return rest;
+      }));
+    } catch (e) {
+      return raw;
+    }
+  }
+  function withLocalTempPasswords(raw) {
+    try {
+      const current = JSON.parse(rawGet(USERS_KEY) || '[]');
+      if (!Array.isArray(current)) return raw;
+      const tempById = {};
+      current.forEach(user => {
+        if (user && user.id && typeof user.tempPassword === 'string') tempById[user.id] = user.tempPassword;
+      });
+      if (Object.keys(tempById).length === 0) return raw;
+      const incoming = JSON.parse(raw);
+      if (!Array.isArray(incoming)) return raw;
+      return JSON.stringify(incoming.map(user =>
+        user && typeof user === 'object' && !user.tempPassword && tempById[user.id]
+          ? { ...user, tempPassword: tempById[user.id] }
+          : user
+      ));
+    } catch (e) {
+      return raw;
+    }
+  }
+  function valueForCloud(key, raw) {
+    return key === USERS_KEY ? withoutTempPasswords(raw) : raw;
+  }
+  function valueForBrowser(key, raw) {
+    return key === USERS_KEY ? withLocalTempPasswords(raw) : raw;
+  }
+
+  // ---------- Link and status ----------
+  function getLink() {
+    const link = readJSON(LINK_KEY, null);
+    return link && typeof link === 'object' && link.theatreId && link.userId ? link : null;
+  }
+  function setLink(link) {
+    if (link) writeJSON(LINK_KEY, link); else rawRemove(LINK_KEY);
+  }
+  function getPending() {
+    const list = readJSON(PENDING_KEY, []);
+    return Array.isArray(list) ? list.filter(k => typeof k === 'string') : [];
+  }
+  function setPending(list) {
+    if (list.length) writeJSON(PENDING_KEY, list); else rawRemove(PENDING_KEY);
+  }
+
+  // A short fingerprint of each key's last value seen in the cloud, so saving the same
+  // value again (some screens re-save on open) never sends or overwrites anything.
+  function fingerprint(raw) {
+    if (raw === null || raw === undefined) return '';
+    let h = 5381;
+    for (let i = 0; i < raw.length; i++) h = ((h * 33) ^ raw.charCodeAt(i)) >>> 0;
+    return raw.length + ':' + h.toString(36);
+  }
+  function getSynced() {
+    const map = readJSON(SYNCED_KEY, {});
+    return map && typeof map === 'object' && !Array.isArray(map) ? map : {};
+  }
+  function markSynced(keys) {
+    const map = getSynced();
+    keys.forEach(key => { map[key] = fingerprint(rawGet(key)); });
+    writeJSON(SYNCED_KEY, map);
+  }
+  function isUnchanged(key) {
+    return getSynced()[key] === fingerprint(rawGet(key));
+  }
+
+  const status = { state: 'idle', lastSavedAt: null, error: '' };
+  function emit() {
+    try { global.dispatchEvent(new CustomEvent('banquo-cloud-sync', { detail: getStatus() })); } catch (e) { /* ignore */ }
+  }
+  function getStatus() {
+    return { ...status, pending: getPending().length, linked: !!getLink() };
+  }
+  function setStatus(patch) {
+    Object.assign(status, patch);
+    emit();
+  }
+
+  function client() {
+    return global.cloudAuthService?.getClient?.() || null;
+  }
+  async function currentUser() {
+    return (await global.cloudAuthService?.getUser?.()) || null;
+  }
+  function friendly(error) {
+    const message = String((error && error.message) || error || '').toLowerCase();
+    if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+      return "Banquo couldn't reach the cloud. Changes stay in this browser and are sent when you're back online.";
+    }
+    if (message.includes('permission') || message.includes('policy') || message.includes('jwt') || message.includes('401') || message.includes('403')) {
+      return "The cloud didn't accept the change. Sign out, sign back in, then click Save Now.";
+    }
+    return "Some changes didn't reach the cloud yet. They're safe in this browser. Click Save Now to try again.";
+  }
+
+  // ---------- Upload ----------
+  let timer = null;
+  let uploading = false;
+
+  function queue(key) {
+    if (!getLink()) return;
+    if (isUnchanged(key)) {
+      const without = getPending().filter(k => k !== key);
+      if (without.length !== getPending().length) setPending(without);
+      return;
+    }
+    const pending = getPending();
+    if (!pending.includes(key)) {
+      pending.push(key);
+      setPending(pending);
+    }
+    clearTimeout(timer);
+    timer = setTimeout(() => { flush(); }, UPLOAD_DELAY);
+    emit();
+  }
+
+  function batches(rows) {
+    const out = [];
+    let current = [];
+    let size = 0;
+    rows.forEach(row => {
+      const length = row.value.length + row.key.length;
+      if (current.length && size + length > MAX_BATCH_CHARS) {
+        out.push(current);
+        current = [];
+        size = 0;
+      }
+      current.push(row);
+      size += length;
+    });
+    if (current.length) out.push(current);
+    return out;
+  }
+
+  async function uploadKeys(theatreId, keys) {
+    const c = client();
+    if (!c) throw new Error("Cloud sign in isn't set up.");
+    const rows = [];
+    const sent = {};
+    keys.forEach(key => {
+      const raw = rawGet(key);
+      if (raw !== null) {
+        rows.push({ theatre_id: theatreId, key, value: valueForCloud(key, raw) });
+        sent[key] = fingerprint(raw);
+      }
+    });
+    for (const batch of batches(rows)) {
+      const { error } = await c.from('theatre_data').upsert(batch, { onConflict: 'theatre_id,key' });
+      if (error) throw error;
+    }
+    return sent;
+  }
+
+  async function flush() {
+    clearTimeout(timer);
+    const link = getLink();
+    if (!link || uploading) return;
+    const user = await currentUser();
+    if (!user || user.id !== link.userId) {
+      setStatus({ state: 'paused', error: '' });
+      return;
+    }
+    const keys = getPending();
+    if (!keys.length) {
+      setStatus({ state: 'saved', error: '' });
+      return;
+    }
+    uploading = true;
+    setStatus({ state: 'saving', error: '' });
+    try {
+      const sent = await uploadKeys(link.theatreId, keys);
+      // Record what was actually sent; a key changed again during the upload stays waiting
+      const map = getSynced();
+      Object.keys(sent).forEach(key => { map[key] = sent[key]; });
+      writeJSON(SYNCED_KEY, map);
+      setPending(getPending().filter(k => {
+        if (!keys.includes(k)) return true;   // saved after this upload started
+        if (!(k in sent)) return false;       // the key no longer exists here
+        return !isUnchanged(k);               // changed again while uploading
+      }));
+      setStatus({ state: 'saved', lastSavedAt: new Date().toISOString(), error: '' });
+    } catch (error) {
+      console.error('cloudSyncService: upload failed:', error);
+      setStatus({ state: 'error', error: friendly(error) });
+    } finally {
+      uploading = false;
+      if (getPending().length && status.state === 'saved') {
+        timer = setTimeout(() => { flush(); }, UPLOAD_DELAY);
+      }
+    }
+  }
+
+  // Watch every save. The original call runs first and its errors still reach the caller.
+  if (proto && rawSetItem) {
+    proto.setItem = function (key, value) {
+      const result = rawSetItem.apply(this, arguments);
+      try {
+        if (this === global.localStorage && isSyncedKey(String(key))) queue(String(key));
+      } catch (e) { /* never break a save */ }
+      return result;
+    };
+  }
+
+  // ---------- Reading the cloud ----------
+  async function findTheatre() {
+    const c = client();
+    const user = await currentUser();
+    if (!c || !user) return null;
+    const { data, error } = await c.from('theatre_members')
+      .select('theatre_id, role, created_at')
+      .eq('user_id', user.id)
+      .order('created_at', { ascending: true })
+      .limit(1);
+    if (error) throw error;
+    return data && data[0] ? data[0].theatre_id : null;
+  }
+
+  async function fetchRows(theatreId, since) {
+    const c = client();
+    let query = c.from('theatre_data').select('key, value, updated_at').eq('theatre_id', theatreId);
+    if (since) query = query.gt('updated_at', since);
+    const { data, error } = await query;
+    if (error) throw error;
+    return (data || []).filter(row => isSyncedKey(row.key) && typeof row.value === 'string');
+  }
+
+  // Times compared as dates, so different text formats of the same moment can't confuse the order
+  function newestTime(rows, fallback) {
+    let best = fallback || '';
+    let bestMs = Date.parse(best) || 0;
+    rows.forEach(row => {
+      const ms = Date.parse(row.updated_at) || 0;
+      if (ms >= bestMs) { best = row.updated_at; bestMs = ms; }
+    });
+    return best;
+  }
+
+  // Overview for the Cloud Account screen
+  async function getOverview() {
+    const user = await currentUser();
+    const localCount = localDataKeys().length;
+    if (!user) return { user: null, localCount, theatreId: null, cloudCount: 0, linked: false };
+    const theatreId = await findTheatre();
+    let cloudCount = 0;
+    if (theatreId) {
+      const { count, error } = await client().from('theatre_data')
+        .select('key', { count: 'exact', head: true })
+        .eq('theatre_id', theatreId);
+      if (error) throw error;
+      cloudCount = count || 0;
+    }
+    const link = getLink();
+    const linked = !!(link && link.userId === user.id && link.theatreId === theatreId);
+    return { user, localCount, theatreId, cloudCount, linked };
+  }
+
+  // ---------- Backup file before anything is replaced ----------
+  function downloadBrowserCopy() {
+    const data = {};
+    localDataKeys().forEach(key => {
+      const raw = rawGet(key);
+      if (raw !== null) data[key] = key === USERS_KEY ? withoutTempPasswords(raw) : raw;
+    });
+    if (!Object.keys(data).length) return false;
+    const file = {
+      kind: 'banquo-browser-copy',
+      madeAt: new Date().toISOString(),
+      note: 'Copy of the Banquo data in one browser, saved before cloud saving changed anything.',
+      data
+    };
+    const blob = new Blob([JSON.stringify(file, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `banquo-browser-copy-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    return true;
+  }
+
+  // ---------- Actions ----------
+  // Sends everything in this browser to the cloud (creating the theatre if needed) and turns saving on.
+  async function startFromBrowser() {
+    const c = client();
+    const user = await currentUser();
+    if (!c || !user) throw new Error('Sign in first.');
+    downloadBrowserCopy();
+    let theatreId = await findTheatre();
+    if (!theatreId) {
+      const { data, error } = await c.from('theatres').insert({}).select('id').single();
+      if (error) throw error;
+      theatreId = data.id;
+      const { error: memberError } = await c.from('theatre_members')
+        .insert({ theatre_id: theatreId, user_id: user.id, role: 'owner' });
+      if (memberError) throw memberError;
+    } else {
+      // Replacing the cloud copy: keys this browser doesn't have are removed from the cloud
+      const local = localDataKeys();
+      const cloudRows = await fetchRows(theatreId, null);
+      const extra = cloudRows.map(r => r.key).filter(k => !local.includes(k));
+      if (extra.length) {
+        const { error } = await c.from('theatre_data').delete().eq('theatre_id', theatreId).in('key', extra);
+        if (error) throw error;
+      }
+    }
+    await uploadKeys(theatreId, localDataKeys());
+    const rows = await fetchRows(theatreId, null);
+    writeJSON(SYNCED_KEY, {});
+    markSynced(rows.map(r => r.key));
+    setLink({ theatreId, userId: user.id, lastPulledAt: newestTime(rows, new Date().toISOString()) });
+    setPending([]);
+    setStatus({ state: 'saved', lastSavedAt: new Date().toISOString(), error: '' });
+    return { saved: rows.length };
+  }
+
+  // Replaces this browser's data with the cloud copy, then reloads the app.
+  async function useCloudCopy() {
+    const user = await currentUser();
+    if (!client() || !user) throw new Error('Sign in first.');
+    const theatreId = await findTheatre();
+    if (!theatreId) throw new Error('There is no cloud copy yet.');
+    const rows = await fetchRows(theatreId, null);
+    downloadBrowserCopy();
+    const cloudKeys = rows.map(r => r.key);
+    localDataKeys().forEach(key => { if (!cloudKeys.includes(key)) rawRemove(key); });
+    rows.forEach(row => rawSet(row.key, valueForBrowser(row.key, row.value)));
+    writeJSON(SYNCED_KEY, {});
+    markSynced(cloudKeys);
+    setLink({ theatreId, userId: user.id, lastPulledAt: newestTime(rows, new Date().toISOString()) });
+    setPending([]);
+    try { sessionStorage.setItem(RELOAD_FLAG, '1'); } catch (e) { /* ignore */ }
+    global.location.reload();
+    return { loaded: rows.length };
+  }
+
+  // Stops saving to the cloud. Both copies stay as they are.
+  function turnOff() {
+    clearTimeout(timer);
+    setLink(null);
+    setPending([]);
+    rawRemove(SYNCED_KEY);
+    setStatus({ state: 'idle', error: '' });
+  }
+
+  // Deletes the theatre's cloud copy for good. This browser's data stays.
+  async function deleteCloudCopy() {
+    const c = client();
+    if (!c) throw new Error('Sign in first.');
+    const theatreId = await findTheatre();
+    if (theatreId) {
+      const { error } = await c.from('theatres').delete().eq('id', theatreId);
+      if (error) throw error;
+    }
+    turnOff();
+  }
+
+  // On load: bring in changes made on other devices, then send this browser's own edits.
+  // A key edited here since its last cloud save keeps this browser's version.
+  async function resume() {
+    const link = getLink();
+    if (!link) return;
+    const user = await currentUser();
+    if (!user || user.id !== link.userId) {
+      setStatus({ state: 'paused', error: '' });
+      return;
+    }
+    let changed = 0;
+    try {
+      const rows = await fetchRows(link.theatreId, link.lastPulledAt || null);
+      const pending = getPending();
+      let stillPending = pending.slice();
+      rows.forEach(row => {
+        const incoming = valueForBrowser(row.key, row.value);
+        if (rawGet(row.key) === incoming) {
+          markSynced([row.key]);
+          stillPending = stillPending.filter(k => k !== row.key);
+          return;
+        }
+        if (pending.includes(row.key) && !isUnchanged(row.key)) return;
+        rawSet(row.key, incoming);
+        markSynced([row.key]);
+        stillPending = stillPending.filter(k => k !== row.key);
+        changed++;
+      });
+      setPending(stillPending);
+      setLink({ ...link, lastPulledAt: newestTime(rows, link.lastPulledAt) });
+    } catch (error) {
+      console.error('cloudSyncService: could not read the cloud copy:', error);
+      setStatus({ state: 'error', error: friendly(error) });
+      return;
+    }
+    await flush();
+    let reloadedAlready = false;
+    try { reloadedAlready = sessionStorage.getItem(RELOAD_FLAG) === '1'; sessionStorage.removeItem(RELOAD_FLAG); } catch (e) { /* ignore */ }
+    if (changed && !reloadedAlready) {
+      try { sessionStorage.setItem(RELOAD_FLAG, '1'); } catch (e) { /* ignore */ }
+      global.location.reload();
+    }
+  }
+
+  // Runs when the page loads (INITIAL_SESSION) and after signing in, never on hourly token refreshes,
+  // so a reload for changes from another device can't land in the middle of someone's work.
+  // Supabase can repeat SIGNED_IN when the tab comes back into view, so only a real change of person counts.
+  function start() {
+    let lastUserId = null;
+    global.cloudAuthService?.onChange?.((user, event) => {
+      if (!user) {
+        lastUserId = null;
+        if (getLink()) setStatus({ state: 'paused' });
+        return;
+      }
+      const firstTime = event === 'INITIAL_SESSION' || (event === 'SIGNED_IN' && lastUserId !== user.id);
+      lastUserId = user.id;
+      if (firstTime) resume();
+    });
+    global.addEventListener('online', () => { flush(); });
+  }
+
+  global.cloudSyncService = {
+    isSyncedKey,
+    getStatus,
+    getOverview,
+    startFromBrowser,
+    useCloudCopy,
+    turnOff,
+    deleteCloudCopy,
+    flush,
+    resume
+  };
+
+  start();
+})(window);
