@@ -3,22 +3,22 @@ const { useState, useEffect } = React;
 function NotificationBell({ mode, contactId }) {
   const [open, setOpen] = useState(false);
   const [notifications, setNotifications] = useState([]);
-  const [unreadCount, setUnreadCount] = useState(0);
+  const [confirmClearAll, setConfirmClearAll] = useState(false);
+  const [announcement, setAnnouncement] = useState('');
+  const containerRef = React.useRef(null);
+  const bellRef = React.useRef(null);
+  const headingRef = React.useRef(null);
+  const keepRef = React.useRef(null);
+  const clearRefs = React.useRef({});
 
-  const SEEN_KEY = 'showsuite_staff_notifications_seen_at';
+  const service = () => window.notificationsService;
 
   const loadNotifications = () => {
-    if (!window.notificationsService) return;
+    if (!service()) return;
     if (mode === 'personal') {
-      if (!contactId) { setNotifications([]); setUnreadCount(0); return; }
-      const list = window.notificationsService.getForContact(contactId);
-      setNotifications(list);
-      setUnreadCount(window.notificationsService.getUnreadCountForContact(contactId));
+      setNotifications(contactId ? service().getContactList(contactId) : []);
     } else {
-      const list = window.notificationsService.getAll();
-      setNotifications(list);
-      const seenAt = localStorage.getItem(SEEN_KEY);
-      setUnreadCount(window.notificationsService.getUnreadCountSince(seenAt));
+      setNotifications(service().getStaffList());
     }
   };
 
@@ -28,6 +28,51 @@ function NotificationBell({ mode, contactId }) {
     window.addEventListener('notificationsUpdated', handler);
     return () => window.removeEventListener('notificationsUpdated', handler);
   }, [mode, contactId]);
+
+  const unreadCount = notifications.filter(n => !n.isRead).length;
+
+  // Blank first so the same message is read out again on a second clear
+  const announce = (message) => {
+    setAnnouncement('');
+    setTimeout(() => setAnnouncement(message), 50);
+  };
+
+  const closePanel = (returnFocus) => {
+    setOpen(false);
+    setConfirmClearAll(false);
+    if (returnFocus) setTimeout(() => bellRef.current?.focus(), 0);
+  };
+
+  // While open: Escape closes (or backs out of "Clear all"), a click outside closes
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      if (confirmClearAll) {
+        setConfirmClearAll(false);
+        setTimeout(() => headingRef.current?.focus(), 0);
+      } else {
+        closePanel(true);
+      }
+    };
+    const onPointer = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) closePanel(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onPointer);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onPointer);
+    };
+  }, [open, confirmClearAll]);
+
+  useEffect(() => {
+    if (open) setTimeout(() => headingRef.current?.focus(), 0);
+  }, [open]);
+
+  useEffect(() => {
+    if (confirmClearAll) setTimeout(() => keepRef.current?.focus(), 0);
+  }, [confirmClearAll]);
 
   const formatTimestamp = (iso) => {
     if (!iso) return '';
@@ -45,26 +90,75 @@ function NotificationBell({ mode, contactId }) {
   };
 
   const handleToggle = () => {
-    const willOpen = !open;
-    setOpen(willOpen);
-    if (willOpen && mode === 'staff') {
-      localStorage.setItem(SEEN_KEY, new Date().toISOString());
-      setUnreadCount(0);
-    }
+    if (open) closePanel(false);
+    else { setAnnouncement(''); setOpen(true); }
   };
 
-  const handleNotificationClick = (notification) => {
-    if (mode === 'personal' && !notification.read) {
-      window.notificationsService.markRead(notification.id);
-      loadNotifications();
-    }
+  const markRead = (n) => {
+    if (!service() || n.isRead) return;
+    if (mode === 'personal') service().markRead(n.id);
+    else service().markStaffRead(n.id);
   };
+
+  const handleMarkReadButton = (e, n) => {
+    e.stopPropagation();
+    markRead(n);
+    announce('Marked as read.');
+    // The button goes away once read, so keep focus on the same notification
+    setTimeout(() => clearRefs.current[n.id]?.focus(), 0);
+  };
+
+  const handleMarkAllRead = () => {
+    if (!service()) return;
+    if (mode === 'personal') service().markAllReadForContact(contactId);
+    else service().markAllStaffRead();
+    announce('All notifications marked as read.');
+    setTimeout(() => headingRef.current?.focus(), 0);
+  };
+
+  const handleClear = (e, n) => {
+    e.stopPropagation();
+    if (!service()) return;
+    if (mode === 'personal') service().clearForContact(contactId, [n.id]);
+    else service().clearForStaff([n.id]);
+    announce('Notification cleared.');
+    setTimeout(() => headingRef.current?.focus(), 0);
+  };
+
+  const handleClearAll = () => {
+    if (!service()) return;
+    const ids = notifications.map(n => n.id);
+    if (mode === 'personal') service().clearForContact(contactId, ids);
+    else service().clearForStaff(ids);
+    setConfirmClearAll(false);
+    announce('All notifications cleared.');
+    setTimeout(() => headingRef.current?.focus(), 0);
+  };
+
+  const describe = (n) => {
+    if (mode === 'staff' && n.type === 'pledge') {
+      const amount = window.formatMoney ? window.formatMoney(n.amount || 0) : (n.amount ?? '');
+      return `${n.contactName || 'A donor'} pledged ${amount}`;
+    }
+    if (mode === 'staff') return `${n.contactName || 'Someone'} was invited to ${n.eventTitle || 'an event'}`;
+    return `You were invited to ${n.eventTitle || 'an event'}`;
+  };
+
+  // Secondary, not muted, text: muted fails contrast on the light theme's elevated surface
+  const muted = { fontSize: '12px', color: 'var(--color-text-secondary)', marginTop: '2px' };
+  const count = notifications.length;
 
   return (
-    <div style={{ position: 'fixed', top: '12px', right: '16px', zIndex: 60 }}>
+    <div ref={containerRef} style={{ position: 'fixed', top: '12px', right: '16px', zIndex: 60 }}>
       <button
+        ref={bellRef}
         type="button"
         onClick={handleToggle}
+        className="nb-bell"
+        aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+        aria-expanded={open}
+        aria-controls="notification-panel"
+        aria-haspopup="dialog"
         title="Notifications"
         style={{
           position: 'relative',
@@ -81,9 +175,9 @@ function NotificationBell({ mode, contactId }) {
           justifyContent: 'center'
         }}
       >
-        🔔
+        <span aria-hidden="true">🔔</span>
         {unreadCount > 0 && (
-          <span style={{
+          <span aria-hidden="true" style={{
             position: 'absolute',
             top: '-4px',
             right: '-4px',
@@ -104,65 +198,139 @@ function NotificationBell({ mode, contactId }) {
         )}
       </button>
 
+      <span className="sr-only" role="status" aria-live="polite">{announcement}</span>
+
       {open && (
-        <div style={{
-          position: 'absolute',
-          top: '48px',
-          right: 0,
-          width: '340px',
-          maxHeight: '420px',
-          overflowY: 'auto',
-          background: 'var(--color-bg-elevated, #fff)',
-          border: '1px solid var(--color-border, #e5e7eb)',
-          borderRadius: '8px',
-          boxShadow: '0 4px 16px rgba(0,0,0,0.2)'
-        }}>
-          <div style={{ padding: '12px 16px', borderBottom: '1px solid var(--color-border, #e5e7eb)', fontWeight: 600 }}>
-            {mode === 'personal' ? 'My Notifications' : 'Notifications'}
-          </div>
-          {notifications.length === 0 ? (
-            <div style={{ padding: '16px', fontSize: '13px', color: 'var(--color-text-muted)' }}>
-              No notifications yet.
+        <div
+          id="notification-panel"
+          role="dialog"
+          aria-labelledby="notification-panel-title"
+          style={{
+            position: 'absolute',
+            top: '48px',
+            right: 0,
+            width: '360px',
+            maxHeight: '460px',
+            display: 'flex',
+            flexDirection: 'column',
+            background: 'var(--color-bg-elevated, #fff)',
+            border: '1px solid var(--color-border, #e5e7eb)',
+            borderRadius: '8px',
+            boxShadow: '0 4px 16px rgba(0,0,0,0.2)'
+          }}
+        >
+          <div style={{ padding: '8px 8px 8px 16px', borderBottom: '1px solid var(--color-border, #e5e7eb)' }}>
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+              <h2
+                id="notification-panel-title"
+                ref={headingRef}
+                tabIndex={-1}
+                className="nb-heading"
+                style={{ fontSize: '14px', fontWeight: 600, margin: 0 }}
+              >
+                {mode === 'personal' ? 'My Notifications' : 'Notifications'}
+              </h2>
+              <button
+                type="button"
+                className="nb-btn nb-close"
+                onClick={() => closePanel(true)}
+                aria-label="Close notifications"
+                title="Close"
+              >
+                <span aria-hidden="true">✕</span>
+              </button>
             </div>
-          ) : notifications.slice(0, 30).map(n => (
-            <div
-              key={n.id}
-              onClick={() => handleNotificationClick(n)}
-              style={{
-                padding: '10px 16px',
-                borderBottom: '1px solid var(--color-border, #f3f4f6)',
-                cursor: mode === 'personal' ? 'pointer' : 'default',
-                background: (mode === 'personal' && !n.read) ? 'rgba(139, 26, 43, 0.05)' : 'transparent'
-              }}
-            >
-              <div style={{ fontSize: '13px' }}>
-                <span style={{ marginRight: '6px' }}>{n.icon || '🎭'}</span>
-                {mode === 'staff' && n.type === 'pledge' ? (
-                  <a href="#/financial?view=donations" onClick={() => setOpen(false)} style={{ color: 'inherit' }}>
-                    <strong>{n.contactName}</strong> pledged <strong>{window.formatMoney ? window.formatMoney(n.amount || 0) : n.amount}</strong>{n.giftTo ? ` to ${n.giftTo}` : ''}
-                  </a>
-                ) : mode === 'staff' ? (
-                  <span><strong>{n.contactName}</strong> was invited to <strong>{n.eventTitle}</strong></span>
-                ) : (
-                  <span>You were invited to <strong>{n.eventTitle}</strong></span>
+            {count > 0 && !confirmClearAll && (
+              <div style={{ display: 'flex', gap: '8px', marginTop: '4px', marginLeft: '-8px' }}>
+                {unreadCount > 0 && (
+                  <button type="button" className="nb-btn" onClick={handleMarkAllRead}>Mark all as read</button>
                 )}
+                <button type="button" className="nb-btn" onClick={() => setConfirmClearAll(true)}>Clear all</button>
               </div>
-              {n.type === 'pledge' ? (
-                <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                  Waiting on payment · {formatTimestamp(n.createdAt)}
+            )}
+            {confirmClearAll && (
+              <div role="group" aria-labelledby="notification-clear-all-question" style={{ marginTop: '4px', paddingRight: '8px' }}>
+                <p id="notification-clear-all-question" style={{ fontSize: '13px', margin: '4px 0 8px' }}>
+                  {count === 1 ? 'Clear 1 notification?' : `Clear all ${count} notifications?`} They'll be removed from your list.
+                </p>
+                <div style={{ display: 'flex', gap: '8px', marginLeft: '-8px' }}>
+                  <button type="button" className="nb-btn nb-btn-danger" onClick={handleClearAll}>Clear all</button>
+                  <button type="button" ref={keepRef} className="nb-btn" onClick={() => { setConfirmClearAll(false); setTimeout(() => headingRef.current?.focus(), 0); }}>Keep them</button>
                 </div>
-              ) : (
-                <>
-                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                    {n.productionTitle ? `${n.productionTitle} · ` : ''}{formatEventDate(n.eventDate)}
-                  </div>
-                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                    Invited by {n.invitedByName} · {formatTimestamp(n.createdAt)}
-                  </div>
-                </>
-              )}
-            </div>
-          ))}
+              </div>
+            )}
+          </div>
+
+          <div style={{ overflowY: 'auto' }}>
+            {count === 0 ? (
+              <div style={{ padding: '16px', fontSize: '13px' }}>
+                <div style={{ fontWeight: 600 }}>You're all caught up.</div>
+                <div style={muted}>New notifications will show up here.</div>
+              </div>
+            ) : (
+              <ul style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                {notifications.slice(0, 30).map(n => (
+                  <li
+                    key={n.id}
+                    onClick={() => markRead(n)}
+                    style={{
+                      padding: '10px 8px 10px 16px',
+                      borderBottom: '1px solid var(--color-border, #f3f4f6)',
+                      cursor: n.isRead ? 'default' : 'pointer',
+                      background: n.isRead ? 'transparent' : 'rgba(201, 169, 97, 0.10)'
+                    }}
+                  >
+                    <div style={{ fontSize: '13px', fontWeight: n.isRead ? 400 : 600 }}>
+                      {!n.isRead && <span className="nb-new">New</span>}
+                      <span aria-hidden="true" style={{ marginRight: '6px' }}>{n.icon || '🎭'}</span>
+                      {mode === 'staff' && n.type === 'pledge' ? (
+                        <a href="#/financial?view=donations" onClick={() => { markRead(n); closePanel(false); }} style={{ color: 'inherit' }}>
+                          <strong>{n.contactName}</strong> pledged <strong>{window.formatMoney ? window.formatMoney(n.amount || 0) : n.amount}</strong>{n.giftTo ? ` to ${n.giftTo}` : ''}
+                        </a>
+                      ) : mode === 'staff' ? (
+                        <span><strong>{n.contactName}</strong> was invited to <strong>{n.eventTitle}</strong></span>
+                      ) : (
+                        <span>You were invited to <strong>{n.eventTitle}</strong></span>
+                      )}
+                    </div>
+                    {n.type === 'pledge' ? (
+                      <div style={muted}>Waiting on payment · {formatTimestamp(n.createdAt)}</div>
+                    ) : (
+                      <>
+                        <div style={muted}>
+                          {n.productionTitle ? `${n.productionTitle} · ` : ''}{formatEventDate(n.eventDate)}
+                        </div>
+                        <div style={muted}>
+                          Invited by {n.invitedByName} · {formatTimestamp(n.createdAt)}
+                        </div>
+                      </>
+                    )}
+                    <div style={{ display: 'flex', gap: '8px', marginTop: '4px', marginLeft: '-8px' }}>
+                      {!n.isRead && (
+                        <button
+                          type="button"
+                          className="nb-btn"
+                          onClick={(e) => handleMarkReadButton(e, n)}
+                          aria-label={`Mark as read: ${describe(n)}`}
+                        >
+                          Mark as read
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        ref={el => { clearRefs.current[n.id] = el; }}
+                        className="nb-btn"
+                        onClick={(e) => handleClear(e, n)}
+                        aria-label={`Clear: ${describe(n)}`}
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
         </div>
       )}
     </div>

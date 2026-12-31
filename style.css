@@ -2871,3 +2871,40 @@ html .sidebar-gradient .legal-links .legal-link.legal-link--on-dark:focus-visibl
   font-weight: 600;
 }
 .cloud-save-retry:focus-visible { outline: 2px solid #f5d97c; outline-offset: 2px; }
+
+/* Notification bell list: buttons, New tag, focus rings */
+.nb-btn {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  cursor: pointer;
+}
+.nb-btn:hover { background: rgba(201, 169, 97, 0.16); color: var(--color-text-primary); }
+.nb-close { font-size: 14px; width: 32px; height: 32px; padding: 0; }
+.nb-btn-danger { background: #7a1f24; color: #f4ede2; }
+.nb-btn-danger:hover { background: #a6282f; color: #f4ede2; }
+.nb-new {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  color: var(--color-accent-gold);
+  border: 1px solid var(--color-accent-gold);
+  border-radius: 9999px;
+}
+.nb-bell:focus-visible,
+.nb-btn:focus-visible,
+.nb-heading:focus-visible { outline: 2px solid #f5d97c; outline-offset: 2px; }
+[data-theme="light"] .nb-bell:focus-visible,
+[data-theme="light"] .nb-btn:focus-visible,
+[data-theme="light"] .nb-heading:focus-visible { outline-color: #7a1f24; }
+#notification-panel a:focus-visible { outline: 2px solid #f5d97c; outline-offset: 2px; }
+[data-theme="light"] #notification-panel a:focus-visible { outline-color: #7a1f24; }
