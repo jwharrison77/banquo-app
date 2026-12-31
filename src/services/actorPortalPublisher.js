@@ -3,8 +3,8 @@
  *
  * Runs only in a browser where cloud saving is on (step 2) and the theatre's
  * staff member is signed in. A moment after the theatre's data reaches the cloud it:
- *   1. brings in profile edits from performers on the roster (same email), so the
- *      performer's own profile always wins over the theatre's copy of it;
+ *   1. brings in profile edits from performers on the roster (same email) who chose to
+ *      share their profile with this theatre, so their own profile wins over the theatre's copy;
  *   2. lists each roster actor's email, and whether they are cast, in theatre_roster;
  *   3. writes each cast actor's private copy to actor_portal_data: only the shows
  *      they're cast in (no budgets, costs or department data), the calendar events
@@ -193,6 +193,8 @@
         actorProfile: ownProfile(actor.actorProfile),
         rehearsalNotes: Array.isArray(actor.rehearsalNotes) ? actor.rehearsalNotes : []
       }),
+      // The theatre's name, so the performer knows who they'd share their profile with
+      theatre: JSON.stringify({ name: text(readObject('showsuite_organization', {}).name) || 'Your theatre' }),
       productions: JSON.stringify(trimmed),
       castmates: JSON.stringify(castmates),
       staff: JSON.stringify(staff),

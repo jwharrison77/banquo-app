@@ -2,7 +2,7 @@
 -- Run step 2 first. Then paste this whole file into Supabase > SQL Editor > New query, and click Run.
 -- Every table has Row Level Security on:
 --   * a performer's profile can only be changed by that performer;
---   * a theatre can read the profile of a performer it has on its roster under the same email;
+--   * a theatre can read a performer's profile only after that performer chooses to share it with them;
 --   * a theatre's show details only reach a performer that theatre has cast, signed in with that email.
 
 -- The signed in person's email, only once the sign in code has confirmed it.
@@ -67,21 +67,6 @@ as $$
   );
 $$;
 
--- True when one of the signed in person's theatres has this email on its roster.
-create or replace function public.is_on_my_roster(e text)
-returns boolean
-language sql
-security definer
-stable
-set search_path = public
-as $$
-  select exists (
-    select 1 from public.theatre_roster r
-    join public.theatre_members m on m.theatre_id = r.theatre_id
-    where m.user_id = auth.uid() and r.email = lower(e)
-  );
-$$;
-
 -- Stamps a profile with its owner, their confirmed email and the time.
 create or replace function public.stamp_performer_profile()
 returns trigger
@@ -129,9 +114,6 @@ create trigger actor_portal_data_touch
 create policy "Performers can see their own profile" on public.performer_profiles
   for select to authenticated
   using (user_id = auth.uid());
-create policy "Theatres can see profiles on their roster" on public.performer_profiles
-  for select to authenticated
-  using (public.is_on_my_roster(email));
 create policy "Performers can create their own profile" on public.performer_profiles
   for insert to authenticated
   with check (user_id = auth.uid());
@@ -182,7 +164,65 @@ grant select, insert, update, delete on public.theatre_roster to authenticated;
 grant select, insert, update, delete on public.actor_portal_data to authenticated;
 revoke all on function public.my_verified_email() from public, anon;
 revoke all on function public.is_my_cast_record(uuid, text) from public, anon;
-revoke all on function public.is_on_my_roster(text) from public, anon;
 grant execute on function public.my_verified_email() to authenticated;
 grant execute on function public.is_my_cast_record(uuid, text) to authenticated;
-grant execute on function public.is_on_my_roster(text) to authenticated;
+
+-- Performers choose which theatres see their profile. One row per theatre they share with.
+create table if not exists public.performer_shares (
+  user_id uuid not null default auth.uid() references auth.users(id) on delete cascade,
+  theatre_id uuid not null references public.theatres(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (user_id, theatre_id)
+);
+alter table public.performer_shares enable row level security;
+
+-- True when this theatre has cast the signed in performer under their confirmed email.
+create or replace function public.has_cast_me(t uuid)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.theatre_roster r
+    where r.theatre_id = t and r.is_cast and r.email = public.my_verified_email()
+  );
+$$;
+
+-- True when the performer shared their profile with one of the signed in person's theatres,
+-- and that theatre still has them on its roster under the profile's email.
+create or replace function public.shared_with_my_theatre(owner uuid, e text)
+returns boolean
+language sql
+security definer
+stable
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.performer_shares s
+    join public.theatre_members m on m.theatre_id = s.theatre_id and m.user_id = auth.uid()
+    join public.theatre_roster r on r.theatre_id = s.theatre_id and r.email = lower(e)
+    where s.user_id = owner
+  );
+$$;
+
+create policy "Performers can see who they share with" on public.performer_shares
+  for select to authenticated
+  using (user_id = auth.uid());
+create policy "Performers can share with theatres that cast them" on public.performer_shares
+  for insert to authenticated
+  with check (user_id = auth.uid() and public.has_cast_me(theatre_id));
+create policy "Performers can stop sharing" on public.performer_shares
+  for delete to authenticated
+  using (user_id = auth.uid());
+
+create policy "Theatres can see profiles shared with them" on public.performer_profiles
+  for select to authenticated
+  using (public.shared_with_my_theatre(user_id, email));
+
+grant select, insert, delete on public.performer_shares to authenticated;
+revoke all on function public.has_cast_me(uuid) from public, anon;
+revoke all on function public.shared_with_my_theatre(uuid, text) from public, anon;
+grant execute on function public.has_cast_me(uuid) to authenticated;
+grant execute on function public.shared_with_my_theatre(uuid, text) to authenticated;

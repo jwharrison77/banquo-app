@@ -35,6 +35,8 @@
     notes: [],
     threads: {},
     starter: null,        // a theatre's record of this performer, used only to start their profile
+    theatres: {},         // theatres that cast them: id, name, show titles
+    shares: [],           // theatre ids they chose to share their profile with
     error: ''
   };
 
@@ -126,7 +128,7 @@
     }
     setState({
       status: 'signed-out', user: null, profile: null, productions: [], castmates: [], staff: [],
-      events: {}, personalEvents: [], notes: [], threads: {}, starter: null, error: ''
+      events: {}, personalEvents: [], notes: [], threads: {}, starter: null, theatres: {}, shares: [], error: ''
     });
   }
 
@@ -147,12 +149,12 @@
   }
 
   function buildFromRows(rows) {
-    const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {}, starter: null };
+    const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {}, starter: null, theatres: {} };
     const groups = {};
     (rows || []).forEach(row => {
       if (!row || typeof row.value !== 'string') return;
       const id = row.theatre_id + '|' + row.actor_id;
-      if (!groups[id]) groups[id] = { actorId: row.actor_id, keys: {} };
+      if (!groups[id]) groups[id] = { theatreId: row.theatre_id, actorId: row.actor_id, keys: {} };
       groups[id].keys[row.key] = row.value;
     });
     const seenCastmates = {};
@@ -161,6 +163,21 @@
       const theirId = group.actorId;
       const keys = group.keys;
       const productions = parse(keys.productions, []);
+      const theatreId = group.theatreId;
+      const theatreInfo = parse(keys.theatre, {});
+      if (!out.theatres[theatreId]) {
+        out.theatres[theatreId] = {
+          id: theatreId,
+          name: (theatreInfo && typeof theatreInfo.name === 'string' && theatreInfo.name) || 'Your theatre',
+          productions: []
+        };
+      }
+      if (Array.isArray(productions)) {
+        productions.forEach(p => {
+          const title = p && typeof p.title === 'string' ? p.title : '';
+          if (title && !out.theatres[theatreId].productions.includes(title)) out.theatres[theatreId].productions.push(title);
+        });
+      }
       if (Array.isArray(productions)) {
         productions.forEach(p => {
           if (!p || typeof p !== 'object') return;
@@ -249,7 +266,10 @@
       const { data: rows, error: rowsError } = await c.from('actor_portal_data')
         .select('theatre_id, actor_id, key, value');
       if (rowsError) throw rowsError;
+      const { data: shareRows, error: sharesError } = await c.from('performer_shares').select('theatre_id');
+      if (sharesError) throw sharesError;
       const built = buildFromRows(rows);
+      built.shares = (shareRows || []).map(r => r.theatre_id);
       const profile = profileRows && profileRows[0] ? parse(profileRows[0].value, null) : null;
       setState({
         ...built,
@@ -326,6 +346,26 @@
     return saveProfile(actor);
   }
 
+  // The performer chooses which theatres that cast them can see their profile
+  async function setSharing(theatreId, share) {
+    const c = getClient();
+    if (!c || !state.user) throw new Error('Sign in again to change who sees your profile.');
+    const result = share
+      ? await c.from('performer_shares').upsert({ user_id: state.user.id, theatre_id: theatreId }, { onConflict: 'user_id,theatre_id', ignoreDuplicates: true })
+      : await c.from('performer_shares').delete().eq('user_id', state.user.id).eq('theatre_id', theatreId);
+    if (result.error) {
+      console.error('performerCloudService: could not change sharing:', result.error);
+      const message = String(result.error.message || '').toLowerCase();
+      if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+        throw new Error("Banquo couldn't reach the cloud, so nothing changed. Check your internet connection, then try again.");
+      }
+      throw new Error(share ? "Your profile wasn't shared. Wait a minute, then try again." : "Sharing didn't stop. Wait a minute, then try again.");
+    }
+    const shares = state.shares.filter(id => id !== theatreId);
+    if (share) shares.push(theatreId);
+    setState({ shares });
+  }
+
   function retry() {
     return load(state.user);
   }
@@ -353,6 +393,8 @@
     getError: () => state.error,
     getEmail: () => (state.user && state.user.email) || '',
     getStarter: () => state.starter,
+    getTheatres: () => Object.values(state.theatres).map(t => ({ ...t, shared: state.shares.includes(t.id) })),
+    setSharing,
     buildFromRows
   };
 

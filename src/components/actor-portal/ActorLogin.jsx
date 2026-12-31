@@ -160,7 +160,7 @@ function ActorLogin({ onLoginSuccess }) {
           {needsProfile && (
             <form onSubmit={handleCreateProfile} className="space-y-4" noValidate>
               <p className="text-sm" style={alLabelStyle}>
-                Your profile belongs to you. Theatres that cast you can see it, and you can change it any time.
+                Your profile belongs to you. Only you can change it, and a theatre that casts you sees it only if you choose to share it.
               </p>
               {prefilled && (
                 <p className="text-sm p-3 rounded-lg" style={{ color: 'var(--color-text-primary)', backgroundColor: 'var(--color-bg-elevated)' }}>

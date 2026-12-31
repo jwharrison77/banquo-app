@@ -21,7 +21,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `banquo_cloud_synced` | defined | `src/services/cloudSyncService.js`: 17 |
 | `banquo_dashboard_ghostlight_collapsed` | read, write | `src/components/SuperAdminDashboard.jsx`: 59, 562 |
 | `banquo_performer_merged` | defined | `src/services/actorPortalPublisher.js`: 22 |
-| `banquo_performer_session` | read, remove | `src/services/performerCloudService.js`: 20, 125, 337 |
+| `banquo_performer_session` | read, remove | `src/services/performerCloudService.js`: 20, 127, 377 |
 | `calendar_events_{inv.productionId}` | read, write | `src/components/MessagesView.jsx`: 218, 241 |
 | `calendar_events_{production.id}` | read, write | `src/components/actor-portal/ActorPersonalCalendar.jsx`: 93<br>`src/components/production/CalendarView.jsx`: 28, 40, 147 |
 | `calendarEvents` | read, write | `src/services/volunteerCalendarService.js`: 11, 27, 51, 72, 197, 237, 245 |
@@ -55,7 +55,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_active_department_tab` | read, write | `src/components/production/SceneBuilder.jsx`: 371, 764 |
 | `showsuite_active_production` | read, write, remove | `src/services/productionsService.js`: 4, 116, 126, 130<br>`src/utils/dataInitializer.js`: 834 |
 | `showsuite_actor_session` | read, write, remove | `src/components/actor-portal/ActorLogin.jsx`: 306<br>`src/services/actorAuthService.js`: 4, 42, 48, 67, 395 |
-| `showsuite_actors` | read, write | `src/components/ContactsHub.jsx`: 35<br>`src/components/MessagesView.jsx`: 650<br>`src/components/actor-portal/ActorSelfDashboard.jsx`: 5<br>`src/components/production/SceneBuilder.jsx`: 235, 1956<br>`src/services/actorPortalPublisher.js`: 244<br>`src/services/actorsService.js`: 4<br>`src/utils/dataInitializer.js`: 832 |
+| `showsuite_actors` | read, write | `src/components/ContactsHub.jsx`: 35<br>`src/components/MessagesView.jsx`: 650<br>`src/components/actor-portal/ActorSelfDashboard.jsx`: 5<br>`src/components/production/SceneBuilder.jsx`: 235, 1956<br>`src/services/actorPortalPublisher.js`: 246<br>`src/services/actorsService.js`: 4<br>`src/utils/dataInitializer.js`: 832 |
 | `showsuite_branding_version` | read, write | `src/services/organizationService.js`: 102, 176, 184, 192 |
 | `showsuite_campaigns` | read, write | `src/components/settings/DataManagementSettings.jsx`: 250<br>`src/services/campaignsService.js`: 21, 105<br>`src/utils/dataInitializer.js`: 829 |
 | `showsuite_cast_list_collapsed` | read, write | `src/components/production/CharacterCastList.jsx`: 14, 35 |
@@ -135,6 +135,6 @@ These calls pass a variable or expression as the key. Check them by hand when ch
 | `src/services/donationsService.js` | 90 | write | `key` |
 | `src/services/donorLevelsService.js` | 47 | read | `key` |
 | `src/services/donorLevelsService.js` | 57 | write | `key` |
-| `src/services/performerCloudService.js` | 362 | read | `key` |
+| `src/services/performerCloudService.js` | 404 | read | `key` |
 | `src/utils/dataInitializer.js` | 864 | read | `key` |
 | `src/utils/volunteerDataInitializer.js` | 6 | read | `key` |
