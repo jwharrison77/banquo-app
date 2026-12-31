@@ -1,5 +1,6 @@
 // Small cloud saving status for the sidebar footer. Shows only while cloud saving
-// is on in this browser: "Saving...", "Saved to cloud", or "Couldn't save to cloud" with Retry.
+// is on in this browser, as a pill: "Saving...", a green "Saved to cloud", or a gold
+// "Couldn't save to cloud" with Retry. Colors are fixed because the sidebar is dark in both themes.
 function CloudSaveStatus() {
   const sync = window.cloudSyncService;
   const [status, setStatus] = React.useState(() => sync?.getStatus?.() ?? null);
@@ -16,11 +17,11 @@ function CloudSaveStatus() {
   let icon = '☁';
   let text = 'Cloud saving on';
   let action = null;
-  let tone = 'cloud-save-status';
+  let pill = 'cloud-save-pill';
   if (status.state === 'error') {
     icon = '⚠';
     text = "Couldn't save to cloud";
-    tone = 'cloud-save-status cloud-save-status--error';
+    pill = 'cloud-save-pill cloud-save-pill--error';
     action = (
       <button type="button" className="cloud-save-retry" onClick={() => sync.flush()}>Retry</button>
     );
@@ -33,11 +34,12 @@ function CloudSaveStatus() {
   } else if (status.state === 'saved') {
     icon = '✓';
     text = 'Saved to cloud';
+    pill = 'cloud-save-pill cloud-save-pill--saved';
   }
 
   return (
-    <div className={`${tone} mt-2 text-xs flex items-center gap-2`}>
-      <span role="status" aria-live="polite">
+    <div className="mt-2 text-xs flex items-center gap-2">
+      <span role="status" aria-live="polite" className={pill}>
         <span aria-hidden="true">{icon} </span>{text}
       </span>
       {action}
