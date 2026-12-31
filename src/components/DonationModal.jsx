@@ -22,7 +22,7 @@
     const createEmptyDonation = () => ({
         // UI fields (will be normalized before saving)
         type: 'monetary', // maps to donationType
-        date: new Date().toISOString().split('T')[0],
+        date: window.todayDay(),
         amount: '',
         paymentMethod: 'Cash',
         transactionNumber: '',

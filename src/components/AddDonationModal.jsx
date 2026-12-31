@@ -6,7 +6,7 @@ function AddDonationModal({ onClose, onSave }) {
   const [formData, setFormData] = useState({
     contactId: '',
     amount: '',
-    date: new Date().toISOString().split('T')[0],
+    date: window.todayDay(),
     paymentMethod: 'Check',
     campaignId: '',
     notes: '',

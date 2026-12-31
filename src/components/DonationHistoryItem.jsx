@@ -131,7 +131,7 @@
                 const updatedDonation = {
                     ...donation,
                     acknowledgmentSent: true,
-                    acknowledgmentDate: new Date().toISOString().split('T')[0],
+                    acknowledgmentDate: window.todayDay(),
                     acknowledgmentMethod: 'Email'
                 };
 

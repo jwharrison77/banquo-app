@@ -47,7 +47,7 @@
     function formatDate(dateString, format = 'short') {
         if (!dateString) return '';
         
-        const date = new Date(dateString);
+        const date = window.parseDay(dateString);
         if (isNaN(date.getTime())) return '';
 
         switch (format) {
@@ -58,7 +58,7 @@
                     day: 'numeric'
                 });
             case 'iso':
-                return date.toISOString().split('T')[0];
+                return window.dayKey(date);
             case 'short':
             default:
                 return date.toLocaleDateString('en-US', {

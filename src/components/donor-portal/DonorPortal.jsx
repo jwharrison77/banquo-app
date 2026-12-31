@@ -60,7 +60,7 @@ function DonorPortal() {
     const calculateDonorStats = () => {
         const totalAmount = donations.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0);
         const thisYear = new Date().getFullYear();
-        const yearDonations = donations.filter(d => new Date(d.date).getFullYear() === thisYear);
+        const yearDonations = donations.filter(d => window.parseDay(d.date).getFullYear() === thisYear);
         const yearAmount = yearDonations.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0);
         const donorRank = rank || 0;
         const isTopDonor = donorRank > 0 && donorRank <= 10;

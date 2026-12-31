@@ -431,7 +431,7 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
                                         {window.formatMoney(donation.amount)}
                                     </div>
                                     <div className="text-sm text-gray-600">
-                                        {new Date(donation.date).toLocaleDateString()}
+                                        {window.parseDay(donation.date).toLocaleDateString()}
                                         {` • ${donation.campaignName || donation.designatedProductionTitle || '—'}`}
                                     </div>
                                 </div>

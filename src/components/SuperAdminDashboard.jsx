@@ -129,7 +129,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
     });
 
     const thisYear = new Date().getFullYear();
-    const donationsThisYear = donations.filter(d => new Date(d.date).getFullYear() === thisYear);
+    const donationsThisYear = donations.filter(d => window.parseDay(d.date).getFullYear() === thisYear);
     const totalThisYear = donationsThisYear.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0);
     const totalDonations = donations.reduce((sum, d) => sum + (parseFloat(d.amount) || 0), 0);
 
@@ -137,7 +137,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
     const pendingActors = actors.filter(a => a.status === 'pending');
 
     const recentDonations = [...donations]
-      .sort((a, b) => new Date(b.date) - new Date(a.date))
+      .sort(window.newestGiftFirst)
       .slice(0, 5);
 
     console.log('   💰 Total this year:', totalThisYear);
@@ -519,7 +519,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
                           {donor ? `${donor.firstName || ''} ${donor.lastName || ''}`.trim() || donor.name || 'Anonymous' : 'Anonymous'}
                         </div>
                         <div className="text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                          {new Date(donation.date).toLocaleDateString()}
+                          {window.parseDay(donation.date).toLocaleDateString()}
                         </div>
                         {donation.campaignName && (
                           <div className="text-xs" style={{ color: 'var(--color-text-muted)' }}>{donation.campaignName}</div>

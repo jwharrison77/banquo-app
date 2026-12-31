@@ -32,8 +32,8 @@
         const donorDonations = donations.filter((d) => d.contactId === donor.id);
         const totalGiven = donorDonations.reduce((sum, d) => sum + (d.amount || d.estimatedValue || 0), 0);
         const frequency = donorDonations.length;
-        const lastGift = donorDonations.length > 0 ? new Date(Math.max(...donorDonations.map((d) => new Date(d.date)))) : null;
-        const firstGift = donorDonations.length > 0 ? new Date(Math.min(...donorDonations.map((d) => new Date(d.date)))) : null;
+        const lastGift = donorDonations.length > 0 ? new Date(Math.max(...donorDonations.map((d) => window.parseDay(d.date)))) : null;
+        const firstGift = donorDonations.length > 0 ? new Date(Math.min(...donorDonations.map((d) => window.parseDay(d.date)))) : null;
         const recencyDays = lastGift ? Math.floor((new Date() - lastGift) / (1000 * 60 * 60 * 24)) : null;
         const avgGift = frequency > 0 ? totalGiven / frequency : 0;
 
@@ -180,8 +180,8 @@
     const calculateRetentionRate = () => {
       const currentYear = new Date().getFullYear();
       const previousYear = currentYear - 1;
-      const donorsPrevYear = new Set((data.donations || []).filter((d) => new Date(d.date).getFullYear() === previousYear).map((d) => d.contactId));
-      const donorsCurrYear = new Set((data.donations || []).filter((d) => new Date(d.date).getFullYear() === currentYear).map((d) => d.contactId));
+      const donorsPrevYear = new Set((data.donations || []).filter((d) => window.parseDay(d.date).getFullYear() === previousYear).map((d) => d.contactId));
+      const donorsCurrYear = new Set((data.donations || []).filter((d) => window.parseDay(d.date).getFullYear() === currentYear).map((d) => d.contactId));
       const retained = [...donorsPrevYear].filter((id) => donorsCurrYear.has(id)).length;
       return donorsPrevYear.size > 0 ? (retained / donorsPrevYear.size) * 100 : 0;
     };
@@ -542,7 +542,7 @@
 
   // Utility functions
   const formatCurrency = (amount) => window.formatMoney(amount);
-  const formatDate = (date) => new Date(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const formatDate = (date) => window.parseDay(date).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
   // Export to global scope
   global.DonorsView = DonorsView;

@@ -319,7 +319,7 @@
   };
 
   const CampaignDonationsTab = ({ donations, contacts }) => {
-    const sorted = [...donations].sort((a, b) => new Date(b.date) - new Date(a.date));
+    const sorted = [...donations].sort(window.newestGiftFirst);
     return React.createElement(
       'div',
       { className: 'space-y-2' },
@@ -343,7 +343,7 @@
   const CampaignTimelineTab = ({ donations }) => {
     const byMonth = {};
     donations.forEach((d) => {
-      const date = new Date(d.date);
+      const date = window.parseDay(d.date);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       if (!byMonth[key]) byMonth[key] = { amount: 0, count: 0 };
       byMonth[key].amount += d.amount || 0;
@@ -386,7 +386,7 @@
 
   // Utility functions
   const formatCurrency = (amount) => window.formatMoney(amount);
-  const formatDate = (dateString) => new Date(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  const formatDate = (dateString) => window.parseDay(dateString).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
   const formatMonthLabel = (monthKey) => {
     const [year, month] = monthKey.split('-');
     return new Date(year, month - 1).toLocaleDateString('en-US', { year: 'numeric', month: 'short' });
