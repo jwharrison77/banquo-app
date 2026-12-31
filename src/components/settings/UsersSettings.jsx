@@ -661,7 +661,11 @@ function UserModal({ user, onSave, onClose }) {
                         <div>
                             <h4 className="font-semibold text-gray-900 mb-3">Permission Level</h4>
                             <div className="space-y-3">
-                                {Object.values(permissionLevels).map(level => (
+                                {Object.values(permissionLevels)
+                                    // Client Admin is for rental clients and isn't linked to productions yet,
+                                    // so it's only shown for someone who already has it
+                                    .filter(level => level.id !== 'client_admin' || user?.role === 'client_admin')
+                                    .map(level => (
                                     <label
                                         key={level.id}
                                         className={`flex items-start p-4 border-2 rounded-lg cursor-pointer transition-colors ${

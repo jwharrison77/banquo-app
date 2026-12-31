@@ -68,5 +68,14 @@ CSV imports validate structure (required columns, types, act and scene reference
 - When the invited person signs in at Settings, Cloud Account, `cloudSyncService` calls `accept_theatre_invites()`, which adds them to `theatre_members` as `staff` only once their sign in code has confirmed the invited email, then clears the invite. They load the theatre's data with Use Cloud Copy, and their `showsuite_users` record turns from `invited` to `active`.
 - Staff can't replace or delete the theatre's cloud copy: the Cloud Account screen hides those buttons, `startFromBrowser` refuses, and Row Level Security only lets the creator delete a theatre.
 - Removing a user or cancelling an invite in User Management calls `remove_theatre_staff()` first (owner only), which takes them out of `theatre_members` and `theatre_invites`.
-- Known gap: Banquo's screens still choose what to show from the role switcher (`showsuite_user_role`), not from the staff member's role in the Users list, so invited staff see what everyone sees today.
+- Step 6 below closes the old gap where invited staff saw every screen.
 - The database setup lives in `supabase/step5-staff-invites.sql`.
+
+## Staff roles (Committed, step 6)
+
+- A staff member's role comes from their row in Settings, User Management (Venue Manager, Board Member or Accounting Manager). The owner's browser sends every role to the cloud with `sync_staff_roles()` after the Users list saves, after an invite and on each load; it also marks staff who joined as active. The cloud keeps it in `theatre_members.staff_role` (and `theatre_invites.staff_role` until they join). Someone with no role sent yet gets Accounting Manager, the most limited.
+- `src/services/staffAccess.js` lists what each role can open and which keys it can load and save. Row Level Security in `supabase/step6-staff-roles.sql` holds the same key lists. Change both together.
+- Venue Managers load and save everything. Board Members load everything but can't save the Users list, organization details or import settings. Accounting Managers load only money and donor keys and save nothing. Only the owner and Venue Managers can remove cloud rows.
+- The staff browser stores its role in `banquo_cloud_role` (per browser, not in the cloud copy) and forces `showsuite_user_role` to match, so the testing role box is hidden for staff. Keys a role can't load are removed from that browser; keys it can't save are never sent and the cloud copy replaces local edits to them.
+- Only the owner, Venue Managers and Board Members publish the actor and donor portals, and only they can read or change those tables.
+- Keys are whole lists, so anyone who can load contacts gets every contact.

@@ -15,6 +15,7 @@
   const LINK_KEY = 'banquo_cloud_link';
   const PENDING_KEY = 'banquo_cloud_pending';
   const SYNCED_KEY = 'banquo_cloud_synced';
+  const ROLE_KEY = 'banquo_cloud_role';
   const RELOAD_FLAG = 'banquo_cloud_reloaded';
   const USERS_KEY = 'showsuite_users';
   const UPLOAD_DELAY = 1500;
@@ -169,6 +170,41 @@
     return getSynced()[key] === fingerprint(rawGet(key));
   }
 
+  // ---------- This browser's role in the theatre (step 6) ----------
+  // 'owner', a staff role from staffAccess (venue_manager, board_member, accounting_manager),
+  // or 'staff' when the theatre's cloud doesn't have step 6 yet. Read from the cloud on every load.
+  function access() {
+    return global.staffAccess || null;
+  }
+  function getRole() {
+    const link = getLink();
+    const saved = readJSON(ROLE_KEY, null);
+    if (!link || !saved || typeof saved !== 'object') return null;
+    if (saved.theatreId !== link.theatreId || saved.userId !== link.userId) return null;
+    return typeof saved.role === 'string' ? saved.role : null;
+  }
+  function setRole(theatreId, userId, role) {
+    if (role) writeJSON(ROLE_KEY, { theatreId, userId, role }); else rawRemove(ROLE_KEY);
+  }
+  function roleOf(membership) {
+    if (!membership) return null;
+    if (membership.role === 'owner') return 'owner';
+    return membership.staffRole || 'staff';
+  }
+  // The staff role that limits this browser's screens, or null for the owner and anyone not signed in as staff
+  function getStaffRole() {
+    const role = getRole();
+    return access() && access().isStaffRole(role) ? role : null;
+  }
+  function canSaveKey(key) {
+    return !access() || access().canSaveKey(getRole(), key);
+  }
+  // The actor and donor portals are only kept up to date by browsers that hold all of the theatre's data
+  function canPublish() {
+    const role = getRole();
+    return role === 'owner' || role === 'staff' || role === 'venue_manager' || role === 'board_member';
+  }
+
   const status = { state: 'idle', lastSavedAt: null, error: '' };
   function emit() {
     try { global.dispatchEvent(new CustomEvent('banquo-cloud-sync', { detail: getStatus() })); } catch (e) { /* ignore */ }
@@ -204,6 +240,12 @@
 
   function queue(key) {
     if (!getLink()) return;
+    // A key this person's role can't save stays in this browser only
+    if (!canSaveKey(key)) {
+      const without = getPending().filter(k => k !== key);
+      if (without.length !== getPending().length) setPending(without);
+      return;
+    }
     if (isUnchanged(key)) {
       const without = getPending().filter(k => k !== key);
       if (without.length !== getPending().length) setPending(without);
@@ -265,7 +307,9 @@
       setStatus({ state: 'paused', error: '' });
       return;
     }
-    const keys = getPending();
+    const waiting = getPending();
+    const keys = waiting.filter(canSaveKey);
+    if (keys.length !== waiting.length) setPending(keys);
     if (!keys.length) {
       setStatus({ state: 'saved', error: '' });
       return;
@@ -284,6 +328,8 @@
         return !isUnchanged(k);               // changed again while uploading
       }));
       setStatus({ state: 'saved', lastSavedAt: new Date().toISOString(), error: '' });
+      // The Users list changed: send each staff member's role to the cloud
+      if (keys.includes(USERS_KEY) && getRole() === 'owner') syncStaffRoles();
     } catch (error) {
       console.error('cloudSyncService: upload failed:', error);
       setStatus({ state: 'error', error: friendly(error) });
@@ -316,13 +362,20 @@
       const { error: inviteError } = await c.rpc('accept_theatre_invites');
       if (inviteError) console.warn('cloudSyncService: could not check for invites:', inviteError.message);
     } catch (e) { /* invites are optional; never block reading the cloud */ }
-    const { data, error } = await c.from('theatre_members')
-      .select('theatre_id, role, created_at')
+    const read = (columns) => c.from('theatre_members')
+      .select(columns)
       .eq('user_id', user.id)
       .order('created_at', { ascending: true })
       .limit(1);
+    let { data, error } = await read('theatre_id, role, staff_role, created_at');
+    // A cloud without step 6 has no staff_role column yet
+    if (error && String(error.message || '').includes('staff_role')) {
+      ({ data, error } = await read('theatre_id, role, created_at'));
+    }
     if (error) throw error;
-    return data && data[0] ? { theatreId: data[0].theatre_id, role: data[0].role } : null;
+    return data && data[0]
+      ? { theatreId: data[0].theatre_id, role: data[0].role, staffRole: data[0].staff_role || null }
+      : null;
   }
 
   async function findTheatre() {
@@ -431,8 +484,10 @@
     writeJSON(SYNCED_KEY, {});
     markSynced(rows.map(r => r.key));
     setLink({ theatreId, userId: user.id, lastPulledAt: newestTime(rows, new Date().toISOString()) });
+    setRole(theatreId, user.id, 'owner');
     setPending([]);
     setStatus({ state: 'saved', lastSavedAt: new Date().toISOString(), error: '' });
+    syncStaffRoles();
     return { saved: rows.length };
   }
 
@@ -451,6 +506,7 @@
     writeJSON(SYNCED_KEY, {});
     markSynced(cloudKeys);
     setLink({ theatreId, userId: user.id, lastPulledAt: newestTime(rows, new Date().toISOString()) });
+    setRole(theatreId, user.id, roleOf(membership));
     setPending([]);
     if (membership.role !== 'owner') markInviteAccepted(user.email);
     try { sessionStorage.setItem(RELOAD_FLAG, '1'); } catch (e) { /* ignore */ }
@@ -507,7 +563,51 @@
     const { error } = await c.from('theatre_invites')
       .upsert({ theatre_id: theatreId, email: address }, { onConflict: 'theatre_id,email', ignoreDuplicates: true });
     if (error) throw new Error(inviteError(error));
+    // The invite gets the role picked for this person in the Users list
+    await syncStaffRoles();
     return true;
+  }
+
+  // ---------- Staff roles (step 6) ----------
+  // The owner's browser sends each user's role from the Users list to the cloud, which decides
+  // what each staff member can load and save. Staff who have joined show as active in Users.
+  // Returns null when nothing was sent (not the owner, or the cloud doesn't have step 6 yet).
+  let syncingRoles = null;
+  function syncStaffRoles() {
+    if (!syncingRoles) {
+      syncingRoles = sendStaffRoles().finally(() => { syncingRoles = null; });
+    }
+    return syncingRoles;
+  }
+  async function sendStaffRoles() {
+    const link = getLink();
+    const c = client();
+    if (!link || !c || getRole() !== 'owner' || !access()) return null;
+    let users;
+    try {
+      users = JSON.parse(rawGet(USERS_KEY) || '[]');
+    } catch (e) {
+      return null; // never act on a list that can't be read
+    }
+    if (!Array.isArray(users)) return null;
+    const roles = users
+      .filter(u => u && typeof u === 'object' && !u.isPrimaryAdmin && normalizeEmail(u.email) && access().isStaffRole(u.role))
+      .map(u => ({ email: normalizeEmail(u.email), role: u.role }));
+    try {
+      const { data, error } = await c.rpc('sync_staff_roles', { t: link.theatreId, roles });
+      if (error) {
+        console.warn("cloudSyncService: couldn't send staff roles (run the step 6 setup file in Supabase):", error.message);
+        return null;
+      }
+      const joined = (Array.isArray(data) ? data : [])
+        .map(item => normalizeEmail(typeof item === 'string' ? item : (item && (item.sync_staff_roles || Object.values(item)[0]))))
+        .filter(Boolean);
+      joined.forEach(markInviteAccepted);
+      return joined;
+    } catch (e) {
+      console.warn("cloudSyncService: couldn't send staff roles:", e);
+      return null;
+    }
   }
 
   // Cancels an invite, or takes a staff member who already joined back out of the theatre.
@@ -539,6 +639,7 @@
     setLink(null);
     setPending([]);
     rawRemove(SYNCED_KEY);
+    rawRemove(ROLE_KEY);
     setStatus({ state: 'idle', error: '' });
   }
 
@@ -565,8 +666,32 @@
       return;
     }
     let changed = 0;
+    // Check this person's role first (step 6): it decides what they can load and save
+    const previousRole = getRole();
+    let role = previousRole;
     try {
-      const rows = await fetchRows(link.theatreId, link.lastPulledAt || null);
+      const membership = await findMembership();
+      if (membership && membership.theatreId === link.theatreId) {
+        role = roleOf(membership);
+        setRole(link.theatreId, link.userId, role);
+      }
+    } catch (error) {
+      console.warn("cloudSyncService: couldn't check this account's role:", error);
+    }
+    const isStaff = !!(access() && access().isStaffRole(role));
+    const roleChanged = role !== previousRole &&
+      !!(access() && (access().isStaffRole(role) || access().isStaffRole(previousRole)));
+    // A new role, or a view only role, loads the whole copy again so this browser matches what the role allows
+    const fullPull = isStaff && (roleChanged || access().isViewOnly(role));
+    if (roleChanged) changed++;
+    try {
+      const rows = await fetchRows(link.theatreId, fullPull ? null : (link.lastPulledAt || null));
+      if (isStaff) {
+        // Saved data this role can't load doesn't stay in this browser
+        localDataKeys().forEach(key => {
+          if (!access().canReadKey(role, key)) { rawRemove(key); changed++; }
+        });
+      }
       const pending = getPending();
       let stillPending = pending.slice();
       rows.forEach(row => {
@@ -576,7 +701,8 @@
           stillPending = stillPending.filter(k => k !== row.key);
           return;
         }
-        if (pending.includes(row.key) && !isUnchanged(row.key)) return;
+        // Keep this browser's own unsaved edit, unless this role can't save that key
+        if (pending.includes(row.key) && !isUnchanged(row.key) && canSaveKey(row.key)) return;
         rawSet(row.key, incoming);
         markSynced([row.key]);
         stillPending = stillPending.filter(k => k !== row.key);
@@ -590,6 +716,7 @@
       return;
     }
     await flush();
+    if (role === 'owner') syncStaffRoles();
     let reloadedAlready = false;
     try { reloadedAlready = sessionStorage.getItem(RELOAD_FLAG) === '1'; sessionStorage.removeItem(RELOAD_FLAG); } catch (e) { /* ignore */ }
     if (changed && !reloadedAlready) {
@@ -629,7 +756,10 @@
     resume,
     inviteStaff,
     removeStaff,
-    canInvite
+    canInvite,
+    getStaffRole,
+    canPublish,
+    syncStaffRoles
   };
 
   start();

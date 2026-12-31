@@ -775,10 +775,13 @@ function ContactsHub({ data, userRole }) {
   const donorLevels = data?.donorLevels || [];
 
   const isDirector = userRole === 'director';
+  // Accounting Managers work with donors only, and their browser holds no actor or volunteer data
+  const isAccounting = userRole === 'accounting_manager';
 
   const [activeTab, setActiveTab] = React.useState(() => {
     const saved = localStorage.getItem('scenestave_contacts_tab') || 'all';
     if (isDirector && !['staff', 'actors'].includes(saved)) return 'staff';
+    if (isAccounting && !['all', 'donors', 'board'].includes(saved)) return 'donors';
     return saved;
   });
 
@@ -790,9 +793,9 @@ function ContactsHub({ data, userRole }) {
   const tabs = [
     { id: 'all',        label: '👥 All Contacts', show: !isDirector },
     { id: 'donors',     label: '💛 Donors',        show: !isDirector },
-    { id: 'staff',      label: '🎭 Staff & Crew',  show: true },
-    { id: 'actors',     label: '🎬 Actors',         show: true },
-    { id: 'volunteers', label: '🤝 Volunteers',     show: !isDirector },
+    { id: 'staff',      label: '🎭 Staff & Crew',  show: !isAccounting },
+    { id: 'actors',     label: '🎬 Actors',         show: !isAccounting },
+    { id: 'volunteers', label: '🤝 Volunteers',     show: !isDirector && !isAccounting },
     { id: 'board',      label: '🏛 Board',           show: !isDirector },
   ].filter(t => t.show);
 
