@@ -11,7 +11,7 @@ Part one (this branch):
 1. Donors sign in with their email and an 8 digit emailed code, on any device. The old "any 6 digits" sign in is gone; staff "view as donor" keeps working on the theatre's computer.
 2. A donor is matched to the theatre's donor record by email. The theatre's browser sends each donor a private copy: their details, their own gifts, their rank, receipts, upcoming shows.
 3. Dashboard, Donation History, Events and Shows, My Profile (view only for now) and My Documents work for a signed in donor. A donor on more than one theatre's list picks the theatre at the top.
-4. My Documents shows a receipt for each gift staff marked acknowledged, from the theatre's own receipt template, to view or download. The sample files are gone.
+4. My Documents shows a receipt for each money gift, from the theatre's own receipt template, to view or download. The sample files are gone.
 5. The donor's screens hide the staff sidebar, header and notifications.
 
 Part two (next branch): profile edits that go only to the theatre being viewed, and Pledge a Gift (wording approved Dec 31).
@@ -26,3 +26,6 @@ Real online payments, theatre discovery, email invites (step 5).
 
 ⚠️ Assumption: receipts appear only once the theatre has entered its name and tax ID in Settings, so no donor gets a receipt with blanks.
 ⚠️ Assumption: staff notes on a gift aren't sent to the donor, since they may be internal.
+
+## Found while testing
+- Dec 31: staff can't edit a donor's email, and nothing in the app marks a gift acknowledged (the old buttons aren't on any screen). Receipts now cover every money gift instead. Both gaps are Backlog Candidates.

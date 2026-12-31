@@ -6,7 +6,7 @@
  *   1. lists each donor's email in donor_roster (donor contacts with an email);
  *   2. writes each donor's private copy to donor_portal_data: their own contact
  *      details, their own gifts (without staff notes or allocations), their rank among
- *      donors, receipts for gifts staff marked acknowledged, the upcoming shows and the
+ *      donors, receipts for their money gifts, the upcoming shows and the
  *      theatre's name. Nothing about other donors, budgets or staff.
  *
  * If the saved contacts or donations can't be read, it does nothing at all, so a
@@ -78,9 +78,10 @@
     return out;
   }
 
-  // A receipt for each gift staff marked acknowledged, from the theatre's own receipt
-  // template. Only once the theatre has entered its name and tax ID in Settings, so a
-  // donor never gets a receipt with blanks in it.
+  // A receipt for each money gift, from the theatre's own receipt template. Only once the
+  // theatre has entered its name and tax ID in Settings, so a donor never gets a receipt
+  // with blanks in it. Gifts of goods or services get none, since their value is the
+  // donor's to state, not the theatre's.
   function receiptsFor(contact, gifts) {
     const ack = global.acknowledgmentService;
     if (!ack || !contact) return [];
@@ -90,7 +91,7 @@
       firstName: text(contact.firstName) || String(contact.name || '').split(' ')[0] || '',
       lastName: text(contact.lastName) || String(contact.name || '').split(' ').slice(1).join(' ')
     };
-    return gifts.filter(d => d && d.acknowledgmentSent && d.id && d.date).map(d => {
+    return gifts.filter(d => d && d.id && d.date && (!d.donationType || d.donationType === 'monetary') && (parseFloat(d.amount) || 0) > 0).map(d => {
       let body = '';
       try {
         body = ack.generateAcknowledgment('receipt', { ...d, id: String(d.id) }, names);
