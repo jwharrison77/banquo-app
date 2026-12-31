@@ -1,20 +1,26 @@
 /**
  * Donor Authentication Service
- * Manages donor portal sessions with email + 6-digit code login.
- * NOTE: This is a client-side stub. Use a secure backend for production.
+ * Staff "view as donor" sessions on the theatre's own computer.
+ * Donors signing in from their own device use donorCloudService (emailed code).
  */
 const DonorAuthService = (() => {
     const SESSION_KEY = 'donor_session_id';
     const SESSION_EXPIRY = 24 * 60 * 60 * 1000; // 24 hours
 
     const createSession = (donorId) => {
+        // A donor signed in here with an emailed code must not show instead of the preview
+        window.donorCloudService?.endForPreview?.();
         const session = {
             donorId: donorId,
             createdAt: new Date().toISOString(),
             expiresAt: new Date(Date.now() + SESSION_EXPIRY).toISOString()
         };
 
-        localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        try {
+            localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+        } catch (error) {
+            console.error('Error saving donor preview session:', error);
+        }
         return session;
     };
 
@@ -39,7 +45,11 @@ const DonorAuthService = (() => {
     };
 
     const clearSession = () => {
-        localStorage.removeItem(SESSION_KEY);
+        try {
+            localStorage.removeItem(SESSION_KEY);
+        } catch (error) {
+            console.error('Error clearing donor preview session:', error);
+        }
     };
 
     const isAuthenticated = () => {
@@ -54,58 +64,12 @@ const DonorAuthService = (() => {
         return contacts.find(c => c.id === session.donorId && c.isDonor);
     };
 
-    const loginWithEmail = (email, code) => {
-        // Simple code-based login (in production, use proper authentication)
-        const contacts = window.contactsService?.loadContacts() || [];
-        const donor = contacts.find(c =>
-            c.isDonor &&
-            c.email?.toLowerCase() === email.toLowerCase()
-        );
-
-        if (!donor) {
-            throw new Error('Donor not found with this email');
-        }
-
-        // In production, verify the code here
-        // For now, accept any 6-digit code
-        if (!/^\d{6}$/.test(code)) {
-            throw new Error('Invalid verification code');
-        }
-
-        return createSession(donor.id);
-    };
-
-    const sendLoginCode = (email) => {
-        const contacts = window.contactsService?.loadContacts() || [];
-        const donor = contacts.find(c =>
-            c.isDonor &&
-            c.email?.toLowerCase() === email.toLowerCase()
-        );
-
-        if (!donor) {
-            throw new Error('No donor account found with this email');
-        }
-
-        // Generate 6-digit code
-        const code = Math.floor(100000 + Math.random() * 900000).toString();
-
-        // In production, send email with code
-        console.log('🔐 Login code for', email, ':', code);
-
-        // Store code temporarily for verification
-        localStorage.setItem(`donor_code_${email}`, code);
-
-        return { success: true, code }; // Remove code from return in production
-    };
-
     return {
         createSession,
         getSession,
         clearSession,
         isAuthenticated,
-        getCurrentDonor,
-        loginWithEmail,
-        sendLoginCode
+        getCurrentDonor
     };
 })();
 

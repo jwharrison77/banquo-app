@@ -1,0 +1,26 @@
+{
+  "id": "draft-cloud-donor-accounts",
+  "title": "Donors sign in to the donor portal from any device",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Prototype",
+  "owner": "Product Owner",
+  "lane": "Committed",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": null, "build_notes": null, "qa_plan": null },
+  "history": [
+    { "at": "2026-12-31T08:23:00", "stage": "Intake", "note": "Cloud saving step 4. Jeremy said start step 4." },
+    { "at": "2026-12-31T08:41:00", "stage": "PM", "note": "Jeremy listed what donors need: login, dashboard, profile, history, shows, documents, Send Donation." },
+    { "at": "2026-12-31T08:53:00", "stage": "Prototype", "note": "Jeremy approved pledge wording; part one built on a branch." }
+  ],
+  "paused": null,
+  "created": "2026-12-31T08:23:00",
+  "updated": "2026-12-31T09:10:00",
+  "decisions": [
+    { "at": "2026-12-31", "by": "Jeremy", "decision": "Donor portal from home: login, dashboard, view and edit profile, history, shows, documents, Send Donation." },
+    { "at": "2026-12-31", "by": "Jeremy", "decision": "Send Donation saves a pledge with approved wording." }
+  ]
+}

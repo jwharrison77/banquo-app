@@ -5,21 +5,26 @@ function DonorLogin({ onLoginSuccess }) {
     const [error, setError] = React.useState('');
     const [loading, setLoading] = React.useState(false);
 
+    const service = window.donorCloudService;
+    const available = !!service?.isAvailable?.();
+
     const handleSendCode = async (e) => {
         e.preventDefault();
         setError('');
+        if (!available) {
+            setError("Donor sign in isn't set up for this copy of Banquo.");
+            return;
+        }
+        if (!window.cloudAuthService?.isValidEmail(email)) {
+            setError('Enter your email address, like name@example.com.');
+            return;
+        }
         setLoading(true);
 
         try {
-            const result = window.donorAuthService.sendLoginCode(email);
+            await service.sendCode(email);
             setCodeSent(true);
-
-            if (window.showToast) {
-                window.showToast(`✅ Login code sent to ${email}`, 'success');
-            }
-
-            // In development, show code in console
-            console.log('🔐 Use this code:', result.code);
+            window.showToast?.(`Code sent to ${email.trim()}`, 'success');
         } catch (err) {
             setError(err.message);
         } finally {
@@ -30,15 +35,15 @@ function DonorLogin({ onLoginSuccess }) {
     const handleLogin = async (e) => {
         e.preventDefault();
         setError('');
+        if (!window.cloudAuthService?.isValidCode(code)) {
+            setError('Enter the 8 digit code from the email.');
+            return;
+        }
         setLoading(true);
 
         try {
-            window.donorAuthService.loginWithEmail(email, code);
-
-            if (window.showToast) {
-                window.showToast('✅ Signed in', 'success');
-            }
-
+            await service.verifyCode(email, code);
+            window.showToast?.('Signed in', 'success');
             if (onLoginSuccess) {
                 onLoginSuccess();
             }
@@ -60,7 +65,7 @@ function DonorLogin({ onLoginSuccess }) {
                 </div>
 
                 {error && (
-                    <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+                    <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
                         {error}
                     </div>
                 )}
@@ -68,11 +73,13 @@ function DonorLogin({ onLoginSuccess }) {
                 {!codeSent ? (
                     <form onSubmit={handleSendCode} className="space-y-4">
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="donor-login-email" className="block text-sm font-medium text-gray-700 mb-1">
                                 Email Address
                             </label>
                             <input
+                                id="donor-login-email"
                                 type="email"
+                                autoComplete="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
@@ -93,22 +100,24 @@ function DonorLogin({ onLoginSuccess }) {
                     <form onSubmit={handleLogin} className="space-y-4">
                         <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg mb-4">
                             <p className="text-sm text-blue-900">
-                                We've sent a 6-digit code to <strong>{email}</strong>
+                                We've sent an 8 digit code to <strong>{email.trim()}</strong>. It can take a minute to arrive.
                             </p>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-1">
+                            <label htmlFor="donor-login-code" className="block text-sm font-medium text-gray-700 mb-1">
                                 Verification Code
                             </label>
                             <input
+                                id="donor-login-code"
                                 type="text"
+                                inputMode="numeric"
+                                autoComplete="one-time-code"
                                 value={code}
-                                onChange={(e) => setCode(e.target.value)}
+                                onChange={(e) => setCode(e.target.value.replace(/\D/g, ''))}
                                 className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500 text-center text-2xl tracking-widest"
-                                placeholder="000000"
-                                maxLength="6"
-                                pattern="\d{6}"
+                                placeholder="00000000"
+                                maxLength="10"
                                 required
                             />
                         </div>
