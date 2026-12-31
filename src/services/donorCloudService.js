@@ -9,6 +9,10 @@
  * donor signing in on a theatre's computer can never overwrite its data. The sign in
  * session is kept under banquo_donor_session, apart from staff and performer sign in.
  *
+ * A donor's changes to their details and their pledges go to donor_profile_edits and
+ * donor_pledges, for the one theatre they're looking at. That theatre's browser brings
+ * them in. Until it does, this donor still sees them here.
+ *
  * window.donorPortalData is the one place the donor portal reads from. With no donor
  * signed in it reads this browser's data exactly as before (staff "view as donor").
  */
@@ -21,7 +25,7 @@
   const state = {
     status: 'signed-out', // signed-out | loading | ready | error
     user: null,
-    theatres: [],         // one entry per theatre that has this donor: { id, name, donor, donations, rank, receipts, shows }
+    theatres: [],         // one entry per theatre that has this donor: { id, name, donor, donations, rank, receipts, shows, pledges, giving }
     theatreId: null,      // the theatre the donor is looking at
     error: ''
   };
@@ -148,7 +152,8 @@
     });
     return Object.keys(groups).map(theatreId => {
       const records = Object.values(groups[theatreId]);
-      const theatre = { id: theatreId, name: 'Your theatre', donor: null, donations: [], rank: 0, receipts: [], shows: [] };
+      const theatre = { id: theatreId, name: 'Your theatre', donor: null, donations: [], rank: 0, receipts: [], shows: [], pledges: [], giving: { productions: [], campaigns: [] } };
+      const seenPledges = {};
       const seenGifts = {};
       const seenReceipts = {};
       records.forEach(keys => {
@@ -178,6 +183,18 @@
         }
         const shows = parse(keys.shows, []);
         if (Array.isArray(shows) && !theatre.shows.length) theatre.shows = shows.filter(s => s && typeof s === 'object');
+        const pledges = parse(keys.pledges, []);
+        if (Array.isArray(pledges)) {
+          pledges.forEach(p => {
+            if (!p || typeof p !== 'object' || !p.id || seenPledges[p.id]) return;
+            seenPledges[p.id] = true;
+            theatre.pledges.push(p);
+          });
+        }
+        const giving = parse(keys.giving, null);
+        if (giving && typeof giving === 'object' && Array.isArray(giving.productions) && Array.isArray(giving.campaigns)) {
+          theatre.giving = giving;
+        }
       });
       return theatre;
     }).filter(t => t.donor).sort((a, b) => a.name.localeCompare(b.name));
@@ -204,6 +221,7 @@
       const { data: rows, error } = await c.from('donor_portal_data').select('theatre_id, contact_id, key, value');
       if (error) throw error;
       const theatres = buildFromRows(rows);
+      await overlayPending(c, theatres);
       const keep = theatres.some(t => t.id === state.theatreId) ? state.theatreId : (theatres[0] ? theatres[0].id : null);
       setState({ status: 'ready', theatres, theatreId: keep, error: '' });
     } catch (error) {
@@ -215,6 +233,81 @@
           : "Your portal didn't load. Wait a minute, then try again."
       });
     }
+  }
+
+  // What this donor sent that their theatre hasn't brought in yet, so it still shows here.
+  // Before step 4 part two's database setup these tables don't exist; then nothing is added.
+  async function overlayPending(c, theatres) {
+    try {
+      const { data: edits, error: editsError } = await c.from('donor_profile_edits').select('theatre_id, contact_id, value');
+      if (editsError) throw editsError;
+      (edits || []).forEach(row => {
+        const t = theatres.find(x => x.id === row.theatre_id && x.donor && String(x.donor.id) === row.contact_id);
+        const edit = parse(row.value, null);
+        if (t && edit && typeof edit === 'object') t.donor = withEdit(t.donor, edit);
+      });
+      const { data: pledges, error: pledgesError } = await c.from('donor_pledges').select('id, theatre_id, value, created_at');
+      if (pledgesError) throw pledgesError;
+      (pledges || []).forEach(row => {
+        const t = theatres.find(x => x.id === row.theatre_id);
+        const p = parse(row.value, null);
+        if (!t || !p || typeof p !== 'object' || t.pledges.some(x => x.id === row.id)) return;
+        t.pledges.push({ id: row.id, amount: parseFloat(p.amount) || 0, giftTo: typeof p.giftTo === 'string' ? p.giftTo : '', pledgedAt: row.created_at, status: 'pledged' });
+      });
+    } catch (error) {
+      console.error('donorCloudService: could not read changes waiting for the theatre:', error);
+    }
+  }
+
+  // The donor's details with their changes on top, the same fields the theatre brings in
+  function withEdit(donor, edit) {
+    const next = { ...donor };
+    if (typeof edit.name === 'string' && edit.name.trim()) {
+      const parts = edit.name.trim().split(/\s+/);
+      next.name = edit.name.trim();
+      next.firstName = parts[0] || '';
+      next.lastName = parts.slice(1).join(' ');
+    }
+    if (typeof edit.phone === 'string') next.phone = edit.phone;
+    if (typeof edit.address === 'string') next.address = edit.address;
+    const theirs = edit.donorProfile && typeof edit.donorProfile === 'object' ? edit.donorProfile : {};
+    next.donorProfile = { ...(donor.donorProfile || {}), ...theirs };
+    return next;
+  }
+
+  function friendlyWriteError(error, what) {
+    console.error('donorCloudService: could not save', what, error);
+    if (isNetworkError(error)) {
+      return `Banquo couldn't reach the cloud, so your ${what} wasn't sent. Check your internet connection, then try again.`;
+    }
+    return `Your ${what} wasn't sent. Wait a minute, then try again.`;
+  }
+
+  async function saveProfile(edit) {
+    const c = getClient();
+    const t = selected();
+    if (!c || !state.user || !t || !t.donor) throw new Error('Sign in again to save your profile.');
+    const value = JSON.stringify(edit);
+    if (value.length > 7500000) throw new Error('Your photo is too big to save. Choose a smaller photo, then save again.');
+    const { error } = await c.from('donor_profile_edits')
+      .upsert({ theatre_id: t.id, contact_id: String(t.donor.id), value }, { onConflict: 'theatre_id,contact_id' });
+    if (error) throw new Error(friendlyWriteError(error, 'profile'));
+    t.donor = withEdit(t.donor, edit);
+    emit();
+  }
+
+  async function addPledge(pledge) {
+    const c = getClient();
+    const t = selected();
+    if (!c || !state.user || !t || !t.donor) throw new Error('Sign in again to send your pledge.');
+    const value = JSON.stringify(pledge);
+    if (value.length > 20000) throw new Error('Your note is too long. Shorten it, then try again.');
+    const { data, error } = await c.from('donor_pledges')
+      .insert({ theatre_id: t.id, contact_id: String(t.donor.id), value }).select('id, created_at');
+    if (error) throw new Error(friendlyWriteError(error, 'pledge'));
+    const row = data && data[0];
+    t.pledges.push({ id: row ? row.id : `pending_${Date.now()}`, amount: pledge.amount, giftTo: pledge.giftTo, pledgedAt: row ? row.created_at : new Date().toISOString(), status: 'pledged' });
+    emit();
   }
 
   function retry() {
@@ -247,6 +340,8 @@
     getEmail: () => (state.user && state.user.email) || '',
     getTheatres: () => state.theatres.map(t => ({ id: t.id, name: t.name })),
     getTheatreId: () => state.theatreId,
+    saveProfile,
+    addPledge,
     selectTheatre(id) {
       if (state.theatres.some(t => t.id === id)) setState({ theatreId: id });
     },
@@ -359,6 +454,53 @@
       } catch (e) {
         return '';
       }
+    },
+
+    // Only staff can change a donor's email, since it's what links the donor to this record
+    canEditEmail() {
+      return !isCloud();
+    },
+
+    saveProfile(updates) {
+      if (isCloud()) return saveProfile(updates);
+      const donor = localDonor();
+      if (!donor) return Promise.reject(new Error('Sign in again to save your profile.'));
+      global.contactsService.updateContact(donor.id, updates);
+      return Promise.resolve();
+    },
+
+    getPledges() {
+      if (isCloud()) {
+        const t = selected();
+        return t ? t.pledges.slice() : [];
+      }
+      const donor = localDonor();
+      if (!donor || !global.pledgesService) return [];
+      return global.pledgesService.getAll().filter(p => p.contactId === donor.id);
+    },
+
+    // Open productions and active campaigns a pledge can go to
+    getGivingOptions() {
+      if (isCloud()) {
+        const t = selected();
+        return t ? { productions: t.giving.productions.slice(), campaigns: t.giving.campaigns.slice(), productionsReadable: true }
+          : { productions: [], campaigns: [], productionsReadable: true };
+      }
+      const productionsReadable = global.productionsService?.isReadable ? global.productionsService.isReadable() : true;
+      const productions = (productionsReadable && global.productionsService ? global.productionsService.getAll() : [])
+        .filter(p => p && (!p.status || !['cancelled', 'closed', 'archived'].includes(String(p.status).toLowerCase())))
+        .map(p => ({ id: p.id, title: p.title }));
+      const campaigns = (global.CampaignsService ? global.CampaignsService.getActiveCampaigns() : [])
+        .map(c => ({ id: c.id, name: c.name }));
+      return { productions, campaigns, productionsReadable };
+    },
+
+    addPledge(pledge) {
+      if (isCloud()) return addPledge(pledge);
+      const donor = localDonor();
+      if (!donor || !global.pledgesService) return Promise.reject(new Error("Pledges aren't available right now."));
+      global.pledgesService.add(pledge, donor.id);
+      return Promise.resolve();
     },
 
     signOut() {

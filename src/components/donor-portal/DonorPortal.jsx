@@ -8,6 +8,7 @@ function DonorPortal() {
     // upcoming shows are hidden.
     const [productionsUnreadable, setProductionsUnreadable] = React.useState(false);
     const [rank, setRank] = React.useState(0);
+    const [pledges, setPledges] = React.useState([]);
 
     const data = window.donorPortalData;
     // Redraws when a donor signs in, loads, switches theatre or signs out (donorCloudService)
@@ -48,6 +49,7 @@ function DonorPortal() {
         setEvents(data.getShows().slice(0, 5));
 
         setDocuments(data.getReceipts());
+        setPledges(data.getPledges ? data.getPledges() : []);
     };
 
     const handleLogout = async () => {
@@ -229,7 +231,6 @@ function DonorPortal() {
                         productionsUnreadable={productionsUnreadable}
                         onNavigate={setActiveView}
                         onDonationSaved={loadDonorData}
-                        canGive={!cloud}
                     />
                 )}
 
@@ -238,7 +239,7 @@ function DonorPortal() {
                         key={donor.id}
                         donor={donor}
                         onUpdate={loadDonorData}
-                        readOnly={cloud}
+                        canEditEmail={!cloud}
                         theatreName={theatreName}
                     />
                 )}
@@ -246,6 +247,7 @@ function DonorPortal() {
                 {activeView === 'donations' && DonorDonationHistoryComponent && (
                     <DonorDonationHistoryComponent
                         donations={donations}
+                        pledges={pledges}
                         stats={stats}
                     />
                 )}

@@ -138,6 +138,9 @@
         )
       ),
 
+      // Pledges donors sent from the donor portal, waiting to be marked received
+      global.PledgesPanel && React.createElement(global.PledgesPanel, { contacts }),
+
       // Filters & Search
       React.createElement(
         'div',

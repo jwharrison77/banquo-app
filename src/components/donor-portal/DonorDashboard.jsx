@@ -10,15 +10,13 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
     const [selectedCampaignId, setSelectedCampaignId] = React.useState('');
     const [restrictionNote, setRestrictionNote] = React.useState('');
 
-    const campaigns = window.CampaignsService
-        ? window.CampaignsService.getActiveCampaigns()
-        : (console.warn('CampaignsService unavailable — campaign dropdown disabled'), []);
-
-    // While the saved productions can't be read, a gift can't go to a production; the
-    // other two choices still work.
-    const productionsReadable = window.productionsService?.isReadable ? window.productionsService.isReadable() : true;
-    const productions = (productionsReadable ? window.productionsService.getAll() : [])
-        .filter(p => !p.status || !['cancelled', 'closed', 'archived'].includes(p.status.toLowerCase()));
+    // Where a pledge can go: the theatre's open productions and active campaigns
+    const giving = window.donorPortalData?.getGivingOptions?.() || { productions: [], campaigns: [], productionsReadable: true };
+    const campaigns = giving.campaigns;
+    const productionsReadable = giving.productionsReadable;
+    const productions = giving.productions;
+    const theatreName = window.donorPortalData?.getTheatreName?.() || 'your theatre';
+    const [sending, setSending] = React.useState(false);
 
     const selectPath = (path) => {
         setGiftPath(path);
@@ -27,11 +25,12 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
         setRestrictionNote('');
     };
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+        if (sending) return;
 
         if (!amount || parseFloat(amount) <= 0) {
-            if (window.showToast) window.showToast('Please enter a valid donation amount', 'error');
+            if (window.showToast) window.showToast('Please enter a valid amount', 'error');
             return;
         }
         if (giftPath === 'production' && !productionsReadable) return;
@@ -46,69 +45,32 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
 
         const selectedProduction = productions.find(p => p.id === selectedProductionId);
         const selectedCampaign = campaigns.find(c => c.id === selectedCampaignId);
-
-        let pathFields;
-        if (giftPath === 'production') {
-            pathFields = {
-                donationType: 'monetary',
-                campaignType: 'production',
-                campaignId: selectedCampaignId || null,
-                campaignName: selectedCampaign?.name || selectedProduction?.title || null,
-                restrictionType: 'production-specific',
-                designatedProductionId: selectedProductionId,
-                designatedProductionTitle: selectedProduction?.title || null,
-                restrictionPurpose: null,
-            };
-        } else if (giftPath === 'restricted') {
-            pathFields = {
-                donationType: 'monetary',
-                campaignType: null,
-                campaignId: selectedCampaignId || null,
-                campaignName: selectedCampaign?.name || restrictionNote || null,
-                restrictionType: 'restricted',
-                designatedProductionId: null,
-                designatedProductionTitle: null,
-                restrictionPurpose: restrictionNote,
-            };
-        } else {
-            pathFields = {
-                donationType: 'monetary',
-                campaignType: selectedCampaignId ? 'general' : null,
-                campaignId: selectedCampaignId || null,
-                campaignName: selectedCampaign?.name || null,
-                restrictionType: 'unrestricted',
-                designatedProductionId: null,
-                designatedProductionTitle: null,
-                restrictionPurpose: null,
-            };
-        }
-
-        const donation = {
-            contactId: donor.id,
-            amount: parseFloat(amount),
-            date: new Date().toISOString().split('T')[0],
-            paymentMethod: paymentMethod,
-            notes: notes,
-            allocations: [],
-            ...pathFields,
+        const giftTo = giftPath === 'production'
+            ? (selectedProduction?.title || 'this production')
+            : giftPath === 'restricted'
+                ? (restrictionNote.trim() || 'your chosen purpose')
+                : (selectedCampaign?.name || 'General Support');
+        const pledge = {
+            amount: Math.round(parseFloat(amount) * 100) / 100,
+            paymentMethod,
+            notes: notes.trim(),
+            giftPath,
+            productionId: giftPath === 'production' ? selectedProductionId : null,
+            campaignId: selectedCampaignId || null,
+            restrictionPurpose: giftPath === 'restricted' ? restrictionNote.trim() : null,
+            giftTo
         };
 
-        console.log('💰 Donation object:', donation);
-
+        setSending(true);
         try {
-            window.donationsService.addDonation(donation);
-            const giftTo = giftPath === 'production'
-                ? (selectedProduction?.title || 'this production')
-                : giftPath === 'restricted'
-                    ? (restrictionNote.trim() || 'your chosen purpose')
-                    : (selectedCampaign?.name || 'General Support');
-            setSavedGift({ amount: donation.amount, giftTo });
+            await window.donorPortalData.addPledge(pledge);
+            setSavedGift({ amount: pledge.amount, giftTo });
             onSuccess();
         } catch (error) {
-            console.error('❌ Error creating donation:', error);
-            if (window.showToast) {
-                window.showToast('❌ Error processing donation', 'error');
-            }
+            console.error('Error sending pledge:', error);
+            window.showToast?.(error.message || "Your pledge wasn't sent. Try again.", 'error');
+        } finally {
+            setSending(false);
         }
     };
 
@@ -145,11 +107,8 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                     >
                         {firstName ? `Thank you, ${firstName}!` : 'Thank you!'}
                     </h3>
-                    <p className="mb-1" style={{ color: 'var(--color-text-primary)' }}>
-                        Your {window.formatMoney(savedGift.amount)} gift to {savedGift.giftTo} is recorded.
-                    </p>
-                    <p className="mb-6" style={{ color: 'var(--color-text-secondary)' }}>
-                        You'll see it in Recent Donations and your giving totals.
+                    <p className="mb-6" style={{ color: 'var(--color-text-primary)' }}>
+                        Your {window.formatMoney(savedGift.amount)} pledge to {savedGift.giftTo} has been sent to {theatreName}. They'll be in touch to arrange payment. It shows in your Donation History as Pledged until they mark it received.
                     </p>
                     <button
                         type="button"
@@ -167,13 +126,16 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
     return (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
             <div className="rounded-lg max-w-md w-full p-6" style={{ background: 'var(--color-bg-elevated)' }} onClick={(e) => e.stopPropagation()}>
-                <h3 className="text-2xl font-bold mb-4" style={{ color: 'var(--color-text-primary)' }}>Send a Donation</h3>
+                <h3 className="text-2xl font-bold mb-2" style={{ color: 'var(--color-text-primary)' }}>Pledge a Gift</h3>
+                <p className="text-sm mb-4" style={labelStyle}>
+                    Online payment isn't available yet. Your pledge lets {theatreName} know how much you'd like to give and where it should go. They'll contact you to arrange payment.
+                </p>
 
                 <form onSubmit={handleSubmit} className="space-y-4">
                     {/* Amount */}
                     <div>
                         <label className="block text-sm font-medium mb-1" style={labelStyle}>
-                            Donation Amount *
+                            Amount *
                         </label>
                         <div className="relative">
                             <span className="absolute left-3 top-1/2 -translate-y-1/2 text-sm" style={hintStyle}>$</span>
@@ -194,12 +156,12 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                     {/* Payment Method */}
                     <div>
                         <label className="block text-sm font-medium mb-1" style={labelStyle}>
-                            Payment Method
+                            How would you like to pay?
                         </label>
                         <select
                             value={paymentMethod}
                             onChange={(e) => setPaymentMethod(e.target.value)}
-                            aria-label="Payment Method"
+                            aria-label="How would you like to pay?"
                             className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500"
                             style={inputStyle}
                         >
@@ -209,6 +171,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                             <option>Venmo</option>
                             <option>Bank Transfer</option>
                             <option>Check</option>
+                            <option>Cash</option>
                         </select>
                     </div>
 
@@ -355,7 +318,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                             onChange={(e) => setNotes(e.target.value)}
                             className="w-full px-3 py-2 rounded-lg focus:outline-none focus:ring-2 focus:ring-amber-500 h-20"
                             style={inputStyle}
-                            placeholder="Add a message with your donation..."
+                            placeholder="Add a message with your pledge..."
                         />
                     </div>
 
@@ -371,10 +334,11 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 px-4 py-2 rounded-lg font-semibold transition-colors"
+                            disabled={sending}
+                            className="flex-1 px-4 py-2 rounded-lg font-semibold transition-colors disabled:opacity-60"
                             style={{ background: 'var(--color-accent-gold)', color: 'var(--color-bg-base)' }}
                         >
-                            Donate {window.formatMoney(amount)}
+                            {sending ? 'Sending...' : `Pledge ${window.formatMoney(parseFloat(amount) || 0)}`}
                         </button>
                     </div>
                 </form>
@@ -540,19 +504,19 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
                         className="flex flex-col items-center gap-2 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors border border-purple-200"
                     >
                         <span className="text-3xl">👤</span>
-                        <span className="text-sm font-medium text-purple-900">{canGive ? 'Edit Profile' : 'View Profile'}</span>
+                        <span className="text-sm font-medium text-purple-900">Edit Profile</span>
                     </button>
                     {canGive && (
                     <button
                         type="button"
                         onClick={() => {
-                            console.log('💰 Opening Send Donation modal');
+                            console.log('💰 Opening Pledge a Gift');
                             setShowSendDonation(true);
                         }}
                         className="flex flex-col items-center gap-2 p-4 bg-green-50 hover:bg-green-100 rounded-lg transition-colors border border-green-200"
                     >
                         <span className="text-3xl">💰</span>
-                        <span className="text-sm font-medium text-green-900">Send Donation</span>
+                        <span className="text-sm font-medium text-green-900">Pledge a Gift</span>
                     </button>
                     )}
                     <button
