@@ -94,7 +94,7 @@
     };
 
     const handleOpenSupport = () => {
-      alert('Support docs aren’t available yet.');
+      window.open('help.html', '_blank', 'noopener,noreferrer');
     };
 
     const handleReportIssue = () => {
