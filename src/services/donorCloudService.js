@@ -283,6 +283,36 @@
     return `Your ${what} wasn't sent. Wait a minute, then try again.`;
   }
 
+  const ENDED_MESSAGE = {
+    pledge: "Your sign in has ended, so your pledge wasn't sent. Sign in again, then send it.",
+    profile: "Your sign in has ended, so your changes weren't sent. Sign in again, then save them."
+  };
+
+  // True when the cloud refused a save because this donor's sign in has ended, not
+  // because of a passing problem. Asks the cloud who is signed in to be sure.
+  async function signInEnded(c, error) {
+    if (isNetworkError(error)) return false;
+    const code = String((error && error.code) || '');
+    if ((error && error.status === 401) || code === 'PGRST301' || code === 'PGRST302') return true;
+    try {
+      const { data, error: userError } = await c.auth.getUser();
+      if (userError) return !isNetworkError(userError);
+      return !(data && data.user);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // Shows the message, then takes the donor back to the sign in screen.
+  async function writeFailed(c, error, what) {
+    if (await signInEnded(c, error)) {
+      console.error('donorCloudService: sign in ended, could not save', what, error);
+      setTimeout(signOut, 0);
+      return new Error(ENDED_MESSAGE[what]);
+    }
+    return new Error(friendlyWriteError(error, what));
+  }
+
   async function saveProfile(edit) {
     const c = getClient();
     const t = selected();
@@ -291,7 +321,7 @@
     if (value.length > 7500000) throw new Error('Your photo is too big to save. Choose a smaller photo, then save again.');
     const { error } = await c.from('donor_profile_edits')
       .upsert({ theatre_id: t.id, contact_id: String(t.donor.id), value }, { onConflict: 'theatre_id,contact_id' });
-    if (error) throw new Error(friendlyWriteError(error, 'profile'));
+    if (error) throw await writeFailed(c, error, 'profile');
     t.donor = withEdit(t.donor, edit);
     emit();
   }
@@ -304,7 +334,7 @@
     if (value.length > 20000) throw new Error('Your note is too long. Shorten it, then try again.');
     const { data, error } = await c.from('donor_pledges')
       .insert({ theatre_id: t.id, contact_id: String(t.donor.id), value }).select('id, created_at');
-    if (error) throw new Error(friendlyWriteError(error, 'pledge'));
+    if (error) throw await writeFailed(c, error, 'pledge');
     const row = data && data[0];
     t.pledges.push({ id: row ? row.id : `pending_${Date.now()}`, amount: pledge.amount, giftTo: pledge.giftTo, pledgedAt: row ? row.created_at : new Date().toISOString(), status: 'pledged' });
     emit();

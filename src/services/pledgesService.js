@@ -106,7 +106,33 @@
     const fresh = (pledges || []).filter(p => p && p.id && !ids[p.id]);
     if (!fresh.length) return 0;
     save(current.concat(fresh));
+    notify(fresh);
     return fresh.length;
+  }
+
+  // A note under the staff bell for each new pledge. Its contactId stays empty, so it
+  // only shows on the staff bell, never on a person's own bell.
+  function notify(fresh) {
+    if (!global.notificationsService) return;
+    const contacts = readList('showsuite_contacts');
+    fresh.forEach(p => {
+      const c = contacts.find(x => x && x.id === p.contactId);
+      const name = c ? (c.name || `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email || 'A donor') : 'A donor';
+      try {
+        global.notificationsService.create({
+          type: 'pledge',
+          contactId: null,
+          contactName: name,
+          icon: '⏳',
+          pledgeId: p.id,
+          pledgeContactId: p.contactId,
+          amount: p.amount,
+          giftTo: p.giftTo
+        });
+      } catch (e) {
+        console.error('pledgesService: could not add the pledge notification:', e);
+      }
+    });
   }
 
   function add(raw, contactId) {
