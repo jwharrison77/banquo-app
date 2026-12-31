@@ -411,3 +411,11 @@ Decision: Supabase. Cloud saving is a Committed initiative, starting with step 1
 Decided by: Jeremy (Product Owner)
 Date: 2026-12-30
 ```
+
+```
+Ticket: The theatre's data is copied to the cloud while staff work
+Question: Start cloud saving step 2?
+Decision: Yes, start step 2.
+Decided by: Jeremy (Product Owner)
+Date: 2026-12-30
+```

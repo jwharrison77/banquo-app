@@ -28,6 +28,198 @@
     );
   }
 
+  function timeText(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    if (isNaN(d)) return '';
+    return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  }
+
+  function areasText(n) {
+    return `${n} saved ${n === 1 ? 'area' : 'areas'}`;
+  }
+
+  function overviewError(error) {
+    const message = String((error && error.message) || '').toLowerCase();
+    if (message.includes('does not exist') || message.includes('schema cache') || message.includes('relation')) {
+      return "The cloud isn't ready for saving yet. The database setup still needs to be run in Supabase.";
+    }
+    if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+      return "Banquo couldn't reach the cloud. Check your internet connection, then click Try Again.";
+    }
+    return "Banquo couldn't check your cloud copy. Click Try Again in a minute.";
+  }
+
+  function CloudSavingPanel() {
+    const sync = global.cloudSyncService;
+    const [overview, setOverview] = useState(null);
+    const [loadError, setLoadError] = useState('');
+    const [syncStatus, setSyncStatus] = useState(sync ? sync.getStatus() : null);
+    const [busy, setBusy] = useState('');
+    const [actionError, setActionError] = useState('');
+
+    const load = async () => {
+      setLoadError('');
+      setOverview(null);
+      try {
+        setOverview(await sync.getOverview());
+      } catch (e) {
+        console.error('CloudSavingPanel: could not check the cloud copy:', e);
+        setLoadError(overviewError(e));
+      }
+    };
+
+    useEffect(() => {
+      if (!sync) return undefined;
+      load();
+      const onStatus = (event) => setSyncStatus(event.detail);
+      window.addEventListener('banquo-cloud-sync', onStatus);
+      return () => window.removeEventListener('banquo-cloud-sync', onStatus);
+    }, []);
+
+    if (!sync) return null;
+
+    const run = async (name, action) => {
+      setBusy(name);
+      setActionError('');
+      try {
+        await action();
+      } catch (e) {
+        console.error('CloudSavingPanel:', name, 'failed:', e);
+        setActionError(overviewError(e));
+      } finally {
+        setBusy('');
+      }
+    };
+
+    const handleStart = (replacing) => {
+      if (replacing && !window.confirm(`Replace your cloud copy (${areasText(overview.cloudCount)}) with the data in this browser? What's in the cloud copy now will be gone. A backup file of this browser's data downloads first.`)) return;
+      run('start', async () => {
+        const { saved } = await sync.startFromBrowser();
+        window.showToast?.(`Cloud saving is on. ${areasText(saved)} copied to the cloud.`, 'success');
+        await load();
+      });
+    };
+
+    const handleUseCloud = () => {
+      if (overview.localCount > 0 && !window.confirm(`Replace the Banquo data in this browser with your cloud copy (${areasText(overview.cloudCount)})? A backup file of this browser's data downloads first, then Banquo reloads.`)) return;
+      run('use', () => sync.useCloudCopy());
+    };
+
+    const handleTurnOff = () => {
+      sync.turnOff();
+      window.showToast?.('Cloud saving is off. Your cloud copy and this browser both keep their data.', 'success');
+      load();
+    };
+
+    const handleDelete = () => {
+      if (!window.confirm(`Delete your cloud copy for good? This removes all ${areasText(overview.cloudCount)} from the cloud. The data in this browser stays.`)) return;
+      run('delete', async () => {
+        await sync.deleteCloudCopy();
+        window.showToast?.('Cloud copy deleted. The data in this browser is still here.', 'success');
+        await load();
+      });
+    };
+
+    const errorLine = (message) => message ? (
+      <p role="alert" className="text-sm mt-3 text-danger"><span aria-hidden="true">⚠ </span>{message}</p>
+    ) : null;
+
+    let content;
+    if (loadError) {
+      content = (
+        <div>
+          {errorLine(loadError)}
+          <button type="button" className={`btn-secondary ${buttonBase} min-h-[44px] mt-4`} onClick={load}>Try Again</button>
+        </div>
+      );
+    } else if (!overview) {
+      content = <p className="text-sm" style={textSecondary} aria-busy="true">Checking your cloud copy...</p>;
+    } else if (overview.linked) {
+      const s = syncStatus || {};
+      let line;
+      if (s.state === 'saving') line = 'Saving to the cloud...';
+      else if (s.state === 'error') line = null;
+      else if (s.pending > 0) line = `${s.pending} ${s.pending === 1 ? 'change is' : 'changes are'} waiting to be saved to the cloud.`;
+      else line = s.lastSavedAt ? `All changes saved to the cloud. Last saved at ${timeText(s.lastSavedAt)}.` : 'All changes saved to the cloud.';
+      content = (
+        <div>
+          <p className="text-sm font-semibold mb-1" style={textPrimary}>
+            <span className="text-success" aria-hidden="true">✓ </span>Cloud saving is on.
+          </p>
+          <p className="text-sm" style={textSecondary}>
+            Every change you make in this browser is copied to your cloud account. On another computer, sign in here and choose Use Cloud Copy.
+          </p>
+          {line && <p className="text-sm mt-2" style={textSecondary}>{line}</p>}
+          {s.state === 'error' && errorLine(s.error)}
+          {errorLine(actionError)}
+          <div className="flex gap-3 mt-4">
+            <button type="button" className={`btn-secondary ${buttonBase} min-h-[44px]`} onClick={() => run('flush', () => sync.flush())} disabled={!!busy}>
+              {busy === 'flush' ? 'Saving...' : 'Save Now'}
+            </button>
+            <button type="button" className={`btn-secondary ${buttonBase} min-h-[44px]`} onClick={handleTurnOff} disabled={!!busy}>
+              Turn Off Cloud Saving
+            </button>
+          </div>
+          <div className="mt-6 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
+            <button type="button" className="text-sm font-semibold underline text-danger min-h-[44px]" onClick={handleDelete} disabled={!!busy}>
+              {busy === 'delete' ? 'Deleting...' : 'Delete Cloud Copy'}
+            </button>
+          </div>
+        </div>
+      );
+    } else if (overview.cloudCount > 0 && overview.localCount > 0) {
+      content = (
+        <div>
+          <p className="text-sm mb-1" style={textPrimary}>
+            Your cloud account already has a copy ({areasText(overview.cloudCount)}), and this browser has its own data ({areasText(overview.localCount)}).
+          </p>
+          <p className="text-sm" style={textSecondary}>Choose which one to keep. A backup file of this browser's data downloads first either way.</p>
+          {errorLine(actionError)}
+          <div className="flex gap-3 mt-4">
+            <button type="button" className={`btn-secondary ${buttonBase} min-h-[44px]`} onClick={handleUseCloud} disabled={!!busy}>
+              {busy === 'use' ? 'Loading...' : 'Use Cloud Copy'}
+            </button>
+            <button type="button" className={`btn-secondary ${buttonBase} min-h-[44px]`} onClick={() => handleStart(true)} disabled={!!busy}>
+              {busy === 'start' ? 'Saving...' : 'Replace Cloud Copy'}
+            </button>
+          </div>
+        </div>
+      );
+    } else if (overview.cloudCount > 0) {
+      content = (
+        <div>
+          <p className="text-sm mb-1" style={textPrimary}>Your cloud account has a copy of your Banquo data ({areasText(overview.cloudCount)}).</p>
+          <p className="text-sm" style={textSecondary}>Load it into this browser to pick up where you left off.</p>
+          {errorLine(actionError)}
+          <button type="button" className={`btn-primary ${buttonBase} min-h-[44px] mt-4`} onClick={handleUseCloud} disabled={!!busy}>
+            {busy === 'use' ? 'Loading...' : 'Use Cloud Copy'}
+          </button>
+        </div>
+      );
+    } else {
+      content = (
+        <div>
+          <p className="text-sm mb-1" style={textPrimary}>Your Banquo data is only in this browser.</p>
+          <p className="text-sm" style={textSecondary}>
+            Turn on cloud saving to keep a copy in your cloud account, so clearing this browser or switching computers doesn't lose your work. A backup file of this browser's data downloads first.
+          </p>
+          {errorLine(actionError)}
+          <button type="button" className={`btn-primary ${buttonBase} min-h-[44px] mt-4`} onClick={() => handleStart(false)} disabled={!!busy}>
+            {busy === 'start' ? 'Turning On...' : 'Start Cloud Saving'}
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <div className="rounded-lg p-5 mt-6" style={{ backgroundColor: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)' }}>
+        <h3 className="text-base font-semibold mb-3" style={textPrimary}>Cloud Saving</h3>
+        {content}
+      </div>
+    );
+  }
+
   function CloudAccountSettings() {
     const service = global.cloudAuthService;
     const ready = !!(service && service.isConfigured() && service.isLibraryLoaded());
@@ -209,8 +401,12 @@
         </form>
       );
     } else {
+      const pausedNote = global.cloudSyncService?.getStatus?.().linked ? (
+        <p className="text-sm mb-4" style={textSecondary}>Cloud saving is paused on this computer until you sign in. Your changes are kept in this browser.</p>
+      ) : null;
       body = (
         <form onSubmit={handleSendCode} noValidate>
+          {pausedNote}
           <label htmlFor="cloud-account-email" className="block text-sm font-semibold mb-1" style={textPrimary}>Email address</label>
           <input
             id="cloud-account-email"
@@ -244,11 +440,12 @@
           Sign in with your email. You'll get a code by email, so there's no password to remember.
         </p>
         <p className="text-sm mb-6" style={textSecondary}>
-          Signing in doesn't move your data. Everything still saves in this browser. Your email address goes to Supabase, the service Banquo uses for sign in.
+          Signing in doesn't move your data. After you sign in, you can turn on cloud saving to keep a copy of your Banquo data in your cloud account, stored with Supabase, the service Banquo uses for sign in and cloud saving.
         </p>
         <div className="rounded-lg p-5" style={{ backgroundColor: 'var(--color-bg-elevated)', border: '1px solid var(--color-border)' }}>
           {body}
         </div>
+        {user && !checking && <CloudSavingPanel key={user.id} />}
         <p className="sr-only" role="status" aria-live="polite">{status}</p>
       </div>
     );
