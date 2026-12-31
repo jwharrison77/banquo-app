@@ -78,6 +78,32 @@
     return out;
   }
 
+  // The theatre's name, tax ID and address for receipts. Settings has these in two places
+  // (Acknowledgment Templates, Organization Info, and Settings, Organization), so the
+  // first one filled in wins.
+  function receiptOrg() {
+    const ack = global.acknowledgmentService;
+    const info = (ack && ack.loadOrgInfo && ack.loadOrgInfo()) || {};
+    const org = readObject('showsuite_organization', {});
+    const addr = org.address && typeof org.address === 'object' ? org.address : {};
+    const orgAddress = [
+      [addr.street1, addr.street2].filter(Boolean).join(', '),
+      [[addr.city, addr.state].filter(Boolean).join(', '), addr.postalCode].filter(Boolean).join(' ')
+    ].filter(Boolean).join('\n');
+    return {
+      name: String(info.name || '').trim() || String(org.name || '').trim(),
+      ein: String(info.ein || '').trim() || String(org.taxId || '').trim(),
+      address: String(info.address || '').trim() || (typeof org.address === 'string' ? org.address.trim() : orgAddress)
+    };
+  }
+
+  // A gift date like 2026-12-31 is a calendar day, so read it as that day here
+  // rather than as midnight in London.
+  function giftDay(value) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+    return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+  }
+
   // A receipt for each money gift, from the theatre's own receipt template. Only once the
   // theatre has entered its name and tax ID in Settings, so a donor never gets a receipt
   // with blanks in it. Gifts of goods or services get none, since their value is the
@@ -85,22 +111,34 @@
   function receiptsFor(contact, gifts) {
     const ack = global.acknowledgmentService;
     if (!ack || !contact) return [];
-    const org = ack.loadOrgInfo() || {};
-    if (!String(org.name || '').trim() || !String(org.ein || '').trim()) return [];
-    const names = {
-      firstName: text(contact.firstName) || String(contact.name || '').split(' ')[0] || '',
-      lastName: text(contact.lastName) || String(contact.name || '').split(' ').slice(1).join(' ')
-    };
+    const org = receiptOrg();
+    if (!org.name || !org.ein) return [];
+    let template = '';
+    try { template = String((ack.loadTemplates() || {}).receiptTemplate || ''); } catch (e) { template = ''; }
+    if (!template) return [];
+    const firstName = text(contact.firstName) || String(contact.name || '').split(' ')[0] || '';
+    const lastName = text(contact.lastName) || String(contact.name || '').split(' ').slice(1).join(' ');
     return gifts.filter(d => d && d.id && d.date && (!d.donationType || d.donationType === 'monetary') && (parseFloat(d.amount) || 0) > 0).map(d => {
-      let body = '';
-      try {
-        body = ack.generateAcknowledgment('receipt', { ...d, id: String(d.id) }, names);
-      } catch (e) {
-        body = '';
-      }
-      const money = global.formatMoney ? global.formatMoney(parseFloat(d.amount) || 0) : String(d.amount);
+      const day = giftDay(d.date);
+      const amount = parseFloat(d.amount) || 0;
+      const money = global.formatMoney ? global.formatMoney(amount)
+        : new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' }).format(amount);
+      const values = {
+        '{{donor_name}}': `${firstName} ${lastName}`.trim(),
+        '{{first_name}}': firstName,
+        '{{last_name}}': lastName,
+        '{{amount}}': money,
+        '{{date}}': isNaN(day) ? String(d.date) : day.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }),
+        '{{campaign}}': text(d.campaignName) || 'General Operating Fund',
+        '{{org_name}}': org.name,
+        '{{org_address}}': org.address,
+        '{{ein}}': org.ein,
+        '{{receipt_number}}': `R-${isNaN(day) ? new Date().getFullYear() : day.getFullYear()}-${String(d.id).substring(0, 6)}`
+      };
+      let body = template;
+      Object.keys(values).forEach(key => { body = body.split(key).join(values[key]); });
       return { id: 'receipt-' + d.id, name: `Receipt for your ${money} gift`, date: d.date, type: 'tax-receipt', text: body };
-    }).filter(r => r.text);
+    });
   }
 
   function upcomingShows(productions) {

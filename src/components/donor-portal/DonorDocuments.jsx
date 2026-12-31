@@ -2,6 +2,13 @@ function DonorDocuments({ documents }) {
     // Which receipt is open on screen
     const [openId, setOpenId] = React.useState(null);
 
+    // A date like 2026-12-31 is a calendar day: show that day, not the day before
+    const showDate = (value) => {
+        const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(value || ''));
+        const day = m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
+        return isNaN(day) ? '' : day.toLocaleDateString();
+    };
+
     const fileName = (doc) => {
         const day = String(doc.date || '').slice(0, 10) || 'gift';
         return `receipt-${day}.txt`;
@@ -42,7 +49,7 @@ function DonorDocuments({ documents }) {
                                     <div>
                                         <div className="font-semibold text-gray-900">{doc.name}</div>
                                         <div className="text-sm text-gray-600">
-                                            {new Date(doc.date).toLocaleDateString()}
+                                            {showDate(doc.date)}
                                             {doc.type === 'tax-receipt' && ' • Tax Receipt'}
                                         </div>
                                     </div>
