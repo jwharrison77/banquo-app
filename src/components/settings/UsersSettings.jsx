@@ -12,32 +12,79 @@ function UsersSettings() {
         setUsers(loaded);
     };
 
-    const handleSave = (userData) => {
+    const cloudSync = window.cloudSyncService;
+    const invitesOn = !!cloudSync?.canInvite?.();
+
+    const [invite, setInvite] = React.useState(null);
+
+    // The invite email, ready to send from the owner's own mail
+    const buildInvite = (user) => {
+        const org = window.organizationService?.loadOrganization?.();
+        const theatre = (org?.name || '').trim() || 'our theatre';
+        const subject = `Join ${theatre} on Banquo`;
+        const body = [
+            `Hi ${user.firstName || 'there'},`,
+            '',
+            `I've added you to ${theatre} on Banquo, the app we use to run our shows.`,
+            '',
+            'To join:',
+            '1. Go to https://banquo.app',
+            '2. Open Settings, then Cloud Account',
+            `3. Sign in with this email address (${user.email}). Banquo emails you a code.`,
+            '4. Click Use Cloud Copy',
+            '',
+            'Questions about Banquo itself? Email support@banquo.app.'
+        ].join('\n');
+        return { to: user.email, subject, body };
+    };
+
+    const sendInvite = async (user) => {
+        try {
+            await cloudSync.inviteStaff(user.email);
+            setInvite(buildInvite(user));
+        } catch (error) {
+            window.showToast?.(`${user.email} is in your Users list, but the invite didn't save: ${error.message}`, 'error');
+        }
+    };
+
+    const handleSave = async (userData) => {
+        let created = null;
         try {
             if (editingUser) {
                 window.usersService.updateUser(editingUser.id, userData);
             } else {
-                window.usersService.createUser(userData);
+                created = window.usersService.createUser(userData);
             }
             loadUsers();
             setShowUserModal(false);
             setEditingUser(null);
-
-            if (window.showToast) {
-                window.showToast(
-                    editingUser ? '✅ User updated' : '✅ User invited',
-                    'success'
-                );
-            }
         } catch (error) {
             alert('Couldn’t save this user: ' + error.message);
+            return;
+        }
+
+        if (created && invitesOn) {
+            await sendInvite(created);
+        } else if (window.showToast) {
+            window.showToast(editingUser ? '✅ User updated' : '✅ User added', 'success');
         }
     };
 
-    const handleDelete = (userId) => {
-        try {
-            if (!confirm('Remove this user? They will lose access to Banquo.')) return;
+    const handleDelete = async (userId) => {
+        const user = users.find(u => u.id === userId);
+        if (!confirm('Remove this user? They will lose access to Banquo.')) return;
 
+        // Take them out of the theatre's cloud copy first, so they can't keep reading it
+        if (invitesOn && user?.email) {
+            try {
+                await cloudSync.removeStaff(user.email);
+            } catch (error) {
+                alert(`Couldn’t remove ${user.email} from the cloud copy, so they're still in your Users list: ${error.message}`);
+                return;
+            }
+        }
+
+        try {
             window.usersService.deleteUser(userId);
             loadUsers();
 
@@ -204,7 +251,12 @@ function UsersSettings() {
             {/* Invited Users */}
             {invitedUsers.length > 0 && (
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Pending Invitations</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Pending Invitations</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                        {invitesOn
+                            ? 'They join when they sign in at Settings, Cloud Account with the email you invited.'
+                            : 'To email an invite, turn on cloud saving first in Settings, Cloud Account.'}
+                    </p>
                     <div className="space-y-3">
                         {invitedUsers.map(user => (
                             <div key={user.id} className="border border-gray-200 rounded-lg p-4 bg-yellow-50">
@@ -227,6 +279,14 @@ function UsersSettings() {
                                     </div>
 
                                     <div className="flex gap-2">
+                                        {invitesOn && (
+                                            <button
+                                                onClick={() => sendInvite(user)}
+                                                className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                                            >
+                                                Email Invite
+                                            </button>
+                                        )}
                                         <button
                                             onClick={() => handleDelete(user.id)}
                                             className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"
@@ -309,6 +369,8 @@ function UsersSettings() {
             )}
 
             {/* User Modal */}
+            {invite && <InviteReadyModal invite={invite} onClose={() => setInvite(null)} />}
+
             {showUserModal && (
                 <UserModal
                     user={editingUser}
@@ -322,6 +384,75 @@ function UsersSettings() {
         </div>
     );
 }
+
+// Shows the invite once it's saved, with ways to send it that work with Gmail, a mail app, or any email by copying
+function InviteReadyModal({ invite, onClose }) {
+    const [copied, setCopied] = React.useState(false);
+    const firstRef = React.useRef(null);
+    const enc = encodeURIComponent;
+    const mailtoHref = `mailto:${enc(invite.to)}?subject=${enc(invite.subject)}&body=${enc(invite.body)}`;
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${enc(invite.to)}&su=${enc(invite.subject)}&body=${enc(invite.body)}`;
+
+    React.useEffect(() => {
+        const opener = document.activeElement;
+        firstRef.current?.focus();
+        const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+        document.addEventListener('keydown', onKey);
+        return () => {
+            document.removeEventListener('keydown', onKey);
+            opener?.focus?.();
+        };
+    }, []);
+
+    const copyInvite = async () => {
+        try {
+            await navigator.clipboard.writeText(`To: ${invite.to}\nSubject: ${invite.subject}\n\n${invite.body}`);
+            setCopied(true);
+        } catch (e) {
+            window.showToast?.("Couldn't copy. Select the message below and copy it instead.", 'error');
+        }
+    };
+
+    const linkClass = 'px-4 py-2 rounded-lg text-sm font-medium text-center bg-gray-100 text-gray-800 hover:bg-gray-200 transition-colors min-h-[44px] flex items-center justify-center';
+
+    return (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4" onClick={onClose}>
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="invite-ready-title"
+                className="bg-white rounded-lg max-w-xl w-full max-h-[90vh] overflow-y-auto p-6"
+                onClick={(e) => e.stopPropagation()}
+            >
+                <div className="flex items-start justify-between mb-2">
+                    <h2 id="invite-ready-title" className="text-xl font-bold text-gray-900">Invite ready to send</h2>
+                    <button type="button" onClick={onClose} aria-label="Close" className="text-gray-500 hover:text-gray-800 text-2xl leading-none min-w-[44px] min-h-[44px]">×</button>
+                </div>
+                <p className="text-sm text-gray-600 mb-4" role="status">
+                    {invite.to} can join once they sign in with this email. Send them the invite from your own email:
+                </p>
+                <div className="grid grid-cols-3 gap-3 mb-4">
+                    <a ref={firstRef} href={gmailHref} target="_blank" rel="noopener noreferrer" className={linkClass}>Open in Gmail</a>
+                    <a href={mailtoHref} className={linkClass}>Open in Mail App</a>
+                    <button type="button" onClick={copyInvite} className={linkClass}>{copied ? 'Copied' : 'Copy Invite'}</button>
+                </div>
+                <label htmlFor="invite-ready-text" className="block text-sm font-medium text-gray-700 mb-1">Invite message</label>
+                <textarea
+                    id="invite-ready-text"
+                    readOnly
+                    value={`Subject: ${invite.subject}\n\n${invite.body}`}
+                    rows={10}
+                    className="w-full border border-gray-400 rounded-lg p-3 text-sm text-gray-800 font-mono"
+                />
+                <div className="flex justify-end mt-4">
+                    <button type="button" onClick={onClose} className="px-4 py-2 text-white rounded-lg bg-brand-primary min-h-[44px]">Done</button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+window.InviteReadyModal = InviteReadyModal;
 
 window.UsersSettings = UsersSettings;
 console.log('✅ UsersSettings component loaded');
