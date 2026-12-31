@@ -1,4 +1,4 @@
-function DonorProfileEditor({ donor, onUpdate }) {
+function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '' }) {
     const formatAddress = (addr) => {
         if (!addr) return '';
         if (typeof addr === 'string') return addr;
@@ -38,6 +38,7 @@ function DonorProfileEditor({ donor, onUpdate }) {
     };
 
     const handleSave = () => {
+        if (readOnly) return; // a donor signed in from home never writes this browser's contacts
         console.log('💾 Saving donor profile...', formData);
 
         try {
@@ -79,6 +80,13 @@ function DonorProfileEditor({ donor, onUpdate }) {
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">My Profile</h2>
 
+                {readOnly && (
+                    <p className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
+                        These are the details {theatreName || 'your theatre'} has for you. To change them, contact {theatreName || 'your theatre'}.
+                    </p>
+                )}
+
+                <fieldset disabled={readOnly} className="min-w-0 border-0 p-0 m-0">
                 {/* Photo Upload */}
                 <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -239,7 +247,9 @@ function DonorProfileEditor({ donor, onUpdate }) {
                         </label>
                     </div>
                 </div>
+                </fieldset>
 
+                {!readOnly && (
                 <button
                     type="button"
                     onClick={handleSave}
@@ -247,6 +257,7 @@ function DonorProfileEditor({ donor, onUpdate }) {
                 >
                     Save Changes
                 </button>
+                )}
             </div>
         </div>
     );

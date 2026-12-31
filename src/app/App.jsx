@@ -767,11 +767,15 @@ function App() {
   // Show escape banner when an admin is viewing the actor portal
   // (role is 'actor' but the stored role before switching was admin/super_admin)
   const isAdminViewingActorPortal = userRole === 'actor';
+  // A donor's own screens: the sign in page, and the portal for a donor signed in with an
+  // emailed code. Neither shows the staff sidebar, header or notifications.
+  const isDonorOnlyView = currentView === 'donor-login' ||
+    (currentView === 'donor-portal' && !!window.donorPortalData?.isCloud?.());
 
   return (
     <div className="flex h-screen overflow-hidden bg-base">
 
-      {window.NotificationBell && !(currentView === 'actor-portal' && userRole !== 'actor') && React.createElement(window.NotificationBell, {
+      {window.NotificationBell && !isDonorOnlyView && !(currentView === 'actor-portal' && userRole !== 'actor') && React.createElement(window.NotificationBell, {
         mode: ['director','lighting','sound','wardrobe','props','set','stage_manager','crew','board_member','actor'].includes(userRole) ? 'personal' : 'staff',
         contactId: userRole === 'actor'
           ? (window.actorAuthService?.getCurrentActor()?.id || null)
@@ -801,7 +805,7 @@ function App() {
       )}
 
       {/* Left Sidebar — hidden for actor portal (it renders its own sidebar) */}
-      {userRole !== 'actor' && currentView !== 'actor-portal' && <aside className={`
+      {userRole !== 'actor' && currentView !== 'actor-portal' && !isDonorOnlyView && <aside className={`
         flex flex-col flex-shrink-0
         sidebar-gradient text-white
         transition-all duration-300
@@ -887,7 +891,7 @@ function App() {
       <div className="flex-1 flex flex-col overflow-hidden min-w-0">
 
         {/* Mobile Header — hidden for actor portal */}
-        {userRole !== 'actor' && <div className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between flex-shrink-0 shadow-sm">
+        {userRole !== 'actor' && !isDonorOnlyView && <div className="lg:hidden bg-white border-b border-gray-200 p-4 flex items-center justify-between flex-shrink-0 shadow-sm">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
@@ -903,7 +907,7 @@ function App() {
 
         {/* Scrollable Content */}
         <main className="flex-1 overflow-y-auto focus:outline-none" tabIndex={-1}>
-          {savedDataUnreadable && window.SavedDataNotice && (
+          {savedDataUnreadable && !isDonorOnlyView && window.SavedDataNotice && (
             <div className="px-6 pt-6 max-w-7xl mx-auto">
               <window.SavedDataNotice
                 userRole={userRole}
@@ -1128,7 +1132,7 @@ function App() {
             </Route>
 
             <Route path="/donor-portal">
-              {window.donorAuthService?.isAuthenticated() ? (
+              {(window.donorPortalData?.isSignedIn?.() ?? window.donorAuthService?.isAuthenticated()) ? (
                 window.DonorPortal ? React.createElement(window.DonorPortal) : null
               ) : (
                 <div className="p-6 max-w-7xl mx-auto">

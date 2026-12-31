@@ -1,10 +1,28 @@
 function DonorDocuments({ documents }) {
+    // Which receipt is open on screen
+    const [openId, setOpenId] = React.useState(null);
+
+    const fileName = (doc) => {
+        const day = String(doc.date || '').slice(0, 10) || 'gift';
+        return `receipt-${day}.txt`;
+    };
+
     const handleDownload = (doc) => {
-        if (window.showToast) {
-            window.showToast(`📄 Downloading ${doc.name}...`, 'info');
+        try {
+            const blob = new Blob([doc.text || ''], { type: 'text/plain;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = fileName(doc);
+            document.body.appendChild(link);
+            link.click();
+            link.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+            window.showToast?.(`Downloaded ${fileName(doc)}`, 'success');
+        } catch (error) {
+            console.error('DonorDocuments: download failed:', error);
+            window.showToast?.("The receipt didn't download. Try again.", 'error');
         }
-        // In production, trigger actual download
-        console.log('Download document:', doc);
     };
 
     return (
@@ -15,7 +33,8 @@ function DonorDocuments({ documents }) {
                 {documents.length > 0 ? (
                     <div className="space-y-3">
                         {documents.map(doc => (
-                            <div key={doc.id} className="flex items-center justify-between p-4 border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                            <div key={doc.id} className="border border-gray-200 rounded-lg hover:shadow-md transition-shadow">
+                            <div className="flex items-center justify-between p-4">
                                 <div className="flex items-center gap-4">
                                     <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center text-2xl">
                                         📄
@@ -25,17 +44,34 @@ function DonorDocuments({ documents }) {
                                         <div className="text-sm text-gray-600">
                                             {new Date(doc.date).toLocaleDateString()}
                                             {doc.type === 'tax-receipt' && ' • Tax Receipt'}
-                                            {doc.type === 'annual-report' && ' • Annual Report'}
                                         </div>
                                     </div>
                                 </div>
 
-                                <button
-                                    onClick={() => handleDownload(doc)}
-                                    className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
-                                >
-                                    Download
-                                </button>
+                                <div className="flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        onClick={() => setOpenId(openId === doc.id ? null : doc.id)}
+                                        aria-expanded={openId === doc.id}
+                                        aria-controls={`receipt-${doc.id}`}
+                                        className="px-4 py-2 border border-purple-600 text-purple-700 hover:bg-purple-50 rounded-lg transition-colors"
+                                    >
+                                        {openId === doc.id ? 'Hide' : 'View'}
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => handleDownload(doc)}
+                                        className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg transition-colors"
+                                    >
+                                        Download
+                                    </button>
+                                </div>
+                            </div>
+                            {openId === doc.id && (
+                                <pre id={`receipt-${doc.id}`} className="mx-4 mb-4 p-4 bg-gray-50 border border-gray-200 rounded-lg text-sm text-gray-900 whitespace-pre-wrap font-sans">
+                                    {doc.text}
+                                </pre>
+                            )}
                             </div>
                         ))}
                     </div>
@@ -43,7 +79,7 @@ function DonorDocuments({ documents }) {
                     <div className="text-center py-12 text-gray-400">
                         <div className="text-6xl mb-4">📄</div>
                         <p className="text-lg">No documents available</p>
-                        <p className="text-sm mt-2">Your tax receipts and reports will appear here</p>
+                        <p className="text-sm mt-2">Your theatre's receipts for your gifts will appear here</p>
                     </div>
                 )}
             </div>

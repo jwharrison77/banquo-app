@@ -383,7 +383,7 @@ function SendDonationModal({ donor, onClose, onSuccess }) {
     );
 }
 
-function DonorDashboard({ donor, stats, donations, events, productionsUnreadable, onNavigate, onDonationSaved }) {
+function DonorDashboard({ donor, stats, donations, events, productionsUnreadable, onNavigate, onDonationSaved, canGive = true }) {
     const [showSendDonation, setShowSendDonation] = React.useState(false);
     console.log('🎯 DonorDashboard state:', { showSendDonation });
 
@@ -540,8 +540,9 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
                         className="flex flex-col items-center gap-2 p-4 bg-purple-50 hover:bg-purple-100 rounded-lg transition-colors border border-purple-200"
                     >
                         <span className="text-3xl">👤</span>
-                        <span className="text-sm font-medium text-purple-900">Edit Profile</span>
+                        <span className="text-sm font-medium text-purple-900">{canGive ? 'Edit Profile' : 'View Profile'}</span>
                     </button>
+                    {canGive && (
                     <button
                         type="button"
                         onClick={() => {
@@ -553,6 +554,7 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
                         <span className="text-3xl">💰</span>
                         <span className="text-sm font-medium text-green-900">Send Donation</span>
                     </button>
+                    )}
                     <button
                         type="button"
                         onClick={() => onNavigate('documents')}
@@ -573,7 +575,7 @@ function DonorDashboard({ donor, stats, donations, events, productionsUnreadable
             </div>
 
             {/* Send Donation Modal */}
-            {showSendDonation && (
+            {canGive && showSendDonation && (
                 <>
                     {console.log('🎨 Rendering SendDonationModal')}
                     <SendDonationModal
