@@ -22,7 +22,8 @@ const DataManagementSettings = () => {
     'showsuite_notifications', 'showsuite_report_history', 'showsuite_donorLevels',
     'scenestave_cue_sheets', 'scenestave_custom_field_values', 'scenestave_messages',
     'calendarEvents',
-    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates'
+    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates',
+    'banquo_pledges'
   ];
   // Per production or per actor keys, for example calendar_events_prod_demo_1
   const BACKUP_KEY_PREFIXES = [
