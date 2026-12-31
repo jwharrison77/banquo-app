@@ -319,7 +319,7 @@
   };
 
   const CampaignDonationsTab = ({ donations, contacts }) => {
-    const sorted = [...donations].sort((a, b) => window.parseDay(b.date) - window.parseDay(a.date));
+    const sorted = [...donations].sort(window.newestGiftFirst);
     return React.createElement(
       'div',
       { className: 'space-y-2' },

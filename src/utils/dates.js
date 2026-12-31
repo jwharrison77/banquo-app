@@ -28,7 +28,15 @@
     return dayKey(new Date());
   }
 
+  // Sort gifts newest first. Gifts on the same day go by when they were logged.
+  function newestGiftFirst(a, b) {
+    const byDay = parseDay(b && b.date) - parseDay(a && a.date);
+    if (byDay) return byDay;
+    return (Date.parse(b && b.createdAt) || 0) - (Date.parse(a && a.createdAt) || 0);
+  }
+
   global.parseDay = parseDay;
+  global.newestGiftFirst = newestGiftFirst;
   global.dayKey = dayKey;
   global.todayDay = todayDay;
 })(window);

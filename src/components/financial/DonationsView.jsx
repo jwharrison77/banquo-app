@@ -46,7 +46,7 @@
         let compareResult = 0;
         switch (sortBy) {
           case 'date':
-            compareResult = window.parseDay(a.date) - window.parseDay(b.date);
+            compareResult = -window.newestGiftFirst(a, b);
             break;
           case 'amount':
             compareResult = (a.amount || a.estimatedValue || 0) - (b.amount || b.estimatedValue || 0);

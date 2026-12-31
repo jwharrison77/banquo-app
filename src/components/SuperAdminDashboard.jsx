@@ -137,7 +137,7 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
     const pendingActors = actors.filter(a => a.status === 'pending');
 
     const recentDonations = [...donations]
-      .sort((a, b) => window.parseDay(b.date) - window.parseDay(a.date))
+      .sort(window.newestGiftFirst)
       .slice(0, 5);
 
     console.log('   💰 Total this year:', totalThisYear);
