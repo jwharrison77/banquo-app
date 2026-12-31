@@ -307,17 +307,27 @@
   }
 
   // ---------- Reading the cloud ----------
-  async function findTheatre() {
+  // Joins any theatre that invited this person's email (step 5), then finds their theatre and role.
+  async function findMembership() {
     const c = client();
     const user = await currentUser();
     if (!c || !user) return null;
+    try {
+      const { error: inviteError } = await c.rpc('accept_theatre_invites');
+      if (inviteError) console.warn('cloudSyncService: could not check for invites:', inviteError.message);
+    } catch (e) { /* invites are optional; never block reading the cloud */ }
     const { data, error } = await c.from('theatre_members')
       .select('theatre_id, role, created_at')
       .eq('user_id', user.id)
       .order('created_at', { ascending: true })
       .limit(1);
     if (error) throw error;
-    return data && data[0] ? data[0].theatre_id : null;
+    return data && data[0] ? { theatreId: data[0].theatre_id, role: data[0].role } : null;
+  }
+
+  async function findTheatre() {
+    const membership = await findMembership();
+    return membership ? membership.theatreId : null;
   }
 
   async function fetchRows(theatreId, since) {
@@ -344,8 +354,10 @@
   async function getOverview() {
     const user = await currentUser();
     const localCount = localDataKeys().length;
-    if (!user) return { user: null, localCount, theatreId: null, cloudCount: 0, linked: false };
-    const theatreId = await findTheatre();
+    if (!user) return { user: null, localCount, theatreId: null, role: null, cloudCount: 0, linked: false };
+    const membership = await findMembership();
+    const theatreId = membership ? membership.theatreId : null;
+    const role = membership ? membership.role : null;
     let cloudCount = 0;
     if (theatreId) {
       const { count, error } = await client().from('theatre_data')
@@ -356,7 +368,7 @@
     }
     const link = getLink();
     const linked = !!(link && link.userId === user.id && link.theatreId === theatreId);
-    return { user, localCount, theatreId, cloudCount, linked };
+    return { user, localCount, theatreId, role, cloudCount, linked };
   }
 
   // ---------- Backup file before anything is replaced ----------
@@ -391,8 +403,12 @@
     const c = client();
     const user = await currentUser();
     if (!c || !user) throw new Error('Sign in first.');
+    const membership = await findMembership();
+    if (membership && membership.role !== 'owner') {
+      throw new Error("Only the theatre's owner can replace the cloud copy. Choose Use Cloud Copy instead.");
+    }
     downloadBrowserCopy();
-    let theatreId = await findTheatre();
+    let theatreId = membership ? membership.theatreId : null;
     if (!theatreId) {
       const { data, error } = await c.from('theatres').insert({}).select('id').single();
       if (error) throw error;
@@ -424,7 +440,8 @@
   async function useCloudCopy() {
     const user = await currentUser();
     if (!client() || !user) throw new Error('Sign in first.');
-    const theatreId = await findTheatre();
+    const membership = await findMembership();
+    const theatreId = membership ? membership.theatreId : null;
     if (!theatreId) throw new Error('There is no cloud copy yet.');
     const rows = await fetchRows(theatreId, null);
     downloadBrowserCopy();
@@ -435,9 +452,85 @@
     markSynced(cloudKeys);
     setLink({ theatreId, userId: user.id, lastPulledAt: newestTime(rows, new Date().toISOString()) });
     setPending([]);
+    if (membership.role !== 'owner') markInviteAccepted(user.email);
     try { sessionStorage.setItem(RELOAD_FLAG, '1'); } catch (e) { /* ignore */ }
     global.location.reload();
     return { loaded: rows.length };
+  }
+
+  // ---------- Staff invites (step 5) ----------
+  function normalizeEmail(email) {
+    return String(email || '').trim().toLowerCase();
+  }
+
+  // An invited staff member just loaded the theatre's copy: show them as active in the Users list.
+  // Saved through the normal setItem, so the change goes to the cloud like any other edit.
+  function markInviteAccepted(email) {
+    const mine = normalizeEmail(email);
+    if (!mine) return;
+    try {
+      const users = JSON.parse(rawGet(USERS_KEY) || '[]');
+      if (!Array.isArray(users)) return;
+      let changed = false;
+      const updated = users.map(u => {
+        if (u && typeof u === 'object' && normalizeEmail(u.email) === mine && u.status === 'invited') {
+          changed = true;
+          return { ...u, status: 'active', lastLogin: new Date().toISOString() };
+        }
+        return u;
+      });
+      if (changed) global.localStorage.setItem(USERS_KEY, JSON.stringify(updated));
+    } catch (e) {
+      console.error('cloudSyncService: could not mark the invite as accepted:', e);
+    }
+  }
+
+  // The theatre this browser saves to, for an owner who is signed in. Throws a plain reason otherwise.
+  async function ownerTheatre() {
+    const c = client();
+    const user = await currentUser();
+    const link = getLink();
+    if (!c || !user) throw new Error('Sign in to your cloud account first (Settings, Cloud Account).');
+    if (!link || link.userId !== user.id) throw new Error('Turn on cloud saving first (Settings, Cloud Account).');
+    const membership = await findMembership();
+    if (!membership || membership.theatreId !== link.theatreId || membership.role !== 'owner') {
+      throw new Error("Only the theatre's owner can invite or remove staff.");
+    }
+    return { c, theatreId: link.theatreId };
+  }
+
+  // Lets this email join the theatre the next time they sign in.
+  async function inviteStaff(email) {
+    const address = normalizeEmail(email);
+    if (!address) throw new Error('Enter an email address.');
+    const { c, theatreId } = await ownerTheatre();
+    const { error } = await c.from('theatre_invites')
+      .upsert({ theatre_id: theatreId, email: address }, { onConflict: 'theatre_id,email', ignoreDuplicates: true });
+    if (error) throw new Error(inviteError(error));
+    return true;
+  }
+
+  // Cancels an invite, or takes a staff member who already joined back out of the theatre.
+  async function removeStaff(email) {
+    const address = normalizeEmail(email);
+    if (!address) return 0;
+    const { c, theatreId } = await ownerTheatre();
+    const { data, error } = await c.rpc('remove_theatre_staff', { t: theatreId, staff_email: address });
+    if (error) throw new Error(inviteError(error));
+    return data || 0;
+  }
+
+  function inviteError(error) {
+    const message = String((error && error.message) || error || '').toLowerCase();
+    if (message.includes('theatre_invites') || message.includes('remove_theatre_staff') || message.includes('does not exist') || message.includes('could not find')) {
+      return "Staff invites aren't set up in the cloud yet. Run the step 5 setup file in Supabase, then try again.";
+    }
+    return friendly(error);
+  }
+
+  // True when this browser saves to a theatre (owner or staff), so invites can be sent.
+  function canInvite() {
+    return !!getLink();
   }
 
   // Stops saving to the cloud. Both copies stay as they are.
@@ -533,7 +626,10 @@
     turnOff,
     deleteCloudCopy,
     flush,
-    resume
+    resume,
+    inviteStaff,
+    removeStaff,
+    canInvite
   };
 
   start();

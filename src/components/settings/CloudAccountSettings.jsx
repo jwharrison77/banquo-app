@@ -161,11 +161,26 @@
               Turn Off Cloud Saving
             </button>
           </div>
-          <div className="mt-6 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
-            <button type="button" className="text-sm font-semibold underline text-danger min-h-[44px]" onClick={handleDelete} disabled={!!busy}>
-              {busy === 'delete' ? 'Deleting...' : 'Delete Cloud Copy'}
-            </button>
-          </div>
+          {overview.role === 'owner' && (
+            <div className="mt-6 pt-4" style={{ borderTop: '1px solid var(--color-border)' }}>
+              <button type="button" className="text-sm font-semibold underline text-danger min-h-[44px]" onClick={handleDelete} disabled={!!busy}>
+                {busy === 'delete' ? 'Deleting...' : 'Delete Cloud Copy'}
+              </button>
+            </div>
+          )}
+        </div>
+      );
+    } else if (overview.cloudCount > 0 && overview.role === 'staff') {
+      content = (
+        <div>
+          <p className="text-sm mb-1" style={textPrimary}>You've joined your theatre's cloud copy ({areasText(overview.cloudCount)}).</p>
+          <p className="text-sm" style={textSecondary}>
+            Load it into this browser to start working. Anything already in this browser is replaced, and a backup file of it downloads first.
+          </p>
+          {errorLine(actionError)}
+          <button type="button" className={`btn-primary ${buttonBase} min-h-[44px] mt-4`} onClick={handleUseCloud} disabled={!!busy}>
+            {busy === 'use' ? 'Loading...' : 'Use Cloud Copy'}
+          </button>
         </div>
       );
     } else if (overview.cloudCount > 0 && overview.localCount > 0) {

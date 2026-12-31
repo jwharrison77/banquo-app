@@ -12,32 +12,78 @@ function UsersSettings() {
         setUsers(loaded);
     };
 
-    const handleSave = (userData) => {
+    const cloudSync = window.cloudSyncService;
+    const invitesOn = !!cloudSync?.canInvite?.();
+
+    // Opens the invite as a ready to send email in the person's own mail app
+    const openInviteEmail = (user) => {
+        const org = window.organizationService?.loadOrganization?.();
+        const theatre = (org?.name || '').trim() || 'our theatre';
+        const subject = `Join ${theatre} on Banquo`;
+        const body = [
+            `Hi ${user.firstName || 'there'},`,
+            '',
+            `I've added you to ${theatre} on Banquo, the app we use to run our shows.`,
+            '',
+            'To join:',
+            '1. Go to https://banquo.app',
+            '2. Open Settings, then Cloud Account',
+            `3. Sign in with this email address (${user.email}). Banquo emails you a code.`,
+            '4. Click Use Cloud Copy',
+            '',
+            'Questions about Banquo itself? Email support@banquo.app.'
+        ].join('\n');
+        window.location.href = `mailto:${encodeURIComponent(user.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    };
+
+    const sendInvite = async (user) => {
+        try {
+            await cloudSync.inviteStaff(user.email);
+            openInviteEmail(user);
+            window.showToast?.(`Invite saved. Your email app should open with a message to ${user.email}.`, 'success');
+        } catch (error) {
+            window.showToast?.(`${user.email} was added, but the invite didn't save: ${error.message}`, 'error');
+        }
+    };
+
+    const handleSave = async (userData) => {
+        let created = null;
         try {
             if (editingUser) {
                 window.usersService.updateUser(editingUser.id, userData);
             } else {
-                window.usersService.createUser(userData);
+                created = window.usersService.createUser(userData);
             }
             loadUsers();
             setShowUserModal(false);
             setEditingUser(null);
-
-            if (window.showToast) {
-                window.showToast(
-                    editingUser ? '✅ User updated' : '✅ User invited',
-                    'success'
-                );
-            }
         } catch (error) {
             alert('Couldn’t save this user: ' + error.message);
+            return;
+        }
+
+        if (created && invitesOn) {
+            await sendInvite(created);
+        } else if (window.showToast) {
+            window.showToast(editingUser ? '✅ User updated' : '✅ User added', 'success');
         }
     };
 
-    const handleDelete = (userId) => {
-        try {
-            if (!confirm('Remove this user? They will lose access to Banquo.')) return;
+    const handleDelete = async (userId) => {
+        const user = users.find(u => u.id === userId);
+        if (!confirm('Remove this user? They will lose access to Banquo.')) return;
 
+        // Take them out of the theatre's cloud copy first, so they can't keep reading it
+        if (invitesOn && user?.email) {
+            try {
+                await cloudSync.removeStaff(user.email);
+            } catch (error) {
+                alert(`Couldn’t remove ${user.email} from the cloud copy, so they're still in your Users list: ${error.message}`);
+                return;
+            }
+        }
+
+        try {
             window.usersService.deleteUser(userId);
             loadUsers();
 
@@ -204,7 +250,12 @@ function UsersSettings() {
             {/* Invited Users */}
             {invitedUsers.length > 0 && (
                 <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
-                    <h3 className="text-lg font-semibold text-gray-900 mb-4">Pending Invitations</h3>
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Pending Invitations</h3>
+                    <p className="text-sm text-gray-600 mb-4">
+                        {invitesOn
+                            ? 'They join when they sign in at Settings, Cloud Account with the email you invited.'
+                            : 'To email an invite, turn on cloud saving first in Settings, Cloud Account.'}
+                    </p>
                     <div className="space-y-3">
                         {invitedUsers.map(user => (
                             <div key={user.id} className="border border-gray-200 rounded-lg p-4 bg-yellow-50">
@@ -227,6 +278,14 @@ function UsersSettings() {
                                     </div>
 
                                     <div className="flex gap-2">
+                                        {invitesOn && (
+                                            <button
+                                                onClick={() => sendInvite(user)}
+                                                className="px-3 py-1 text-sm bg-gray-100 text-gray-700 rounded hover:bg-gray-200 transition-colors"
+                                            >
+                                                Email Invite
+                                            </button>
+                                        )}
                                         <button
                                             onClick={() => handleDelete(user.id)}
                                             className="px-3 py-1 text-sm bg-red-100 text-red-700 rounded hover:bg-red-200 transition-colors"

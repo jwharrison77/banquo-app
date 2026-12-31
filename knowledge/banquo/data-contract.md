@@ -61,3 +61,12 @@ CSV imports validate structure (required columns, types, act and scene reference
 
 - Notifications live in `showsuite_notifications` (managed by `src/services/notificationsService.js`). The `read` flag on each one is the invited person's own read state.
 - What a viewer has read or cleared in the bell lives in `banquo_notifications_view` (`{ staff: { read, cleared }, contacts: { [contactId]: { cleared } } }`), never on the shared notification, so clearing or reading an alert never changes it for anyone else. It is per browser and not in the cloud copy, like `showsuite_staff_notifications_seen_at`. Staff alerts older than that seen at time count as read.
+
+## Staff invites (Committed, step 5)
+
+- The theatre's owner adds someone in Settings, User Management. While cloud saving is linked, Banquo saves their email in `theatre_invites` and opens a ready to send invite email in the owner's own mail app (a `mailto:` link). Nothing is emailed by Banquo itself.
+- When the invited person signs in at Settings, Cloud Account, `cloudSyncService` calls `accept_theatre_invites()`, which adds them to `theatre_members` as `staff` only once their sign in code has confirmed the invited email, then clears the invite. They load the theatre's data with Use Cloud Copy, and their `showsuite_users` record turns from `invited` to `active`.
+- Staff can't replace or delete the theatre's cloud copy: the Cloud Account screen hides those buttons, `startFromBrowser` refuses, and Row Level Security only lets the creator delete a theatre.
+- Removing a user or cancelling an invite in User Management calls `remove_theatre_staff()` first (owner only), which takes them out of `theatre_members` and `theatre_invites`.
+- Known gap: Banquo's screens still choose what to show from the role switcher (`showsuite_user_role`), not from the staff member's role in the Users list, so invited staff see what everyone sees today.
+- The database setup lives in `supabase/step5-staff-invites.sql`.
