@@ -56,3 +56,8 @@ CSV imports validate structure (required columns, types, act and scene reference
 - Part two: a donor's changes to their details go to `donor_profile_edits` and their pledges to `donor_pledges`, each only for a theatre donor record under their confirmed email. The publisher brings edits into `showsuite_contacts` (name, phone, address, bio, photo, email choices; never the email) and pledges into `banquo_pledges`, then clears them from the cloud.
 - Pledges live in `banquo_pledges` (`src/services/pledgesService.js`), apart from `showsuite_donations`, so they never count in any total. Mark Received on the Financial Donations screen records one as a donation dated today. `banquo_pledges` is in the cloud copy and the full backup. Each new pledge the publisher brings in adds a `type: 'pledge'` entry to `showsuite_notifications` (no `contactId`, so it shows only on the staff bell), and the staff Dashboard shows a waiting pledges notice read live from `banquo_pledges`.
 - The database setup lives in `supabase/step4-donor-accounts.sql`, then `supabase/step4-donor-edits-and-pledges.sql`.
+
+## Notifications
+
+- Notifications live in `showsuite_notifications` (managed by `src/services/notificationsService.js`). The `read` flag on each one is the invited person's own read state.
+- What a viewer has read or cleared in the bell lives in `banquo_notifications_view` (`{ staff: { read, cleared }, contacts: { [contactId]: { cleared } } }`), never on the shared notification, so clearing or reading an alert never changes it for anyone else. It is per browser and not in the cloud copy, like `showsuite_staff_notifications_seen_at`. Staff alerts older than that seen at time count as read.
