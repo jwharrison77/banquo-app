@@ -29,6 +29,8 @@
     const notifications = loadAll();
     const notification = {
       id: generateId(),
+      // 'pledge' for a pledge from the donor portal; older notifications are invitations
+      type: data.type || 'invitation',
       contactId: data.contactId,
       contactName: data.contactName || '',
       icon: data.icon || '🎭',
@@ -39,6 +41,12 @@
       productionTitle: data.productionTitle || '',
       invitedByName: data.invitedByName || 'Someone',
       invitedByRole: data.invitedByRole || '',
+      ...(data.type === 'pledge' ? {
+        pledgeId: data.pledgeId || null,
+        pledgeContactId: data.pledgeContactId || null,
+        amount: typeof data.amount === 'number' ? data.amount : null,
+        giftTo: data.giftTo || ''
+      } : {}),
       read: false,
       createdAt: new Date().toISOString()
     };

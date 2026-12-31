@@ -137,18 +137,30 @@ function NotificationBell({ mode, contactId }) {
             >
               <div style={{ fontSize: '13px' }}>
                 <span style={{ marginRight: '6px' }}>{n.icon || '🎭'}</span>
-                {mode === 'staff' ? (
+                {mode === 'staff' && n.type === 'pledge' ? (
+                  <a href="#/financial?view=donations" onClick={() => setOpen(false)} style={{ color: 'inherit' }}>
+                    <strong>{n.contactName}</strong> pledged <strong>{window.formatMoney ? window.formatMoney(n.amount || 0) : n.amount}</strong>{n.giftTo ? ` to ${n.giftTo}` : ''}
+                  </a>
+                ) : mode === 'staff' ? (
                   <span><strong>{n.contactName}</strong> was invited to <strong>{n.eventTitle}</strong></span>
                 ) : (
                   <span>You were invited to <strong>{n.eventTitle}</strong></span>
                 )}
               </div>
-              <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                {n.productionTitle ? `${n.productionTitle} · ` : ''}{formatEventDate(n.eventDate)}
-              </div>
-              <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
-                Invited by {n.invitedByName} · {formatTimestamp(n.createdAt)}
-              </div>
+              {n.type === 'pledge' ? (
+                <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                  Waiting on payment · {formatTimestamp(n.createdAt)}
+                </div>
+              ) : (
+                <>
+                  <div style={{ fontSize: '12px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                    {n.productionTitle ? `${n.productionTitle} · ` : ''}{formatEventDate(n.eventDate)}
+                  </div>
+                  <div style={{ fontSize: '11px', color: 'var(--color-text-muted)', marginTop: '2px' }}>
+                    Invited by {n.invitedByName} · {formatTimestamp(n.createdAt)}
+                  </div>
+                </>
+              )}
             </div>
           ))}
         </div>

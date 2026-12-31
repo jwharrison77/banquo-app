@@ -197,6 +197,9 @@ function SuperAdminDashboard({ userRole = 'admin' }) {
         <window.ProductionsDashboardNotice stillWorks="dashboard" onRecover={() => { loadDashboardData(); setRecoverTick(t => t + 1); }} />
       )}
 
+      {/* Pledges donors sent from the donor portal, waiting on payment */}
+      {window.PledgesDashboardNotice && <window.PledgesDashboardNotice />}
+
       {/* Key Metrics */}
       <div key={`metrics-${refreshKey}`} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div
