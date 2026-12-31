@@ -18,7 +18,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
     // filter or pressing Refresh (handleRefresh) shows the recovery surface instead.
     const backgroundRefresh = lastRefreshKeyRef.current !== refreshKey;
     lastRefreshKeyRef.current = refreshKey;
-    if (window.productionsService?.isReadable?.() === false) {
+    if (window.actorPortalData?.productionsUnreadable?.()) {
       if (!backgroundRefresh) refuseProductions('display');
       return;
     }
@@ -28,7 +28,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
   // Refresh is something the actor asks for, so while the saved productions can't be read
   // it shows the recovery surface, the same as changing the production filter.
   const handleRefresh = () => {
-    if (window.productionsService?.isReadable?.() === false) {
+    if (window.actorPortalData?.productionsUnreadable?.()) {
       refuseProductions('display');
       return;
     }
@@ -60,10 +60,12 @@ function ActorPersonalCalendar({ actor, onBack }) {
 
   const loadActorEvents = () => {
     // Unreadable: keep the events already shown rather than empty the calendar.
-    if (window.productionsService?.isReadable?.() === false) return;
+    if (window.actorPortalData?.productionsUnreadable?.()) return;
     try {
       // Load all productions
-      const allProductions = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
+      const allProductions = window.actorPortalData
+        ? window.actorPortalData.getProductions()
+        : JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
 
       // Filter to productions where this actor is cast
       const myProductions = allProductions.filter(prod =>
@@ -86,11 +88,10 @@ function ActorPersonalCalendar({ actor, onBack }) {
         // also check production.calendar as fallback
         let calendarEvents = [];
         try {
-          const saved = localStorage.getItem(`calendar_events_${production.id}`);
-          if (saved) {
-            const parsed = JSON.parse(saved);
-            if (Array.isArray(parsed)) calendarEvents = parsed;
-          }
+          calendarEvents = window.actorPortalData
+            ? window.actorPortalData.getProductionEvents(production.id)
+            : JSON.parse(localStorage.getItem(`calendar_events_${production.id}`) || '[]');
+          if (!Array.isArray(calendarEvents)) calendarEvents = [];
         } catch (e) {
           console.error('Error parsing calendar_events for', production.id, e);
         }
@@ -104,7 +105,6 @@ function ActorPersonalCalendar({ actor, onBack }) {
           calendarArray: calendarEvents,
           productionId: production.id,
           localStorageKey: `calendar_events_${production.id}`,
-          rawLocalStorage: localStorage.getItem(`calendar_events_${production.id}`),
           productionCalendarExists: !!production.calendar,
           productionCalendarLength: production.calendar?.length || 0,
           myCharacters: myCharacterNames,
@@ -227,7 +227,9 @@ function ActorPersonalCalendar({ actor, onBack }) {
       // Load actor-specific calendar events (e.g. accepted auditions before cast)
       try {
         const actorCalKey = `actor_calendar_${actor.id}`;
-        const actorPersonalEvents = JSON.parse(localStorage.getItem(actorCalKey) || '[]');
+        const actorPersonalEvents = window.actorPortalData
+          ? window.actorPortalData.getPersonalEvents(actor.id)
+          : JSON.parse(localStorage.getItem(actorCalKey) || '[]');
         // Build set of all invitationThreadIds already loaded from production calendars
         const loadedThreadIds = new Set(allEvents.map(e => e.invitationThreadId).filter(Boolean));
         actorPersonalEvents.forEach(ev => {
@@ -293,6 +295,20 @@ function ActorPersonalCalendar({ actor, onBack }) {
     return colors[hash % colors.length];
   };
 
+  // Conflicts are part of the actor's profile. Signed in with an emailed code, they save to the
+  // performer's own cloud profile; otherwise to this browser, as before.
+  const saveConflicts = (updatedActor, onDone) => {
+    const save = window.actorPortalData
+      ? window.actorPortalData.saveActor(updatedActor)
+      : Promise.resolve(window.actorsService.updateActor(actor.id, updatedActor)).then(() => window.actorAuthService.updateSession(updatedActor));
+    Promise.resolve(save).then(() => {
+      if (onDone) onDone();
+      setRefreshKey(k => k + 1);
+    }).catch(error => {
+      window.showToast?.(error.message || "The conflict wasn't saved. Try again.", 'error');
+    });
+  };
+
   const handleAddConflict = (conflictData) => {
     const conflict = {
       id: 'conflict_' + Date.now(),
@@ -311,11 +327,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
       }
     };
 
-    window.actorsService.updateActor(actor.id, updatedActor);
-    window.actorAuthService.updateSession(updatedActor);
-
-    setShowConflictModal(false);
-    loadActorEvents();
+    saveConflicts(updatedActor, () => setShowConflictModal(false));
   };
 
   const handleRemoveConflict = (conflictId) => {
@@ -332,10 +344,7 @@ function ActorPersonalCalendar({ actor, onBack }) {
       }
     };
 
-    window.actorsService.updateActor(actor.id, updatedActor);
-    window.actorAuthService.updateSession(updatedActor);
-
-    loadActorEvents();
+    saveConflicts(updatedActor);
   };
 
   const formatTime12 = (time24) => {

@@ -35,3 +35,13 @@ CSV imports validate structure (required columns, types, act and scene reference
 - `tempPassword` on `showsuite_users` never leaves the browser.
 - Bookkeeping keys: `banquo_cloud_link`, `banquo_cloud_pending`, `banquo_cloud_synced`.
 - The database setup lives in `supabase/step2-cloud-saving.sql`.
+
+## Performer accounts (Committed, step 3)
+
+- Performers sign in to the Actor Portal with an emailed code (`src/services/performerCloudService.js`, session in `banquo_performer_session`, separate from staff sign in). Their profile is theirs: one row in `performer_profiles`, in the same shape as an actor record minus `credentials` and `rehearsalNotes`.
+- Signed in performers never write any theatre localStorage key. Their cloud data stays in memory, and the portal reads through `window.actorPortalData`, which reads this browser's data exactly as before when no performer is signed in.
+- The theatre's browser (`src/services/actorPortalPublisher.js`, only while cloud saving is linked) lists roster emails in `theatre_roster` and writes each cast actor's trimmed copy to `actor_portal_data`: shows they're cast in (no budgets, costs or department data), calendar events the actor calendar shows them, castmates' names, production staff names, their rehearsal notes and their message threads. It also merges roster performers' own profile edits into `showsuite_actors` (keeping `credentials`, `rehearsalNotes` and the theatre's email).
+- If `showsuite_actors` or `showsuite_productions` can't be read, the publisher does nothing, so a damaged list can't empty the cloud.
+- Row Level Security: a performer reads `actor_portal_data` only where `theatre_roster` has their confirmed email with `is_cast` true; a theatre reads `performer_profiles` only for emails on its roster.
+- Bookkeeping keys: `banquo_performer_session`, `banquo_actor_portal_published`, `banquo_performer_merged`.
+- The database setup lives in `supabase/step3-actor-accounts.sql`.

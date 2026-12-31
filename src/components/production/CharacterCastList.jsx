@@ -217,6 +217,7 @@ function CharacterCastList({ production, onUpdate }) {
 
                   <div className="cast-list-actor-col flex items-center">
                     <div className="w-1 h-8 bg-emerald-400 rounded-full mr-3"></div>
+                    <div className="flex flex-col min-w-0">
                     <select
                       value={char.actorId || ''}
                       onChange={(e) => handleAssignActor(char.id, e.target.value)}
@@ -234,6 +235,17 @@ function CharacterCastList({ production, onUpdate }) {
                         );
                       })}
                     </select>
+                    {char.actorId && (() => {
+                      // The actor portal shares this show with the actor's email, so show it where staff can spot a typo
+                      const castActor = actors.find(a => a.id === char.actorId);
+                      const email = String(castActor?.email || '').trim();
+                      return (
+                        <span className="cast-list-portal-email mt-1 text-xs text-gray-600 truncate" title={email || undefined}>
+                          {email ? `Portal: ${email}` : 'No email, not in actor portal'}
+                        </span>
+                      );
+                    })()}
+                    </div>
                   </div>
 
                   {char.actorId ? (

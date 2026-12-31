@@ -1,0 +1,26 @@
+{
+  "id": "draft-cloud-actor-accounts",
+  "title": "Performers sign in to the actor portal from any device",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Committed",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": "brief.md", "build_notes": "build-notes.md", "qa_plan": "qa-plan.md" },
+  "history": [
+    { "at": "2026-12-30T20:34:00", "stage": "Intake", "note": "Cloud saving step 3. Jeremy said start step 3." },
+    { "at": "2026-12-30T21:04:00", "stage": "PM", "note": "Jeremy: performers who sign up own their profile right away, no theatre or admin switch." },
+    { "at": "2026-12-30T21:07:00", "stage": "Ready for Dev", "note": "Jeremy approved the revised plan: build it this way." }
+  ],
+  "paused": null,
+  "created": "2026-12-30T20:34:00",
+  "updated": "2026-12-30T21:40:00",
+  "decisions": [
+    { "at": "2026-12-30", "by": "Jeremy", "decision": "Performers and artistic people own their profile from sign up, with no theatre switch." },
+    { "at": "2026-12-30", "by": "Jeremy", "decision": "Build the revised plan: theatre data reaches a performer only once cast; messages read only; email codes replace actor passwords." }
+  ]
+}

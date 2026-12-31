@@ -39,6 +39,9 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
   const [newSkill, setNewSkill] = useState('');
   const [uploading, setUploading] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [saving, setSaving] = useState(false);
+  // Signed in with an emailed code: the profile saves to the performer's own cloud account
+  const cloudMode = !!window.actorPortalData?.isCloud?.();
 
   const handleFileUpload = async (file, type) => {
     if (!file) return;
@@ -164,7 +167,7 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
     });
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     setSaveError('');
 
     if (!formData.firstName || !formData.lastName) {
@@ -184,13 +187,21 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
         formData.actorProfile.sizeCard.updatedAt = new Date().toISOString();
       }
 
-      window.actorsService.updateActor(actor.id, formData);
+      setSaving(true);
+      if (window.actorPortalData) {
+        await window.actorPortalData.saveActor(formData);
+      } else {
+        window.actorsService.updateActor(actor.id, formData);
+      }
+      window.showToast?.('Profile saved', 'success');
 
       if (onSave) {
         onSave(formData);
       }
     } catch (error) {
-      setSaveError('Error saving profile: ' + error.message);
+      setSaveError(cloudMode ? error.message : 'Error saving profile: ' + error.message);
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -248,7 +259,7 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
         <div className="bg-white rounded-lg shadow">
           {/* Save Error */}
           {saveError && (
-            <div className="p-4 bg-red-50 border-b border-red-200">
+            <div role="alert" className="p-4 bg-red-50 border-b border-red-200">
               <p className="text-red-700 text-sm">{saveError}</p>
             </div>
           )}
@@ -299,13 +310,19 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email</label>
+                  <label htmlFor="ap-profile-email" className="block text-sm font-medium text-gray-700 mb-1">Email</label>
                   <input
+                    id="ap-profile-email"
                     type="email"
                     value={formData.email}
+                    readOnly={cloudMode}
+                    aria-describedby={cloudMode ? 'ap-profile-email-note' : undefined}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                   />
+                  {cloudMode && (
+                    <p id="ap-profile-email-note" className="text-xs text-gray-600 mt-1">This is the email you sign in with.</p>
+                  )}
                 </div>
 
                 <div>
@@ -819,9 +836,10 @@ function ActorSelfProfileEditor({ actor, onSave, onCancel }) {
             </button>
             <button
               onClick={handleSave}
-              className="flex-1 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium"
+              disabled={saving || uploading}
+              className="flex-1 px-4 py-3 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              Save Profile
+              {saving ? 'Saving...' : 'Save Profile'}
             </button>
           </div>
         </div>

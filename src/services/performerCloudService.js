@@ -1,0 +1,441 @@
+/**
+ * Cloud saving, step 3: performer accounts.
+ *
+ * A performer (actor, designer, stage manager and so on) signs in with an emailed
+ * code on any device. Their profile is theirs: it lives in performer_profiles and
+ * only they can change it. A theatre's shows, calendar, notes and messages reach
+ * them only through actor_portal_data, which the database lets them read only
+ * once that theatre has cast them under the same email.
+ *
+ * Nothing here writes any theatre localStorage key. Cloud data is kept in memory,
+ * so a performer signing in on a theatre's computer can never overwrite its data.
+ * The sign in session is kept under banquo_performer_session, apart from staff sign in.
+ *
+ * window.actorPortalData is the one place the actor portal reads from. With no
+ * performer signed in it reads this browser's data exactly as before.
+ */
+(function (global) {
+  'use strict';
+
+  const SESSION_KEY = 'banquo_performer_session';
+  const ME = 'me';
+  const MAX_PROFILE_CHARS = 7500000;
+  const PROFILE_ONLY_FIELDS = ['credentials', 'rehearsalNotes'];
+
+  let client = null;
+  const state = {
+    status: 'signed-out', // signed-out | loading | needs-profile | ready | error
+    user: null,
+    profile: null,        // the performer's own actor-shaped record
+    productions: [],
+    castmates: [],
+    staff: [],
+    events: {},
+    personalEvents: [],
+    notes: [],
+    threads: {},
+    error: ''
+  };
+
+  // ---------- Sign in client (separate from staff sign in) ----------
+  function getClient() {
+    if (client) return client;
+    const auth = global.cloudAuthService;
+    if (!auth || !auth.isConfigured() || !auth.isLibraryLoaded()) return null;
+    try {
+      const config = global.BANQUO_CLOUD_CONFIG || {};
+      client = global.supabase.createClient(String(config.url).trim(), String(config.publishableKey).trim(), {
+        auth: {
+          storageKey: SESSION_KEY,
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: false
+        }
+      });
+    } catch (error) {
+      console.error('performerCloudService: could not start the sign in service:', error);
+      client = null;
+    }
+    return client;
+  }
+
+  function isAvailable() {
+    return !!(global.cloudAuthService && global.cloudAuthService.isConfigured() && global.cloudAuthService.isLibraryLoaded());
+  }
+
+  function emit() {
+    try { global.dispatchEvent(new CustomEvent('banquo-performer-updated', { detail: { status: state.status } })); } catch (e) { /* ignore */ }
+  }
+  function setState(patch) {
+    Object.assign(state, patch);
+    emit();
+  }
+
+  function friendlyLoadError(error) {
+    const message = String((error && error.message) || error || '').toLowerCase();
+    if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+      return "Banquo couldn't reach the cloud. Check your internet connection, then try again.";
+    }
+    return "Your portal didn't load. Wait a minute, then try again.";
+  }
+
+  async function sendCode(email) {
+    const c = getClient();
+    if (!c) throw new Error("Sign in isn't set up for this copy of Banquo.");
+    const auth = global.cloudAuthService;
+    let result;
+    try {
+      result = await c.auth.signInWithOtp({ email: auth.normalizeEmail(email), options: { shouldCreateUser: true } });
+    } catch (error) {
+      throw new Error(auth.friendlyError ? auth.friendlyError(error) : "Sign in didn't work. Wait a minute, then try again.");
+    }
+    if (result && result.error) {
+      throw new Error(auth.friendlyError ? auth.friendlyError(result.error) : "Sign in didn't work. Wait a minute, then try again.");
+    }
+  }
+
+  async function verifyCode(email, code) {
+    const c = getClient();
+    if (!c) throw new Error("Sign in isn't set up for this copy of Banquo.");
+    const auth = global.cloudAuthService;
+    let result;
+    try {
+      result = await c.auth.verifyOtp({ email: auth.normalizeEmail(email), token: String(code || '').trim(), type: 'email' });
+    } catch (error) {
+      throw new Error(auth.friendlyError ? auth.friendlyError(error, 'verify') : "That code didn't work. Check the numbers, or send a new code.");
+    }
+    if (result && result.error) {
+      throw new Error(auth.friendlyError ? auth.friendlyError(result.error, 'verify') : "That code didn't work. Check the numbers, or send a new code.");
+    }
+    const user = (result && result.data && result.data.user) || null;
+    if (user) await load(user);
+    return user;
+  }
+
+  async function signOut() {
+    const c = getClient();
+    try {
+      if (c) {
+        const { error } = await c.auth.signOut({ scope: 'local' });
+        if (error) throw error;
+      }
+    } catch (error) {
+      console.error('performerCloudService: sign out failed, clearing the local session:', error);
+      try { localStorage.removeItem(SESSION_KEY); } catch (e) { /* storage unavailable */ }
+    }
+    setState({
+      status: 'signed-out', user: null, profile: null, productions: [], castmates: [], staff: [],
+      events: {}, personalEvents: [], notes: [], threads: {}, error: ''
+    });
+  }
+
+  // ---------- Reading the cloud ----------
+  function parse(text, fallback) {
+    try {
+      const value = JSON.parse(text);
+      return value ?? fallback;
+    } catch (e) {
+      return fallback;
+    }
+  }
+
+  // The theatre's actor id is swapped for one id ("me") so screens that match on
+  // actorId work the same, even when several theatres have cast this performer.
+  function swapId(value, theirId) {
+    return value === theirId ? ME : value;
+  }
+
+  function buildFromRows(rows) {
+    const out = { productions: [], castmates: [], staff: [], events: {}, personalEvents: [], notes: [], threads: {} };
+    const groups = {};
+    (rows || []).forEach(row => {
+      if (!row || typeof row.value !== 'string') return;
+      const id = row.theatre_id + '|' + row.actor_id;
+      if (!groups[id]) groups[id] = { actorId: row.actor_id, keys: {} };
+      groups[id].keys[row.key] = row.value;
+    });
+    const seenCastmates = {};
+    const seenStaff = {};
+    Object.values(groups).forEach(group => {
+      const theirId = group.actorId;
+      const keys = group.keys;
+      const productions = parse(keys.productions, []);
+      if (Array.isArray(productions)) {
+        productions.forEach(p => {
+          if (!p || typeof p !== 'object') return;
+          out.productions.push({
+            ...p,
+            characters: (Array.isArray(p.characters) ? p.characters : []).map(c => ({ ...c, actorId: swapId(c && c.actorId, theirId) }))
+          });
+        });
+      }
+      const castmates = parse(keys.castmates, []);
+      if (Array.isArray(castmates)) {
+        castmates.forEach(a => {
+          if (a && a.id && a.id !== theirId && !seenCastmates[a.id]) {
+            seenCastmates[a.id] = true;
+            out.castmates.push(a);
+          }
+        });
+      }
+      const staff = parse(keys.staff, []);
+      if (Array.isArray(staff)) {
+        staff.forEach(s => {
+          if (s && s.id && !seenStaff[s.id]) {
+            seenStaff[s.id] = true;
+            out.staff.push(s);
+          }
+        });
+      }
+      const events = parse(keys.events, {});
+      if (events && typeof events === 'object' && !Array.isArray(events)) {
+        Object.keys(events).forEach(prodId => {
+          if (Array.isArray(events[prodId])) out.events[prodId] = events[prodId];
+        });
+      }
+      const personal = parse(keys.personal_events, []);
+      if (Array.isArray(personal)) out.personalEvents.push(...personal);
+      const actor = parse(keys.actor, {});
+      if (actor && Array.isArray(actor.rehearsalNotes)) out.notes.push(...actor.rehearsalNotes);
+      const messages = parse(keys.messages, {});
+      const threads = messages && messages.threads && typeof messages.threads === 'object' ? messages.threads : {};
+      Object.keys(threads).forEach(threadId => {
+        const t = threads[threadId];
+        if (!t || typeof t !== 'object') return;
+        out.threads[threadId] = {
+          ...t,
+          participants: (Array.isArray(t.participants) ? t.participants : []).map(p => ({ ...p, id: swapId(p && p.id, theirId) })),
+          participantIds: (Array.isArray(t.participantIds) ? t.participantIds : []).map(pid => swapId(pid, theirId)),
+          messages: (Array.isArray(t.messages) ? t.messages : []).map(m => ({
+            ...m,
+            senderId: swapId(m && m.senderId, theirId),
+            readBy: (Array.isArray(m && m.readBy) ? m.readBy : []).map(r => swapId(r, theirId))
+          }))
+        };
+      });
+    });
+    return out;
+  }
+
+  async function load(userArg) {
+    const c = getClient();
+    if (!c) return;
+    let user = userArg || null;
+    if (!user) {
+      try {
+        const { data } = await c.auth.getSession();
+        user = (data && data.session && data.session.user) || null;
+      } catch (error) {
+        console.error('performerCloudService: could not read the sign in session:', error);
+      }
+    }
+    if (!user) {
+      setState({ status: 'signed-out', user: null });
+      return;
+    }
+    setState({ status: 'loading', user, error: '' });
+    try {
+      const { data: profileRows, error: profileError } = await c.from('performer_profiles')
+        .select('value, updated_at').eq('user_id', user.id).limit(1);
+      if (profileError) throw profileError;
+      const { data: rows, error: rowsError } = await c.from('actor_portal_data')
+        .select('theatre_id, actor_id, key, value');
+      if (rowsError) throw rowsError;
+      const built = buildFromRows(rows);
+      const profile = profileRows && profileRows[0] ? parse(profileRows[0].value, null) : null;
+      setState({
+        ...built,
+        user,
+        profile: profile && typeof profile === 'object' ? profile : null,
+        status: profile && typeof profile === 'object' ? 'ready' : 'needs-profile',
+        error: ''
+      });
+    } catch (error) {
+      console.error('performerCloudService: could not load the portal:', error);
+      setState({ status: 'error', error: friendlyLoadError(error) });
+    }
+  }
+
+  // ---------- The performer's own profile ----------
+  function profileForCloud(actor) {
+    const copy = { ...(actor || {}) };
+    delete copy.id;
+    PROFILE_ONLY_FIELDS.forEach(field => { delete copy[field]; });
+    if (copy.actorProfile && typeof copy.actorProfile === 'object') {
+      const profile = { ...copy.actorProfile };
+      PROFILE_ONLY_FIELDS.forEach(field => { delete profile[field]; });
+      copy.actorProfile = profile;
+    }
+    copy.email = state.user ? state.user.email : (copy.email || '');
+    copy.updatedAt = new Date().toISOString();
+    return copy;
+  }
+
+  async function saveProfile(actor) {
+    const c = getClient();
+    if (!c || !state.user) throw new Error('Sign in again to save your profile.');
+    const profile = profileForCloud(actor);
+    const text = JSON.stringify(profile);
+    if (text.length > MAX_PROFILE_CHARS) {
+      throw new Error('Your profile is too big to save. Remove a video or a large file, then save again.');
+    }
+    const { error } = await c.from('performer_profiles')
+      .upsert({ user_id: state.user.id, value: text }, { onConflict: 'user_id' });
+    if (error) {
+      console.error('performerCloudService: could not save the profile:', error);
+      const message = String(error.message || '').toLowerCase();
+      if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+        throw new Error("Banquo couldn't reach the cloud, so your profile wasn't saved. Check your internet connection, then save again.");
+      }
+      throw new Error("Your profile wasn't saved. Wait a minute, then save again.");
+    }
+    setState({ profile, status: 'ready' });
+    return profile;
+  }
+
+  async function createProfile({ firstName, lastName, phone, roles }) {
+    const actor = {
+      firstName: String(firstName || '').trim(),
+      lastName: String(lastName || '').trim(),
+      phone: String(phone || '').trim(),
+      roles: Array.isArray(roles) ? roles : [],
+      groups: ['Actor'],
+      actorProfile: {
+        resume: null, profilePhotoUrl: '', headshots: [], auditionVideos: [],
+        sizeCard: { height: '', weight: '', shirtSize: '', pantsSize: '', shoeSize: '', jacketSize: '', dressSize: '', chest: '', waist: '', inseam: '' },
+        vocalRange: '', specialSkills: [], experienceLevel: '', unionAffiliation: [],
+        contractPreference: '', conflicts: []
+      },
+      createdAt: new Date().toISOString()
+    };
+    return saveProfile(actor);
+  }
+
+  function retry() {
+    return load(state.user);
+  }
+
+  // Page load: bring back a performer who signed in earlier on this device
+  function start() {
+    if (!isAvailable()) return;
+    let hasSession = false;
+    try { hasSession = !!localStorage.getItem(SESSION_KEY); } catch (e) { /* storage unavailable */ }
+    if (hasSession) {
+      state.status = 'loading'; // so the first screen shows Loading, not the sign in form
+      load();
+    }
+  }
+
+  global.performerCloudService = {
+    isAvailable,
+    sendCode,
+    verifyCode,
+    signOut,
+    createProfile,
+    saveProfile,
+    retry,
+    getStatus: () => state.status,
+    getError: () => state.error,
+    getEmail: () => (state.user && state.user.email) || '',
+    buildFromRows
+  };
+
+  // ---------- What the actor portal reads ----------
+  function readArray(key) {
+    try {
+      const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function isCloud() {
+    return state.status !== 'signed-out';
+  }
+
+  function cloudActor() {
+    if (!state.profile) return null;
+    return {
+      ...state.profile,
+      id: ME,
+      email: (state.user && state.user.email) || state.profile.email || '',
+      actorProfile: { ...(state.profile.actorProfile || {}) },
+      rehearsalNotes: state.notes.slice()
+    };
+  }
+
+  global.actorPortalData = {
+    isCloud,
+    status: () => state.status,
+
+    getCurrentActor() {
+      if (isCloud()) return state.status === 'ready' ? cloudActor() : null;
+      return global.actorAuthService?.getCurrentActor?.() || null;
+    },
+
+    getActors() {
+      if (isCloud()) {
+        const me = cloudActor();
+        return me ? [me, ...state.castmates] : state.castmates.slice();
+      }
+      return readArray('showsuite_actors');
+    },
+
+    productionsUnreadable() {
+      if (isCloud()) return false;
+      return global.productionsService?.isReadable?.() === false;
+    },
+
+    // Throws like productionsService.getAll() when this browser's productions can't be read
+    getProductions() {
+      if (isCloud()) return state.productions.slice();
+      return global.productionsService ? global.productionsService.getAll() : readArray('showsuite_productions');
+    },
+
+    getProductionStaff(productionId) {
+      if (isCloud()) {
+        return state.staff.filter(c =>
+          Array.isArray(c.staffProfile?.productions) &&
+          c.staffProfile.productions.some(p => p.productionId === productionId)
+        );
+      }
+      return global.contactsService?.getProductionStaff?.(productionId) || [];
+    },
+
+    getProductionEvents(productionId) {
+      if (isCloud()) return Array.isArray(state.events[productionId]) ? state.events[productionId] : [];
+      return readArray(`calendar_events_${productionId}`);
+    },
+
+    getPersonalEvents(actorId) {
+      if (isCloud()) return state.personalEvents.slice();
+      return readArray(`actor_calendar_${actorId}`);
+    },
+
+    // Local: saves like before. Cloud: saves to the performer's own profile (returns a promise).
+    saveActor(actor) {
+      if (isCloud()) return saveProfile(actor);
+      global.actorsService.updateActor(actor.id, actor);
+      global.actorAuthService?.updateSession?.(actor);
+      return Promise.resolve(actor);
+    },
+
+    getThreads() {
+      return Object.values(state.threads).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    },
+
+    getUnreadCount() {
+      return Object.values(state.threads).reduce((total, t) =>
+        total + (t.messages || []).filter(m => m.senderId !== ME && !(m.readBy || []).includes(ME)).length, 0);
+    },
+
+    signOut() {
+      if (isCloud()) return signOut();
+      global.actorAuthService?.logout?.();
+      return Promise.resolve();
+    }
+  };
+
+  start();
+})(window);

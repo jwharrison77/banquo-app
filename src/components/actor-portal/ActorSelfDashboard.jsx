@@ -1,9 +1,15 @@
 const { useState, useEffect } = React;
 
+// Reads go through actorPortalData: this browser's data, or the performer's own cloud copy
+function portalActors() {
+  try { return window.actorPortalData ? window.actorPortalData.getActors() : JSON.parse(localStorage.getItem('showsuite_actors') || '[]'); }
+  catch (e) { return []; }
+}
+
 // ── RehearsalNotesView ────────────────────────────────────────────────────────
 function RehearsalNotesView({ actor }) {
   const notes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || []).sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
   }, [actor.id]);
@@ -66,7 +72,9 @@ window.RehearsalNotesView = RehearsalNotesView;
 
 // ── ActorProductionDashboard ──────────────────────────────────────────────────
 function getDirectorName(production) {
-  const staff = window.contactsService?.getProductionStaff?.(production.id) || [];
+  const staff = window.actorPortalData
+    ? window.actorPortalData.getProductionStaff(production.id)
+    : (window.contactsService?.getProductionStaff?.(production.id) || []);
   const d = staff.find(c =>
     (c.staffProfile?.productions || []).some(p => p.productionId === production.id && p.role === 'Director')
   );
@@ -91,7 +99,7 @@ function ActorProductionDashboard({ production, actor }) {
   );
 
   const myNotes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || [])
       .filter(n => n.productionId === production.id)
@@ -112,7 +120,7 @@ function ActorProductionDashboard({ production, actor }) {
   const coStars = (production.characters || [])
     .filter(c => c.actorId && c.actorId !== actor.id)
     .map(c => {
-      const allActors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+      const allActors = portalActors();
       const coActor = allActors.find(a => a.id === c.actorId);
       return coActor ? { name: `${coActor.firstName} ${coActor.lastName}`, character: c.name } : null;
     })
@@ -223,7 +231,12 @@ function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onVie
   useEffect(() => {
     // While the saved productions can't be read, My Productions shows a short note instead.
     if (productionsUnreadable) return;
-    const allProductions = window.productionsService ? window.productionsService.getAll() : [];
+    let allProductions = [];
+    try {
+      allProductions = window.actorPortalData ? window.actorPortalData.getProductions() : window.productionsService.getAll();
+    } catch (e) {
+      allProductions = [];
+    }
     setProductions(allProductions.filter(prod =>
       prod.characters?.some(char => char.actorId === actor.id)
     ));
@@ -233,7 +246,7 @@ function ActorSelfDashboard({ actor, productionsUnreadable, onEditProfile, onVie
     production.characters?.filter(char => char.actorId === actor.id) || [];
 
   const recentNotes = React.useMemo(() => {
-    const actors = JSON.parse(localStorage.getItem('showsuite_actors') || '[]');
+    const actors = portalActors();
     const fresh = actors.find(a => a.id === actor.id);
     return (fresh?.rehearsalNotes || []).sort((a, b) => new Date(b.addedAt) - new Date(a.addedAt));
   }, [actor.id]);

@@ -1,150 +1,112 @@
 const { useState } = React;
 
+const AL_PERFORMER_ROLES = ['Actor', 'Singer', 'Dancer', 'Musician', 'Director', 'Stage manager', 'Designer', 'Crew', 'Other'];
+
+const alInputClass = 'w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500';
+const alInputStyle = { backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border-strong, var(--color-border))' };
+const alLabelStyle = { color: 'var(--color-text-secondary)' };
+const alPrimaryButtonClass = 'w-full py-3 text-white rounded-lg hover:opacity-90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed';
+const alPrimaryButtonStyle = { background: '#7a1f24', minHeight: '44px' };
+const alLinkButtonClass = 'text-sm font-medium bg-transparent border-0 cursor-pointer p-1 underline';
+const alLinkButtonStyle = { color: 'var(--color-accent-gold)' };
+
+// Sign in for performers: an emailed code on any device, then a short profile setup the first time.
+// "Sign in with a password from your theatre" keeps the older sign in, which only works on the
+// theatre's own computer.
 function ActorLogin({ onLoginSuccess }) {
-  const [mode, setMode] = useState('login'); // 'login' or 'signup'
+  const cloud = window.performerCloudService;
+  const cloudReady = !!(cloud && cloud.isAvailable());
+  const needsProfile = cloudReady && cloud.getStatus() === 'needs-profile';
+
+  const [mode, setMode] = useState(cloudReady ? 'email' : 'password'); // email | code | password
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [notice, setNotice] = useState('');
 
-  // Login form state
-  const [loginData, setLoginData] = useState({
-    email: '',
-    password: ''
-  });
+  const [email, setEmail] = useState('');
+  const [code, setCode] = useState('');
+  const [profile, setProfile] = useState({ firstName: '', lastName: '', phone: '', roles: [] });
+  const [loginData, setLoginData] = useState({ email: '', password: '' });
 
-  // Signup form state
-  const [signupData, setSignupData] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    phone: '',
-    password: '',
-    confirmPassword: ''
-  });
+  const auth = window.cloudAuthService;
 
-  const [passwordStrength, setPasswordStrength] = useState(null);
-
-  // Calculate password strength
-  const checkPasswordStrength = (password) => {
-    if (!password) {
-      setPasswordStrength(null);
-      return;
-    }
-
-    const validation = window.actorAuthService.validatePassword(password);
-    const strength = {
-      score: 0,
-      label: '',
-      color: '',
-      isValid: validation.isValid,
-      errors: validation.errors
-    };
-
-    // Calculate score based on criteria met
-    if (password.length >= 8) strength.score++;
-    if (/[A-Z]/.test(password)) strength.score++;
-    if (/[a-z]/.test(password)) strength.score++;
-    if (/[0-9]/.test(password)) strength.score++;
-    if (/[^A-Za-z0-9]/.test(password)) strength.score++;
-
-    // Assign label and color
-    if (strength.score <= 2) {
-      strength.label = 'Weak';
-      strength.color = 'bg-red-500';
-    } else if (strength.score === 3) {
-      strength.label = 'Fair';
-      strength.color = 'bg-yellow-500';
-    } else if (strength.score === 4) {
-      strength.label = 'Good';
-      strength.color = 'bg-blue-500';
-    } else {
-      strength.label = 'Strong';
-      strength.color = 'bg-green-500';
-    }
-
-    setPasswordStrength(strength);
-  };
-
-  // Handle login
-  const handleLogin = async (e) => {
+  const handleSendCode = async (e) => {
     e.preventDefault();
     setError('');
+    setNotice('');
+    if (!auth.isValidEmail(email)) {
+      setError('Enter your email address, like name@example.com.');
+      return;
+    }
     setLoading(true);
-
     try {
-      const result = await window.actorAuthService.login(
-        loginData.email,
-        loginData.password
-      );
-
-      if (result.success) {
-        setSuccess('Login successful! Redirecting...');
-        setTimeout(() => {
-          if (onLoginSuccess) {
-            onLoginSuccess(result.actor);
-          }
-        }, 1000);
-      }
+      await cloud.sendCode(email);
+      setCode('');
+      setMode('code');
+      setNotice(`We emailed a sign in code to ${auth.normalizeEmail(email)}. It can take a minute to arrive.`);
     } catch (err) {
-      setError(err.message || 'Login failed');
+      setError(err.message);
     } finally {
       setLoading(false);
     }
   };
 
-  // Handle signup
-  const handleSignup = async (e) => {
+  const handleVerify = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!auth.isValidCode(code)) {
+      setError('Enter the code from the email. It is all numbers.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await cloud.verifyCode(email, code);
+      // The portal redraws on its own once the profile has loaded
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
+  const toggleRole = (role) => {
+    setProfile(prev => ({
+      ...prev,
+      roles: prev.roles.includes(role) ? prev.roles.filter(r => r !== role) : [...prev.roles, role]
+    }));
+  };
+
+  const handleCreateProfile = async (e) => {
+    e.preventDefault();
+    setError('');
+    if (!profile.firstName.trim() || !profile.lastName.trim()) {
+      setError('Enter your first and last name.');
+      return;
+    }
+    setLoading(true);
+    try {
+      await cloud.createProfile(profile);
+      window.showToast?.('Your profile is ready', 'success');
+    } catch (err) {
+      setError(err.message);
+      setLoading(false);
+    }
+  };
+
+  const handlePasswordLogin = async (e) => {
     e.preventDefault();
     setError('');
     setLoading(true);
-
-    // Validate passwords match
-    if (signupData.password !== signupData.confirmPassword) {
-      setError('Passwords do not match');
-      setLoading(false);
-      return;
-    }
-
-    // Validate password strength
-    if (passwordStrength && !passwordStrength.isValid) {
-      setError('Password does not meet requirements: ' + passwordStrength.errors.join(', '));
-      setLoading(false);
-      return;
-    }
-
     try {
-      const result = await window.actorAuthService.signup({
-        firstName: signupData.firstName,
-        lastName: signupData.lastName,
-        email: signupData.email,
-        phone: signupData.phone,
-        password: signupData.password
-      });
-
-      if (result.success) {
-        setSuccess(result.message);
-        // Clear form
-        setSignupData({
-          firstName: '',
-          lastName: '',
-          email: '',
-          phone: '',
-          password: '',
-          confirmPassword: ''
-        });
-        setPasswordStrength(null);
-        // Switch to login after 3 seconds
-        setTimeout(() => {
-          setMode('login');
-          setSuccess('');
-        }, 3000);
-      }
+      const result = await window.actorAuthService.login(loginData.email, loginData.password);
+      if (result.success && onLoginSuccess) onLoginSuccess(result.actor);
     } catch (err) {
-      setError(err.message || 'Signup failed');
+      setError(err.message || 'Sign in didn\'t work.');
     } finally {
       setLoading(false);
     }
   };
+
+  const heading = needsProfile ? 'Set up your profile' : mode === 'password' ? 'Sign in with your theatre password' : 'Sign in or create your profile';
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--color-bg-base)' }}>
@@ -152,7 +114,7 @@ function ActorLogin({ onLoginSuccess }) {
         {/* Header */}
         <div className="p-6 text-center" style={{ background: 'linear-gradient(135deg, #7a1f24 0%, #1c1413 100%)' }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '12px', marginBottom: '8px' }}>
-            <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <svg width="36" height="36" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
               <ellipse cx="50" cy="88" rx="22" ry="6" fill="rgba(201,161,74,0.25)"/>
               <path d="M50 82 C50 82 28 65 28 42 C28 26 38 14 50 8 C62 14 72 26 72 42 C72 65 50 82 50 82Z" fill="#c9a14a"/>
               <path d="M50 82 C50 82 34 67 34 44 C34 30 41 19 50 13 C59 19 66 30 66 44 C66 67 50 82 50 82Z" fill="#f5d97c"/>
@@ -161,250 +123,167 @@ function ActorLogin({ onLoginSuccess }) {
             </svg>
             <h1 className="text-3xl font-bold text-white" style={{ fontFamily: 'Fraunces, serif', margin: 0 }}>Banquo</h1>
           </div>
-          <p className="text-white" style={{ opacity: 0.7 }}>Actor Portal</p>
+          <p className="text-white" style={{ opacity: 0.8 }}>Actor Portal</p>
         </div>
 
-        {/* Tab Navigation */}
-        <div className="flex border-b border-gray-200">
-          <button
-            onClick={() => {
-              setMode('login');
-              setError('');
-              setSuccess('');
-            }}
-            className={`flex-1 py-3 text-center font-medium transition-colors ${
-              mode === 'login'
-                ? 'border-b-2'
-                : 'hover:opacity-80'
-            }`}
-            style={mode === 'login' ? { color: 'var(--color-accent-gold)', borderColor: 'var(--color-accent-gold)' } : { color: 'var(--color-text-muted)' }}
-          >
-            Login
-          </button>
-          <button
-            onClick={() => {
-              setMode('signup');
-              setError('');
-              setSuccess('');
-            }}
-            className={`flex-1 py-3 text-center font-medium transition-colors ${
-              mode === 'signup'
-                ? 'border-b-2'
-                : 'hover:opacity-80'
-            }`}
-            style={mode === 'signup' ? { color: 'var(--color-accent-gold)', borderColor: 'var(--color-accent-gold)' } : { color: 'var(--color-text-muted)' }}
-          >
-            Sign Up
-          </button>
-        </div>
-
-        {/* Content */}
         <div className="p-6">
-          {/* Error Message */}
-          {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
-              <p className="text-red-700 text-sm">{error}</p>
-            </div>
-          )}
+          <h2 className="text-lg font-semibold mb-4" style={{ color: 'var(--color-text-primary)' }}>{heading}</h2>
 
-          {/* Success Message */}
-          {success && (
-            <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-              <p className="text-green-700 text-sm">{success}</p>
-            </div>
-          )}
-
-          {/* Login Form */}
-          {mode === 'login' && (
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Email
-                </label>
-                <input
-                  type="email"
-                  value={loginData.email}
-                  onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="your.email@example.com"
-                  required
-                />
+          <div aria-live="polite">
+            {error && (
+              <div role="alert" className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg">
+                <p className="text-red-700 text-sm">{error}</p>
               </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Password
-                </label>
-                <input
-                  type="password"
-                  value={loginData.password}
-                  onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="••••••••"
-                  required
-                />
+            )}
+            {notice && !error && !needsProfile && (
+              <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <p className="text-green-800 text-sm">{notice}</p>
               </div>
+            )}
+          </div>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 text-white rounded-lg hover:opacity-90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: '#8B1A2B' }}
-              >
-                {loading ? 'Logging in...' : 'Login'}
-              </button>
-
-              <div className="text-center text-sm" style={{ color: 'var(--color-text-secondary)' }}>
-                <p>Forgot password? Contact your theatre administrator.</p>
-              </div>
-            </form>
-          )}
-
-          {/* Signup Form */}
-          {mode === 'signup' && (
-            <form onSubmit={handleSignup} className="space-y-4">
+          {/* First sign in: profile setup */}
+          {needsProfile && (
+            <form onSubmit={handleCreateProfile} className="space-y-4" noValidate>
+              <p className="text-sm" style={alLabelStyle}>
+                Your profile belongs to you. Theatres that cast you can see it, and you can change it any time.
+              </p>
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                    First Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={signupData.firstName}
-                    onChange={(e) => setSignupData({ ...signupData, firstName: e.target.value })}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                    style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                    placeholder="First"
-                    required
-                  />
+                  <label htmlFor="pf-first" className="block text-sm font-medium mb-1" style={alLabelStyle}>First name</label>
+                  <input id="pf-first" type="text" autoComplete="given-name" autoFocus value={profile.firstName}
+                    onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
+                    className={alInputClass} style={alInputStyle} required />
                 </div>
-
                 <div>
-                  <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                    Last Name <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={signupData.lastName}
-                    onChange={(e) => setSignupData({ ...signupData, lastName: e.target.value })}
-                    className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                    style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                    placeholder="Last"
-                    required
-                  />
+                  <label htmlFor="pf-last" className="block text-sm font-medium mb-1" style={alLabelStyle}>Last name</label>
+                  <input id="pf-last" type="text" autoComplete="family-name" value={profile.lastName}
+                    onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
+                    className={alInputClass} style={alInputStyle} required />
                 </div>
               </div>
-
               <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Email <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="email"
-                  value={signupData.email}
-                  onChange={(e) => setSignupData({ ...signupData, email: e.target.value })}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="your.email@example.com"
-                  required
-                />
+                <label htmlFor="pf-phone" className="block text-sm font-medium mb-1" style={alLabelStyle}>Phone (optional)</label>
+                <input id="pf-phone" type="tel" autoComplete="tel" value={profile.phone}
+                  onChange={(e) => setProfile({ ...profile, phone: e.target.value })}
+                  className={alInputClass} style={alInputStyle} />
               </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Phone
-                </label>
-                <input
-                  type="tel"
-                  value={signupData.phone}
-                  onChange={(e) => setSignupData({ ...signupData, phone: e.target.value })}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="(555) 123-4567"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Password <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="password"
-                  value={signupData.password}
-                  onChange={(e) => {
-                    setSignupData({ ...signupData, password: e.target.value });
-                    checkPasswordStrength(e.target.value);
-                  }}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="••••••••"
-                  required
-                />
-
-                {/* Password Strength Indicator */}
-                {passwordStrength && (
-                  <div className="mt-2">
-                    <div className="flex items-center gap-2 mb-1">
-                      <div className="flex-1 h-2 bg-gray-200 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full transition-all ${passwordStrength.color}`}
-                          style={{ width: `${(passwordStrength.score / 5) * 100}%` }}
-                        ></div>
-                      </div>
-                      <span className="text-xs font-medium" style={{ color: 'var(--color-text-secondary)' }}>
-                        {passwordStrength.label}
-                      </span>
-                    </div>
-                    {!passwordStrength.isValid && (
-                      <ul className="text-xs text-red-600 space-y-1">
-                        {passwordStrength.errors.map((err, idx) => (
-                          <li key={idx}>• {err}</li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium mb-1" style={{ color: 'var(--color-text-secondary)' }}>
-                  Confirm Password <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="password"
-                  value={signupData.confirmPassword}
-                  onChange={(e) => setSignupData({ ...signupData, confirmPassword: e.target.value })}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
-                  style={{ backgroundColor: 'var(--color-bg-elevated)', color: 'var(--color-text-primary)', borderColor: 'var(--color-border)' }}
-                  placeholder="••••••••"
-                  required
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full py-3 text-white rounded-lg hover:opacity-90 transition-colors font-medium disabled:opacity-50 disabled:cursor-not-allowed"
-                style={{ background: '#8B1A2B' }}
-              >
-                {loading ? 'Creating Account...' : 'Create Account'}
+              <fieldset>
+                <legend className="block text-sm font-medium mb-2" style={alLabelStyle}>What do you do? Pick any that fit.</legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {AL_PERFORMER_ROLES.map(role => (
+                    <label key={role} className="flex items-center gap-2 text-sm cursor-pointer" style={{ color: 'var(--color-text-primary)', minHeight: '24px' }}>
+                      <input type="checkbox" checked={profile.roles.includes(role)} onChange={() => toggleRole(role)}
+                        style={{ width: '18px', height: '18px' }} />
+                      {role}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+              <button type="submit" disabled={loading} className={alPrimaryButtonClass} style={alPrimaryButtonStyle}>
+                {loading ? 'Saving your profile...' : 'Create my profile'}
               </button>
-
-              <p className="text-xs text-center" style={{ color: 'var(--color-text-secondary)' }}>
-                By signing up, you agree to wait for admin approval before accessing your account.
-              </p>
+              <div className="text-center">
+                <button type="button" className={alLinkButtonClass} style={alLinkButtonStyle}
+                  onClick={() => cloud.signOut()}>
+                  Sign out
+                </button>
+              </div>
             </form>
+          )}
+
+          {/* Step 1: email */}
+          {!needsProfile && mode === 'email' && (
+            <form onSubmit={handleSendCode} className="space-y-4" noValidate>
+              <p className="text-sm" style={alLabelStyle}>
+                Enter your email and we'll send you a code. No password needed. New here? This creates your free profile.
+              </p>
+              <div>
+                <label htmlFor="pf-email" className="block text-sm font-medium mb-1" style={alLabelStyle}>Email</label>
+                <input id="pf-email" type="email" autoComplete="email" autoFocus value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className={alInputClass} style={alInputStyle} placeholder="name@example.com" required />
+              </div>
+              <button type="submit" disabled={loading} className={alPrimaryButtonClass} style={alPrimaryButtonStyle}>
+                {loading ? 'Sending...' : 'Email me a code'}
+              </button>
+            </form>
+          )}
+
+          {/* Step 2: code */}
+          {!needsProfile && mode === 'code' && (
+            <form onSubmit={handleVerify} className="space-y-4" noValidate>
+              <div>
+                <label htmlFor="pf-code" className="block text-sm font-medium mb-1" style={alLabelStyle}>Sign in code</label>
+                <input id="pf-code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 10))}
+                  className={alInputClass} style={{ ...alInputStyle, letterSpacing: '0.2em' }} placeholder="12345678" required />
+              </div>
+              <button type="submit" disabled={loading} className={alPrimaryButtonClass} style={alPrimaryButtonStyle}>
+                {loading ? 'Signing in...' : 'Sign in'}
+              </button>
+              <div className="flex justify-between">
+                <button type="button" className={alLinkButtonClass} style={alLinkButtonStyle} disabled={loading}
+                  onClick={handleSendCode}>
+                  Send a new code
+                </button>
+                <button type="button" className={alLinkButtonClass} style={alLinkButtonStyle}
+                  onClick={() => { setMode('email'); setError(''); setNotice(''); setLoading(false); }}>
+                  Use a different email
+                </button>
+              </div>
+            </form>
+          )}
+
+          {/* Older sign in, theatre's own computer only */}
+          {!needsProfile && mode === 'password' && (
+            <form onSubmit={handlePasswordLogin} className="space-y-4">
+              {!cloudReady && (
+                <p className="text-sm" style={alLabelStyle}>Email code sign in isn't available on this copy of Banquo.</p>
+              )}
+              <p className="text-sm" style={alLabelStyle}>
+                This only works on your theatre's computer, with the password your theatre gave you.
+              </p>
+              <div>
+                <label htmlFor="pw-email" className="block text-sm font-medium mb-1" style={alLabelStyle}>Email</label>
+                <input id="pw-email" type="email" autoComplete="username" value={loginData.email}
+                  onChange={(e) => setLoginData({ ...loginData, email: e.target.value })}
+                  className={alInputClass} style={alInputStyle} required />
+              </div>
+              <div>
+                <label htmlFor="pw-password" className="block text-sm font-medium mb-1" style={alLabelStyle}>Password</label>
+                <input id="pw-password" type="password" autoComplete="current-password" value={loginData.password}
+                  onChange={(e) => setLoginData({ ...loginData, password: e.target.value })}
+                  className={alInputClass} style={alInputStyle} required />
+              </div>
+              <button type="submit" disabled={loading} className={alPrimaryButtonClass} style={alPrimaryButtonStyle}>
+                {loading ? 'Signing in...' : 'Sign in'}
+              </button>
+            </form>
+          )}
+
+          {!needsProfile && cloudReady && (
+            <div className="text-center mt-4">
+              {mode === 'password' ? (
+                <button type="button" className={alLinkButtonClass} style={alLinkButtonStyle}
+                  onClick={() => { setMode('email'); setError(''); setNotice(''); }}>
+                  Sign in with an email code instead
+                </button>
+              ) : (
+                <button type="button" className={alLinkButtonClass} style={alLinkButtonStyle}
+                  onClick={() => { setMode('password'); setError(''); setNotice(''); }}>
+                  Sign in with a password from your theatre
+                </button>
+              )}
+            </div>
           )}
         </div>
 
         {/* Footer */}
-        <div className="p-4 text-center border-t border-gray-200" style={{ backgroundColor: 'var(--color-bg-elevated)' }}>
+        <div className="p-4 text-center border-t" style={{ backgroundColor: 'var(--color-bg-elevated)', borderColor: 'var(--color-border)' }}>
           <button
             type="button"
             onClick={() => {
-              // Clear actor session
               localStorage.removeItem('showsuite_actor_session');
               // Reset role so App mount doesn't redirect back to /actor-portal
               const storedRole = localStorage.getItem('showsuite_user_role');

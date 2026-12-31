@@ -524,6 +524,7 @@
 
   global.cloudSyncService = {
     isSyncedKey,
+    getLink,
     getStatus,
     getOverview,
     startFromBrowser,

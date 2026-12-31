@@ -1,0 +1,9 @@
+# Build notes
+
+- The old password sign in is still there behind "Sign in with a password from your theatre", because it is the only way to preview the portal on a theatre's computer until step 5 adds email invites. Email codes are the main sign in.
+- The actor portal page now hides the staff sidebar and notification bell for anyone on `#/actor-portal`, so a performer on their own device sees only the portal. The "Back to Banquo" button is hidden while a performer is signed in with a code.
+- A theatre's view of a performer's edits updates the next time that theatre's browser saves or reloads.
+- Any theatre that types a performer's email on its roster can see that performer's profile (as planned). A performer setting to limit this could come later.
+- Profile saving shows a "Profile saved" message in both modes now.
+- RLS was tested on a local Postgres 16 with a stand in auth schema: other theatres, uncast roster actors, strangers, unconfirmed emails and signed out visitors all see nothing; a performer can't write portal copies or another profile; a theatre can't change a performer's profile.
+- Privacy policy and terms wording changed (performer accounts, cast actors' own part). Dates left at December 30, 2026 until Jeremy OKs the wording.
