@@ -31,6 +31,12 @@ function NotificationBell({ mode, contactId }) {
 
   const unreadCount = notifications.filter(n => !n.isRead).length;
 
+  // Blank first so the same message is read out again on a second clear
+  const announce = (message) => {
+    setAnnouncement('');
+    setTimeout(() => setAnnouncement(message), 50);
+  };
+
   const closePanel = (returnFocus) => {
     setOpen(false);
     setConfirmClearAll(false);
@@ -97,7 +103,7 @@ function NotificationBell({ mode, contactId }) {
   const handleMarkReadButton = (e, n) => {
     e.stopPropagation();
     markRead(n);
-    setAnnouncement('Marked as read.');
+    announce('Marked as read.');
     // The button goes away once read, so keep focus on the same notification
     setTimeout(() => clearRefs.current[n.id]?.focus(), 0);
   };
@@ -106,7 +112,7 @@ function NotificationBell({ mode, contactId }) {
     if (!service()) return;
     if (mode === 'personal') service().markAllReadForContact(contactId);
     else service().markAllStaffRead();
-    setAnnouncement('All notifications marked as read.');
+    announce('All notifications marked as read.');
     setTimeout(() => headingRef.current?.focus(), 0);
   };
 
@@ -115,7 +121,7 @@ function NotificationBell({ mode, contactId }) {
     if (!service()) return;
     if (mode === 'personal') service().clearForContact(contactId, [n.id]);
     else service().clearForStaff([n.id]);
-    setAnnouncement('Notification cleared.');
+    announce('Notification cleared.');
     setTimeout(() => headingRef.current?.focus(), 0);
   };
 
@@ -125,7 +131,7 @@ function NotificationBell({ mode, contactId }) {
     if (mode === 'personal') service().clearForContact(contactId, ids);
     else service().clearForStaff(ids);
     setConfirmClearAll(false);
-    setAnnouncement('All notifications cleared.');
+    announce('All notifications cleared.');
     setTimeout(() => headingRef.current?.focus(), 0);
   };
 
