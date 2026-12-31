@@ -58,7 +58,7 @@
         icon: '⚙️',
         items: [
           { id: 'users', label: 'User Management', icon: '👥' },
-          ...(global.cloudAuthService?.isPreviewOn?.() ? [{ id: 'cloud-account', label: 'Cloud Account', icon: '☁️' }] : []),
+          { id: 'cloud-account', label: 'Cloud Account', icon: '☁️' },
           { id: 'preferences', label: 'User Preferences', icon: '👤' },
           { id: 'about', label: 'About Banquo', icon: 'ℹ️' }
         ]

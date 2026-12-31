@@ -1,0 +1,24 @@
+{
+  "id": "draft-cloud-help-and-invites",
+  "title": "A Help page with a starter FAQ, and email invites for staff",
+  "url": null,
+  "type": "enhancement",
+  "stage": "Ready for Dev",
+  "owner": "Product Owner",
+  "lane": "Committed",
+  "has_ui": "yes",
+  "skip_prototype": true,
+  "tracker_synced": false,
+  "open_items": [],
+  "files": { "ticket": "ticket.md", "drift": null, "ux_spec": null, "copy": null, "brief": null, "build_notes": null, "qa_plan": null },
+  "history": [
+    { "at": "2026-12-31T13:02:00", "stage": "Intake", "note": "Cloud saving step 5. Jeremy said start step 5." },
+    { "at": "2026-12-31T13:15:00", "stage": "Ready for Dev", "note": "Part one (Help page) built after Jeremy OK'd the FAQ wording and both picks." }
+  ],
+  "paused": null,
+  "created": "2026-12-31T13:02:00",
+  "updated": "2026-12-31T13:15:00",
+  "decisions": [
+    { "at": "2026-12-31", "by": "Jeremy", "decision": "FAQ wording approved; show Cloud Account to everyone; staff invite emails open in his own mail app." }
+  ]
+}

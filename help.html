@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Help | Banquo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0706;
+    --parchment: #f4ede2;
+    --parchment-dim: #e8dfce;
+    --ghost-glow: #f5d97c;
+    --gold: #c9a14a;
+    --smoke-line: #2a1f1d;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: var(--parchment-dim);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--ghost-glow); text-underline-offset: 3px; }
+  a:hover { color: var(--parchment); }
+  a:focus-visible { outline: 2px solid var(--ghost-glow); outline-offset: 2px; border-radius: 2px; }
+  .skip { position: absolute; left: -9999px; }
+  .skip:focus { left: 16px; top: 16px; background: var(--ink); padding: 8px 12px; }
+  header, footer { border-color: var(--smoke-line); border-style: solid; border-width: 0; }
+  header { border-bottom-width: 1px; padding: 18px 24px; }
+  footer { border-top-width: 1px; padding: 24px; margin-top: 64px; font-size: 0.9rem; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .logo { font-family: 'Fraunces', Georgia, serif; font-size: 1.35rem; font-weight: 500; color: var(--parchment); text-decoration: none; }
+  main { padding: 48px 24px 0; }
+  h1, h2, h3 { font-family: 'Fraunces', Georgia, serif; color: var(--parchment); font-weight: 500; line-height: 1.25; }
+  h1 { font-size: 2.4rem; margin: 0 0 8px; }
+  h2 { font-size: 1.5rem; margin: 48px 0 12px; }
+  h3 { font-size: 1.15rem; margin: 28px 0 8px; }
+  strong { color: var(--parchment); }
+  ul { padding-left: 1.3em; }
+  li { margin: 6px 0; }
+  .footer-links { display: flex; flex-wrap: wrap; gap: 20px; }
+  .footer-links span { color: var(--parchment-dim); }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to content</a>
+<header><div class="wrap"><a class="logo" href="banquo-landing.html">Banquo</a></div></header>
+<main id="content"><div class="wrap">
+<h1>Help</h1>
+<p>Answers to the questions theatres ask first. Can't find yours? Email <a href="mailto:support@banquo.app">support@banquo.app</a>.</p>
+
+<h2 id="early-access">What does early access mean?</h2>
+<p>Everything in Banquo works today, and we're still adding to it with the theatres who use it. Tell us what's missing or confusing at <a href="mailto:support@banquo.app">support@banquo.app</a>.</p>
+
+<h2 id="where-is-my-work-saved">Where is my work saved?</h2>
+<p>In your browser as you work, and in your cloud account once you turn on cloud saving. Go to <strong>Settings</strong>, then <strong>Cloud Account</strong>, sign in with your email code and click <strong>Start Cloud Saving</strong>. After that, sign in on any computer and your work is there.</p>
+
+<h2 id="keep-my-work-safe">How do I keep my work safe?</h2>
+<p>With cloud saving on, the sidebar shows <strong>Saved to cloud</strong> after each change. For extra peace of mind, download a backup now and then from <strong>Settings</strong>, then <strong>Data Management</strong>, then <strong>Download Full Backup</strong>.</p>
+
+<h2 id="actors-and-donors">How do actors and donors sign in?</h2>
+<p>With their email. Banquo emails them a code, so there's no password to remember. Actors own their profile and choose what your theatre sees, and donors see only their own gifts and receipts.</p>
+
+<h2 id="get-help">How do I get help?</h2>
+<p>Email <a href="mailto:support@banquo.app">support@banquo.app</a> and tell us what you were doing when it happened. A screenshot helps.</p>
+
+</div></main>
+<footer><div class="wrap footer-links">
+  <span>© 2026 Banquo</span>
+  <a href="privacy.html">Privacy Policy</a>
+  <a href="terms.html">Terms of Use</a>
+  <a href="mailto:support@banquo.app">Contact</a>
+</div></footer>
+</body>
+</html>
