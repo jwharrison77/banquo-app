@@ -1,4 +1,5 @@
-function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '' }) {
+function DonorProfileEditor({ donor, onUpdate, canEditEmail = true, theatreName = '' }) {
+    const [saving, setSaving] = React.useState(false);
     const formatAddress = (addr) => {
         if (!addr) return '';
         if (typeof addr === 'string') return addr;
@@ -37,41 +38,39 @@ function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '
         reader.readAsDataURL(file);
     };
 
-    const handleSave = () => {
-        if (readOnly) return; // a donor signed in from home never writes this browser's contacts
-        console.log('💾 Saving donor profile...', formData);
-
-        try {
-            const nameParts = formData.name.trim().split(' ');
-            const firstName = nameParts[0] || '';
-            const lastName = nameParts.slice(1).join(' ');
-
-            window.contactsService.updateContact(donor.id, {
-                name: formData.name,
-                firstName,
-                lastName,
-                email: formData.email,
-                phone: formData.phone,
-                address: formData.address,
-                donorProfile: {
-                    bio: formData.bio,
-                    photoUrl: formData.photoUrl,
-                    preferences: formData.preferences
-                }
-            });
-
-            console.log('✅ Contact updated successfully');
-
-            if (window.showToast) {
-                window.showToast('✅ Profile updated', 'success');
+    const handleSave = async () => {
+        if (saving) return;
+        if (!formData.name.trim()) {
+            window.showToast?.('Enter your name, then save again.', 'error');
+            return;
+        }
+        const nameParts = formData.name.trim().split(/\s+/);
+        const updates = {
+            name: formData.name.trim(),
+            firstName: nameParts[0] || '',
+            lastName: nameParts.slice(1).join(' '),
+            phone: formData.phone,
+            address: formData.address,
+            donorProfile: {
+                ...(donor.donorProfile || {}),
+                bio: formData.bio,
+                photoUrl: formData.photoUrl,
+                preferences: formData.preferences
             }
+        };
+        // Only staff can change the email, since it links the donor to the theatre's record
+        if (canEditEmail) updates.email = formData.email;
 
+        setSaving(true);
+        try {
+            await window.donorPortalData.saveProfile(updates);
+            window.showToast?.(canEditEmail ? 'Profile updated' : `Your changes were sent to ${theatreName || 'your theatre'}`, 'success');
             if (onUpdate) onUpdate();
         } catch (error) {
-            console.error('❌ Error saving profile:', error);
-            if (window.showToast) {
-                window.showToast('❌ Error saving profile', 'error');
-            }
+            console.error('Error saving profile:', error);
+            window.showToast?.(error.message || "Your profile wasn't saved. Try again.", 'error');
+        } finally {
+            setSaving(false);
         }
     };
 
@@ -80,13 +79,6 @@ function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
                 <h2 className="text-2xl font-bold text-gray-900 mb-6">My Profile</h2>
 
-                {readOnly && (
-                    <p className="mb-6 p-3 bg-blue-50 border border-blue-200 rounded-lg text-sm text-blue-900">
-                        These are the details {theatreName || 'your theatre'} has for you. To change them, contact {theatreName || 'your theatre'}.
-                    </p>
-                )}
-
-                <fieldset disabled={readOnly} className="min-w-0 border-0 p-0 m-0">
                 {/* Photo Upload */}
                 <div className="mb-6">
                     <label className="block text-sm font-medium text-gray-700 mb-2">
@@ -159,8 +151,15 @@ function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '
                             type="email"
                             value={formData.email}
                             onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
+                            readOnly={!canEditEmail}
+                            aria-describedby={canEditEmail ? undefined : 'donor-email-hint'}
                             className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
                         />
+                        {!canEditEmail && (
+                            <p id="donor-email-hint" className="text-xs text-gray-600 mt-1">
+                                To change your email, contact {theatreName || 'your theatre'}.
+                            </p>
+                        )}
                     </div>
 
                     <div>
@@ -247,17 +246,15 @@ function DonorProfileEditor({ donor, onUpdate, readOnly = false, theatreName = '
                         </label>
                     </div>
                 </div>
-                </fieldset>
 
-                {!readOnly && (
                 <button
                     type="button"
                     onClick={handleSave}
+                    disabled={saving}
                     className="px-6 py-3 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition-colors"
                 >
-                    Save Changes
+                    {saving ? 'Saving...' : 'Save Changes'}
                 </button>
-                )}
             </div>
         </div>
     );

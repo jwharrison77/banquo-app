@@ -9,6 +9,10 @@
  *      donors, receipts for their money gifts, the upcoming shows and the
  *      theatre's name. Nothing about other donors, budgets or staff.
  *
+ * Before that it brings in what donors sent from home: changes to their own details
+ * (into showsuite_contacts, never their email) and pledges (into banquo_pledges, which
+ * never count in any total). Each is cleared from the cloud once it's saved here.
+ *
  * If the saved contacts or donations can't be read, it does nothing at all, so a
  * damaged list can never empty the cloud copy. Bookkeeping key: banquo_donor_portal_published.
  */
@@ -166,7 +170,34 @@
     return shows.slice(0, MAX_SHOWS);
   }
 
-  function buildCopy(contact, donations, rankMap, shows) {
+  // What a donor can direct a pledge to: open productions and active campaigns, names only
+  function givingOptions(productions) {
+    const campaigns = (() => {
+      try {
+        const parsed = JSON.parse(localStorage.getItem('showsuite_campaigns') || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    })();
+    const closed = ['cancelled', 'closed', 'archived'];
+    return {
+      productions: productions
+        .filter(p => p && p.id && !(typeof p.status === 'string' && closed.includes(p.status.toLowerCase())))
+        .map(p => ({ id: p.id, title: text(p.title) || text(p.name) || 'Untitled production' })),
+      campaigns: campaigns
+        .filter(c => c && c.id && (!c.status || String(c.status).toLowerCase() === 'active'))
+        .map(c => ({ id: c.id, name: text(c.name) || 'Campaign' }))
+    };
+  }
+
+  function pledgesOf(contactId, pledges) {
+    return pledges.filter(p => p && p.contactId === contactId).map(p => ({
+      id: p.id, amount: p.amount, giftTo: p.giftTo, pledgedAt: p.pledgedAt, status: 'pledged'
+    }));
+  }
+
+  function buildCopy(contact, donations, rankMap, shows, pledges, giving) {
     const profile = contact.donorProfile && typeof contact.donorProfile === 'object' ? contact.donorProfile : {};
     const gifts = giftsOf(contact.id, donations);
     return {
@@ -193,8 +224,111 @@
       rank: JSON.stringify(rankMap[contact.id] || 0),
       receipts: JSON.stringify(receiptsFor(contact, gifts)),
       shows: JSON.stringify(shows),
+      pledges: JSON.stringify(pledgesOf(contact.id, pledges || [])),
+      giving: JSON.stringify(giving || { productions: [], campaigns: [] }),
       theatre: JSON.stringify({ name: text(readObject('showsuite_organization', {}).name) || 'Your theatre' })
     };
+  }
+
+  // ---------- Bringing in what donors sent from home ----------
+  function cleanText(value, max) {
+    return typeof value === 'string' ? value.trim().slice(0, max) : '';
+  }
+
+  // Only the details a donor may change: never their email (it links them to this record),
+  // never anything about their gifts.
+  function applyEdit(contact, edit) {
+    const next = { ...contact };
+    const name = cleanText(edit.name, 200);
+    if (name) {
+      const parts = name.split(/\s+/);
+      next.name = name;
+      next.firstName = parts[0] || '';
+      next.lastName = parts.slice(1).join(' ');
+    }
+    if (typeof edit.phone === 'string') next.phone = cleanText(edit.phone, 50);
+    if (typeof edit.address === 'string') next.address = cleanText(edit.address, 500);
+    const profile = contact.donorProfile && typeof contact.donorProfile === 'object' ? contact.donorProfile : {};
+    const theirs = edit.donorProfile && typeof edit.donorProfile === 'object' ? edit.donorProfile : {};
+    const photo = typeof theirs.photoUrl === 'string' && (theirs.photoUrl === '' || theirs.photoUrl.startsWith('data:image/'))
+      ? theirs.photoUrl : profile.photoUrl;
+    const prefs = theirs.preferences && typeof theirs.preferences === 'object' ? theirs.preferences : {};
+    next.donorProfile = {
+      ...profile,
+      bio: typeof theirs.bio === 'string' ? cleanText(theirs.bio, 5000) : profile.bio,
+      photoUrl: photo,
+      preferences: {
+        ...(profile.preferences && typeof profile.preferences === 'object' ? profile.preferences : {}),
+        emailUpdates: prefs.emailUpdates !== false,
+        eventInvites: prefs.eventInvites !== false,
+        mailingList: prefs.mailingList !== false
+      }
+    };
+    next.updatedAt = new Date().toISOString();
+    return next;
+  }
+
+  async function bringInEdits(c, theatreId, contacts) {
+    const { data, error } = await c.from('donor_profile_edits')
+      .select('contact_id, value, updated_at').eq('theatre_id', theatreId);
+    if (error) throw error;
+    if (!data || !data.length) return contacts;
+    let next = contacts;
+    const done = [];
+    data.forEach(row => {
+      let edit = null;
+      try { edit = JSON.parse(row.value); } catch (e) { edit = null; }
+      const known = next.some(ct => ct && String(ct.id) === row.contact_id && ct.isDonor);
+      if (edit && typeof edit === 'object' && known) {
+        next = next.map(ct => (ct && String(ct.id) === row.contact_id ? applyEdit(ct, edit) : ct));
+      }
+      done.push(row);
+    });
+    try {
+      localStorage.setItem('showsuite_contacts', JSON.stringify(next));
+    } catch (e) {
+      // Not enough room in this browser: keep the changes in the cloud and try next time
+      console.error('donorPortalPublisher: could not save donors\' changes:', e);
+      return contacts;
+    }
+    try { global.dispatchEvent(new CustomEvent('contactsUpdated')); } catch (e) { /* ignore */ }
+    // Clear only the rows that were brought in, and only if the donor hasn't changed them since
+    for (const row of done) {
+      const { error: clearError } = await c.from('donor_profile_edits').delete()
+        .eq('theatre_id', theatreId).eq('contact_id', row.contact_id).eq('updated_at', row.updated_at);
+      if (clearError) throw clearError;
+    }
+    return next;
+  }
+
+  async function bringInPledges(c, theatreId, contacts) {
+    const pledges = global.pledgesService;
+    if (!pledges || !pledges.isReadable()) return;
+    const { data, error } = await c.from('donor_pledges')
+      .select('id, contact_id, value, created_at').eq('theatre_id', theatreId);
+    if (error) throw error;
+    if (!data || !data.length) return;
+    const fresh = [];
+    data.forEach(row => {
+      if (!contacts.some(ct => ct && String(ct.id) === row.contact_id && ct.isDonor)) return;
+      let raw = null;
+      try { raw = JSON.parse(row.value); } catch (e) { raw = null; }
+      const pledge = pledges.clean({ ...(raw || {}), id: row.id, pledgedAt: row.created_at }, row.contact_id);
+      if (pledge) fresh.push(pledge);
+    });
+    try {
+      pledges.addMany(fresh);
+    } catch (e) {
+      console.error('donorPortalPublisher: could not save pledges:', e);
+      return; // leave them in the cloud and try next time
+    }
+    // Everything read is now saved here (or wasn't usable), so clear it from the cloud
+    const ids = data.map(r => r.id);
+    for (let i = 0; i < ids.length; i += 100) {
+      const { error: clearError } = await c.from('donor_pledges').delete()
+        .eq('theatre_id', theatreId).in('id', ids.slice(i, i + 100));
+      if (clearError) throw clearError;
+    }
   }
 
   // ---------- Publishing ----------
@@ -215,14 +349,23 @@
     const user = await global.cloudAuthService.getUser();
     if (!user || user.id !== link.userId) return;
 
-    const contacts = readList('showsuite_contacts');
+    let contacts = readList('showsuite_contacts');
     const donations = readList('showsuite_donations');
     if (contacts === null || donations === null) return; // never act on a list that can't be read
     const productions = readList('showsuite_productions') || [];
     running = true;
     try {
+      try {
+        contacts = await bringInEdits(c, link.theatreId, contacts);
+        await bringInPledges(c, link.theatreId, contacts);
+      } catch (error) {
+        // Before step 4 part two's database setup, these tables don't exist yet
+        console.error('donorPortalPublisher: could not bring in donors\' changes or pledges:', error);
+      }
       const rankMap = ranks(donations);
       const shows = upcomingShows(productions);
+      const pledgeList = global.pledgesService ? global.pledgesService.getAll() : [];
+      const giving = givingOptions(productions);
       const roster = {};
       const copies = {};
       contacts.forEach(contact => {
@@ -231,7 +374,7 @@
         if (!email) return;
         const id = String(contact.id);
         roster[id] = { contact_id: id, email };
-        copies[id] = buildCopy(contact, donations, rankMap, shows);
+        copies[id] = buildCopy(contact, donations, rankMap, shows, pledgeList, giving);
       });
 
       const record = readObject(PUBLISHED_KEY, {});
@@ -302,5 +445,5 @@
     if (detail && detail.linked && detail.state === 'saved' && !detail.pending) schedule();
   });
 
-  global.donorPortalPublisher = { publish, buildCopy, receiptsFor, ranks };
+  global.donorPortalPublisher = { publish, buildCopy, receiptsFor, ranks, givingOptions, applyEdit };
 })(window);

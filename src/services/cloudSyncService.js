@@ -29,7 +29,8 @@
     'showsuite_notifications', 'showsuite_report_history', 'showsuite_donorLevels',
     'scenestave_cue_sheets', 'scenestave_custom_field_values', 'scenestave_messages',
     'calendarEvents',
-    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates'
+    'contacts', 'volunteerOpportunities', 'volunteerShifts', 'volunteerApplications', 'volunteerEmailTemplates',
+    'banquo_pledges'
   ];
   const DATA_PREFIXES = [
     'calendar_events_', 'actor_calendar_', 'tools_inventory_', 'consumables_inventory_', 'rentals_'

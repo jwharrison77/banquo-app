@@ -53,4 +53,6 @@ CSV imports validate structure (required columns, types, act and scene reference
 - If `showsuite_contacts` or `showsuite_donations` can't be read, the publisher does nothing, so a damaged list can't empty the cloud.
 - Row Level Security: a donor reads `donor_portal_data` only where `donor_roster` has their confirmed email. Donors can't write either table, so a theatre that adds someone's email gets nothing back from them.
 - Bookkeeping keys: `banquo_donor_session`, `banquo_donor_portal_published`. The old stub's `donor_code_{email}` key is no longer written.
-- The database setup lives in `supabase/step4-donor-accounts.sql`.
+- Part two: a donor's changes to their details go to `donor_profile_edits` and their pledges to `donor_pledges`, each only for a theatre donor record under their confirmed email. The publisher brings edits into `showsuite_contacts` (name, phone, address, bio, photo, email choices; never the email) and pledges into `banquo_pledges`, then clears them from the cloud.
+- Pledges live in `banquo_pledges` (`src/services/pledgesService.js`), apart from `showsuite_donations`, so they never count in any total. Mark Received on the Financial Donations screen records one as a donation dated today. `banquo_pledges` is in the cloud copy and the full backup.
+- The database setup lives in `supabase/step4-donor-accounts.sql`, then `supabase/step4-donor-edits-and-pledges.sql`.

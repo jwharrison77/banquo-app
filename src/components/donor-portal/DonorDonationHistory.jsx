@@ -1,4 +1,4 @@
-function DonorDonationHistory({ donations, stats }) {
+function DonorDonationHistory({ donations, stats, pledges = [] }) {
     const [filter, setFilter] = React.useState('all');
     const [sortBy, setSortBy] = React.useState('date-desc');
 
@@ -62,6 +62,27 @@ function DonorDonationHistory({ donations, stats }) {
                     <div className="text-sm text-gray-500 mt-1">per donation</div>
                 </div>
             </div>
+
+            {/* Pledges waiting for the theatre to mark them received. Not in any total above. */}
+            {pledges.length > 0 && (
+                <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+                    <h3 className="text-lg font-semibold text-gray-900 mb-1">Pledged</h3>
+                    <p className="text-sm text-gray-600 mb-4">These count toward your giving once your theatre marks them received.</p>
+                    <ul className="divide-y divide-gray-200">
+                        {pledges.map(p => (
+                            <li key={p.id} className="py-3 flex items-center justify-between gap-4">
+                                <div>
+                                    <div className="font-semibold text-gray-900">{window.formatMoney(parseFloat(p.amount) || 0)}</div>
+                                    <div className="text-sm text-gray-600">
+                                        {p.pledgedAt ? new Date(p.pledgedAt).toLocaleDateString() : ''}{p.giftTo ? ` • ${p.giftTo}` : ''}
+                                    </div>
+                                </div>
+                                <span className="px-3 py-1 rounded-full text-sm font-medium bg-amber-100 text-amber-900">⏳ Pledged</span>
+                            </li>
+                        ))}
+                    </ul>
+                </div>
+            )}
 
             {/* Filters */}
             <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
