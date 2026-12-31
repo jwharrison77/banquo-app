@@ -346,6 +346,8 @@
     const link = global.cloudSyncService?.getLink?.();
     const c = global.cloudAuthService?.getClient?.();
     if (!link || !c) return;
+    // Only a browser that holds all of the theatre's data publishes (owner, Venue Manager, Board Member)
+    if (global.cloudSyncService?.canPublish && !global.cloudSyncService.canPublish()) return;
     const user = await global.cloudAuthService.getUser();
     if (!user || user.id !== link.userId) return;
 

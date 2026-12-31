@@ -526,6 +526,33 @@ function getNavigationTabs(userRole) {
 // Used only if the recovery boundary script failed to load
 const PassThrough = ({ children }) => children;
 
+// Shown when a staff member opens a screen their role doesn't include
+function NotInYourRole({ roleName }) {
+  return (
+    <div className="p-6 max-w-7xl mx-auto">
+      <div
+        className="max-w-lg mx-auto mt-12 rounded-lg p-8 text-center border"
+        style={{ backgroundColor: 'var(--color-bg-surface)', borderColor: 'var(--color-border)' }}
+      >
+        <div className="text-4xl mb-3" aria-hidden="true">🔒</div>
+        <h2 className="text-xl font-bold mb-2" style={{ color: 'var(--color-text-primary)' }}>
+          This screen isn't part of your role
+        </h2>
+        <p className="text-base mb-6" style={{ color: 'var(--color-text-secondary)' }}>
+          {`You're signed in as ${roleName}. If you need this screen, ask your theatre's owner to change your role in User Management.`}
+        </p>
+        <Link
+          to="/"
+          className="inline-flex items-center justify-center px-6 min-h-[44px] rounded-lg font-semibold text-white"
+          style={{ backgroundColor: 'var(--color-primary)' }}
+        >
+          Go to Dashboard
+        </Link>
+      </div>
+    </div>
+  );
+}
+
 function App() {
   // Bumped by Try Again on the Messages recovery surface so App reads productions again
   const [, setRecoveryTick] = useState(0);
@@ -539,7 +566,16 @@ function App() {
     donorLevels: []
   });
 
+  // A staff member signed in to the theatre's cloud copy: their role from Settings, User Management
+  // decides what they see. Null for the owner and for anyone not signed in as staff.
+  const staffRole = window.cloudSyncService?.getStaffRole?.() || null;
+
   const [userRole, setUserRole] = useState(() => {
+    if (staffRole) {
+      // Other screens read this key directly, so it matches the staff role too
+      try { localStorage.setItem('showsuite_user_role', staffRole); } catch (e) { /* storage unavailable */ }
+      return staffRole;
+    }
     return localStorage.getItem('showsuite_user_role') || 'admin';
   });
 
@@ -685,6 +721,11 @@ function App() {
   };
 
   const handleRoleChange = (newRole) => {
+    // Staff keep the role the theatre's owner gave them
+    if (staffRole) {
+      window.location.hash = '/';
+      return;
+    }
     console.log('🔄 Role changing from', userRole, 'to', newRole);
     setUserRole(newRole);
     localStorage.setItem('showsuite_user_role', newRole);
@@ -870,6 +911,9 @@ function App() {
             {staffName && (
               <div className="text-xs text-gray-300 truncate mb-1.5">👤 {staffName}</div>
             )}
+            {staffRole && window.staffAccess?.isViewOnly(staffRole) && (
+              <div className="text-xs text-gray-300 mb-1.5">View only. Changes you make aren't saved for the theatre.</div>
+            )}
             <div className="flex items-center justify-between">
               <div className="text-xs text-white opacity-40">Banquo v1.0</div>
               <button
@@ -921,6 +965,9 @@ function App() {
             </div>
           )}
           <RecoveryBoundary key={savedDataTick} resetKey={location.pathname} userRole={userRole} pathname={location.pathname}>
+          {staffRole && window.staffAccess && !window.staffAccess.canSeeScreen(staffRole, currentView) ? (
+            <NotInYourRole roleName={window.staffAccess.roleName(staffRole)} />
+          ) : (
           <Switch>
             <Route exact path="/">
               <div className="p-6 max-w-7xl mx-auto">
@@ -1045,8 +1092,8 @@ function App() {
 
             <Route path="/settings">
               <div className="p-6 max-w-7xl mx-auto space-y-6">
-                {/* Role switcher card — for testing role-based navigation */}
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+                {/* Role switcher card — for testing role-based navigation. Staff never see it. */}
+                {!staffRole && <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
                   <h3 className="text-sm font-semibold text-amber-900 mb-3">User Role (Testing)</h3>
                   <select
                     value={userRole}
@@ -1113,7 +1160,7 @@ function App() {
                   })()}
 
                   <p className="text-xs text-amber-700 mt-2">Switch roles to preview different navigation menus. Selection persists on reload.</p>
-                </div>
+                </div>}
 
                 {window.Settings && <window.Settings onOrgUpdate={handleOrgUpdate} />}
               </div>
@@ -1160,6 +1207,7 @@ function App() {
               )}
             </Route>
           </Switch>
+          )}
           </RecoveryBoundary>
         </main>
       </div>

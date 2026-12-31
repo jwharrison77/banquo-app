@@ -9,6 +9,12 @@
   const { React } = global;
   const { useState, useEffect } = React;
 
+  // A staff member's role limits which sections they can open (step 6). Everyone else sees them all.
+  const canSeeSection = (sectionId) => {
+    const role = global.cloudSyncService?.getStaffRole?.() || null;
+    return !role || !global.staffAccess || global.staffAccess.canSeeSetting(role, sectionId);
+  };
+
   /**
    * SettingsSidebar Component
    * Collapsible sidebar navigation with grouped sections
@@ -65,6 +71,10 @@
       }
     ];
     
+    const visibleSections = sections
+      .map(group => ({ ...group, items: group.items.filter(item => canSeeSection(item.id)) }))
+      .filter(group => group.items.length > 0);
+
     const [expandedGroups, setExpandedGroups] = useState(['general', 'donor-management', 'data', 'production', 'system']);
     
     const toggleGroup = (groupId) => {
@@ -99,7 +109,7 @@
       React.createElement(
         'nav',
         { className: 'sidebar-nav' },
-        sections.map(group =>
+        visibleSections.map(group =>
           React.createElement(
             'div',
             { key: group.id, className: 'nav-group mb-4' },
@@ -187,7 +197,9 @@
    * Main Settings Component
    */
   const Settings = (props) => {
-    const [activeSection, setActiveSection] = useState('overview');
+    // Staff whose role doesn't include the Overview start on Cloud Account
+    const [activeSection, setActiveSection] = useState(() => canSeeSection('overview') ? 'overview' : 'cloud-account');
+    const isLimitedStaff = !canSeeSection('organization');
     const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
     const [searchQuery, setSearchQuery] = useState('');
     const [searchResults, setSearchResults] = useState([]);
@@ -223,7 +235,7 @@
         item.description.toLowerCase().includes(lowerQuery) ||
         (item.keywords || []).some(keyword => keyword.includes(lowerQuery))
       );
-      setSearchResults(results.slice(0, 8));
+      setSearchResults(results.filter(item => canSeeSection(item.sectionId)).slice(0, 8));
     };
 
     // Valid section names
@@ -252,7 +264,7 @@
       const sectionMatch = hash.match(/#\/settings\/(.+)/);
 
       if (sectionMatch && sectionMatch[1]) {
-        if (validSections.includes(sectionMatch[1])) {
+        if (validSections.includes(sectionMatch[1]) && canSeeSection(sectionMatch[1])) {
           if (sectionMatch[1] === 'cloud-account') global.cloudAuthService?.turnPreviewOn?.();
           setActiveSection(sectionMatch[1]);
         }
@@ -351,7 +363,7 @@
           ))
         )
       ),
-      !searchQuery && (showQuickActions 
+      !searchQuery && !isLimitedStaff && (showQuickActions 
         ? React.createElement(
             'div',
             { className: 'quick-actions mt-4 p-4 border border-gray-200 rounded-lg', style: { backgroundColor: 'var(--color-bg-elevated)' } },
@@ -418,6 +430,9 @@
       )
     );
 
+    // A section this person's role can't open shows nothing
+    const shownSection = canSeeSection(activeSection) ? activeSection : null;
+
     // Build main row (sidebar + content)
     const mainRow = React.createElement(
       'div',
@@ -437,41 +452,41 @@
         React.createElement(
           'div',
           { className: 'content-container rounded-lg p-6 min-h-[600px]', style: { backgroundColor: 'var(--color-bg-surface)' } },
-          activeSection === 'overview' && SettingsOverviewComponent &&
+          shownSection === 'overview' && SettingsOverviewComponent &&
             React.createElement(SettingsOverviewComponent, {
               onNavigate: (section) => handleSectionChange(section)
             }),
-          activeSection === 'organization' && OrganizationSettingsComponent &&
+          shownSection === 'organization' && OrganizationSettingsComponent &&
             React.createElement(OrganizationSettingsComponent, { onUpdate: props.onOrgUpdate }),
-          activeSection === 'donor-levels' && DonorLevelsSettingsComponent &&
+          shownSection === 'donor-levels' && DonorLevelsSettingsComponent &&
             React.createElement(DonorLevelsSettingsComponent, {
               onHasChanges: (hasChanges) => setHasUnsavedChanges(hasChanges)
             }),
-          activeSection === 'campaigns' && CampaignsSettingsComponent &&
+          shownSection === 'campaigns' && CampaignsSettingsComponent &&
             React.createElement(CampaignsSettingsComponent, {
               onHasChanges: (hasChanges) => setHasUnsavedChanges(hasChanges)
             }),
-          activeSection === 'acknowledgments' && AcknowledgmentSettingsComponent &&
+          shownSection === 'acknowledgments' && AcknowledgmentSettingsComponent &&
             React.createElement(AcknowledgmentSettingsComponent, {
               onHasChanges: (hasChanges) => setHasUnsavedChanges(hasChanges)
             }),
-          activeSection === 'import-history' && ImportHistoryComp &&
+          shownSection === 'import-history' && ImportHistoryComp &&
             React.createElement(ImportHistoryComp),
-          activeSection === 'mapping-presets' && MappingPresetsManagerComp &&
+          shownSection === 'mapping-presets' && MappingPresetsManagerComp &&
             React.createElement(MappingPresetsManagerComp),
-          activeSection === 'data-management' && DataManagementSettingsComponent &&
+          shownSection === 'data-management' && DataManagementSettingsComponent &&
             React.createElement(DataManagementSettingsComponent),
-          activeSection === 'preferences' && UserPreferencesSettingsComponent &&
+          shownSection === 'preferences' && UserPreferencesSettingsComponent &&
             React.createElement(UserPreferencesSettingsComponent, {
               onHasChanges: (hasChanges) => setHasUnsavedChanges(hasChanges)
             }),
-          activeSection === 'about' && AboutSettingsComponent &&
+          shownSection === 'about' && AboutSettingsComponent &&
             React.createElement(AboutSettingsComponent),
-          activeSection === 'venues' && VenuesSettingsComponent &&
+          shownSection === 'venues' && VenuesSettingsComponent &&
             React.createElement(VenuesSettingsComponent),
-          activeSection === 'users' && UsersSettingsComponent &&
+          shownSection === 'users' && UsersSettingsComponent &&
             React.createElement(UsersSettingsComponent),
-          activeSection === 'cloud-account' && CloudAccountSettingsComponent &&
+          shownSection === 'cloud-account' && CloudAccountSettingsComponent &&
             React.createElement(CloudAccountSettingsComponent)
         )
       )
