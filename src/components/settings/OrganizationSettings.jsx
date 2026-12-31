@@ -202,34 +202,6 @@ function OrganizationSettings(props) {
     { id: 'account',  label: 'Account',  icon: '💳' }
   ];
 
-  // ─── Address Fields helper ─────────────────────────────────────────────────
-  const AddressFields = ({ value, onChange }) => {
-    const set = (field, val) => onChange({ ...value, [field]: val });
-    return (
-      <div className="space-y-3">
-        <input type="text" value={value.street1 || ''} onChange={e => set('street1', e.target.value)}
-          className={inputCls} placeholder="Street Address" />
-        <input type="text" value={value.street2 || ''} onChange={e => set('street2', e.target.value)}
-          className={inputCls} placeholder="Apt, Suite, Building (optional)" />
-        <div className="grid grid-cols-2 gap-3">
-          <input type="text" value={value.city || ''} onChange={e => set('city', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="City" />
-          <input type="text" value={value.state || ''} onChange={e => set('state', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="State / Province" />
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <input type="text" value={value.postalCode || ''} onChange={e => set('postalCode', e.target.value)}
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="Postal Code" />
-          <select value={value.country || 'US'} onChange={e => set('country', e.target.value)}
-            title="Country"
-            className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
-            {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
-          </select>
-        </div>
-      </div>
-    );
-  };
-
   // ─── Render ────────────────────────────────────────────────────────────────
   return (
     <div className="space-y-6">
@@ -344,9 +316,11 @@ function OrganizationSettings(props) {
           {/* Organization Address */}
           <div className="pt-4 border-t border-gray-100">
             <h4 className="font-medium text-gray-900 mb-3">Organization Address</h4>
-            <AddressFields
+            <OrgSettingsAddressFields
               value={organization.address || {}}
               onChange={val => handleUpdate('address', val)}
+              countries={COUNTRIES}
+              inputCls={inputCls}
             />
           </div>
 
@@ -368,9 +342,11 @@ function OrganizationSettings(props) {
               </label>
             </div>
             {organization.billingAddress?.sameAsOrg === false ? (
-              <AddressFields
+              <OrgSettingsAddressFields
                 value={organization.billingAddress || {}}
                 onChange={val => handleUpdate('billingAddress', { ...val, sameAsOrg: false })}
+                countries={COUNTRIES}
+                inputCls={inputCls}
               />
             ) : (
               <p className="text-sm text-gray-500 italic">Using organization address for billing</p>
@@ -1158,6 +1134,37 @@ function OrganizationSettings(props) {
           </div>
         </div>
       )}
+    </div>
+  );
+}
+
+// ─── Address fields ────────────────────────────────────────────────────────
+// Address block for the Organization Profile page. It lives outside
+// OrganizationSettings so React keeps the same boxes between keystrokes
+// (defined inside, every keystroke built a brand new box and the cursor fell out).
+function OrgSettingsAddressFields({ value, onChange, countries, inputCls }) {
+  const set = (field, val) => onChange({ ...value, [field]: val });
+  return (
+    <div className="space-y-3">
+      <input type="text" value={value.street1 || ''} onChange={e => set('street1', e.target.value)}
+        className={inputCls} placeholder="Street Address" />
+      <input type="text" value={value.street2 || ''} onChange={e => set('street2', e.target.value)}
+        className={inputCls} placeholder="Apt, Suite, Building (optional)" />
+      <div className="grid grid-cols-2 gap-3">
+        <input type="text" value={value.city || ''} onChange={e => set('city', e.target.value)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="City" />
+        <input type="text" value={value.state || ''} onChange={e => set('state', e.target.value)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="State / Province" />
+      </div>
+      <div className="grid grid-cols-2 gap-3">
+        <input type="text" value={value.postalCode || ''} onChange={e => set('postalCode', e.target.value)}
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500" placeholder="Postal Code" />
+        <select value={value.country || 'US'} onChange={e => set('country', e.target.value)}
+          title="Country"
+          className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500">
+          {countries.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
+        </select>
+      </div>
     </div>
   );
 }
