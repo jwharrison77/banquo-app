@@ -1506,6 +1506,57 @@
     .teaser-play:hover .teaser-play-circle { transform: none; }
   }
 
+  /* ============ Pick your path ============ */
+  .path-chooser {
+    margin-bottom: 28px;
+    animation: fadeUp 1s ease-out 0.4s both;
+  }
+  .path-q {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .path-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    max-width: 560px;
+  }
+  .path-option {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    min-height: 88px;
+    padding: 16px 18px;
+    text-align: left;
+    background: rgba(28, 20, 19, 0.7);
+    border: 1px solid var(--gold-dim);
+    color: var(--parchment);
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    transition: border-color 0.2s ease, background 0.2s ease;
+  }
+  .path-option:hover { border-color: var(--gold); background: rgba(28, 20, 19, 0.95); }
+  .path-option:focus-visible { outline: 2px solid var(--ghost-glow); outline-offset: 2px; }
+  .path-option[aria-pressed="true"] {
+    border: 2px solid var(--ghost-glow);
+    background: rgba(122, 31, 36, 0.35);
+  }
+  .path-title {
+    font-family: 'Fraunces', serif;
+    font-size: 1.25rem;
+    font-weight: 500;
+  }
+  .path-option[aria-pressed="true"] .path-title::before { content: '✓ '; color: var(--ghost-glow); }
+  .path-sub { font-size: 0.9rem; color: var(--parchment-dim); line-height: 1.4; }
+  @media (prefers-reduced-motion: reduce) {
+    .path-option { transition: none; }
+  }
+
   /* ============ Responsive-ish (per Banquo desktop-first: minimal) ============ */
   @media (max-width: 1100px) {
     .hero-inner { grid-template-columns: 1fr; gap: 40px; }
@@ -1564,14 +1615,28 @@
         <strong>Banquo</strong> is a production management platform built for the theatre, by people who work in it. One place for your rehearsal calendars, cue sheets, props, costumes, cast lists, donors, volunteers, and board reports, all connected to a single scene-level source of truth, so nothing falls through the trap door.
       </p>
 
+      <div class="path-chooser" role="group" aria-labelledby="path-q">
+        <p class="path-q" id="path-q">Which one are you?</p>
+        <div class="path-options">
+          <button type="button" class="path-option" data-path="theatre" aria-pressed="false">
+            <span class="path-title">I run a theatre</span>
+            <span class="path-sub">Shows, budgets, cast and donors in one place</span>
+          </button>
+          <button type="button" class="path-option" data-path="performer" aria-pressed="false">
+            <span class="path-title">I'm a performer</span>
+            <span class="path-sub">Your profile, audition invites and calendar</span>
+          </button>
+        </div>
+      </div>
+
       <div class="hero-cta">
-        <a href="#waitlist" class="btn btn-primary">Join the wait list</a>
+        <a href="#waitlist" class="btn btn-primary" id="hero-primary-cta">Join the wait list</a>
         <a href="#role" class="btn btn-gold">Set up an artist profile</a>
       </div>
 
       <a href="#teaser" class="hero-teaser-link">
         <span class="tri" aria-hidden="true">&#9654;</span>
-        <span>Watch the 32 second teaser</span>
+        <span id="hero-teaser-text">Watch the 32 second teaser</span>
       </a>
 
       <div class="hero-meta">
@@ -1612,7 +1677,7 @@
       <div class="section-head-left">
         <div class="section-kicker">
           <span class="kicker-dot"></span>
-          <span class="kicker-text">The teaser · 32 seconds</span>
+          <span class="kicker-text" id="teaser-kicker">The teaser · 32 seconds</span>
         </div>
         <h2 id="teaser-title">Banquo takes <em>his seat.</em></h2>
       </div>
@@ -1622,7 +1687,7 @@
              width="1920" height="1080"
              poster="assets/teaser/banquo-teaser-poster.jpg"
              aria-label="Banquo teaser video, 32 seconds">
-        <source src="assets/teaser/banquo-teaser.mp4" type="video/mp4">
+        <source id="teaser-source" src="assets/teaser/banquo-teaser.mp4" type="video/mp4">
         Your browser can't play this video. <a href="assets/teaser/banquo-teaser.mp4">Download the teaser</a>.
       </video>
       <button type="button" class="teaser-play" id="teaser-play" aria-label="Play the Banquo teaser with sound, 32 seconds" hidden>
@@ -1955,7 +2020,7 @@
           <span class="kicker-text">Join the preview</span>
         </div>
         <h2>Come sit at<br>the <em>table.</em></h2>
-        <p>
+        <p id="waitlist-intro">
           We're onboarding a small cohort of theatre organizations through the rest of the season. Tell us about your company and we'll reach out within a week.
         </p>
         <div class="waitlist-quote">
@@ -2368,6 +2433,7 @@
     const payload = {
       type: isOrg ? 'org' : 'artist',
       source: 'landing',
+      path: window.banquoPath || 'none',
       firstName: val('firstName'),
       lastName: val('lastName'),
       email: val('email')
@@ -2513,6 +2579,81 @@
     input.value = '';
     setTimeout(() => { hint.innerHTML = prev; }, 6000);
   }
+</script>
+
+<script>
+  // ============ Pick your path: theatre or performer ============
+  // Each path has its own teaser, heading and sign up. Both play today's teaser until
+  // the theatre and performer cuts are ready: swap src and poster below when they are.
+  // A link can open a path directly: banquo-landing.html?path=performer (or banquo.app/join?path=performer).
+  (function () {
+    var PATHS = {
+      theatre: {
+        src: 'assets/teaser/banquo-teaser.mp4',
+        poster: 'assets/teaser/banquo-teaser-poster.jpg',
+        seconds: 32,
+        kicker: 'For theatres',
+        titleHtml: 'Banquo takes <em>his seat.</em>',
+        cta: 'Request early access',
+        audience: '',
+        intro: "We're onboarding a small cohort of theatre organizations through the rest of the season. Tell us about your company and we'll reach out within a week."
+      },
+      performer: {
+        src: 'assets/teaser/banquo-teaser.mp4',
+        poster: 'assets/teaser/banquo-teaser-poster.jpg',
+        seconds: 32,
+        kicker: 'For performers',
+        titleHtml: 'Be easy <em>to find.</em>',
+        cta: 'Get early access',
+        audience: 'performer',
+        intro: "Performers get a free profile of their own: résumé, headshots, audition invites and a calendar. Tell us a little about you and we'll reach out within a week."
+      }
+    };
+    var buttons = document.querySelectorAll('.path-option');
+    var video = document.getElementById('teaser-video');
+    var source = document.getElementById('teaser-source');
+    var kicker = document.getElementById('teaser-kicker');
+    var title = document.getElementById('teaser-title');
+    var cta = document.getElementById('hero-primary-cta');
+    var teaserText = document.getElementById('hero-teaser-text');
+    var intro = document.getElementById('waitlist-intro');
+    var select = document.getElementById('audience-select');
+    if (!buttons.length) return;
+
+    function choose(name, fromClick) {
+      var path = PATHS[name];
+      if (!path) return;
+      window.banquoPath = name;
+      buttons.forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-path') === name ? 'true' : 'false'); });
+      if (kicker) kicker.textContent = path.kicker + ' · ' + path.seconds + ' seconds';
+      if (title) title.innerHTML = path.titleHtml;
+      if (cta) cta.textContent = path.cta;
+      if (teaserText) teaserText.textContent = 'Watch the ' + path.seconds + ' second teaser ' + (name === 'theatre' ? 'for theatres' : 'for performers');
+      if (intro) intro.textContent = path.intro;
+      if (select && (fromClick || !select.value)) {
+        select.value = path.audience;
+        select.dispatchEvent(new Event('change'));
+      }
+      if (video && source && source.getAttribute('src') !== path.src) {
+        video.pause();
+        source.setAttribute('src', path.src);
+        video.setAttribute('poster', path.poster);
+        video.load();
+      }
+      if (fromClick && window.history && history.replaceState) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('path', name);
+        history.replaceState(null, '', url.pathname + url.search + url.hash);
+      }
+    }
+
+    buttons.forEach(function (b) {
+      b.addEventListener('click', function () { choose(b.getAttribute('data-path'), true); });
+    });
+
+    var start = new URLSearchParams(window.location.search).get('path');
+    if (PATHS[start]) choose(start, false);
+  })();
 </script>
 
 <script>
