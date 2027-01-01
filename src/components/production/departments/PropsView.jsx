@@ -70,7 +70,13 @@ if (!document.getElementById('propsview-print-styles')) {
 
 const { useState, useRef } = React;
 
-function PropsView({ production, onSave, onUpdateScene }) {
+function PropsView({ production: savedProduction, onSave, onUpdateScene }) {
+  // Scene Builder and the CSV import save props as a plain list; this screen
+  // works with { items }. Read both, so props typed anywhere show up here.
+  const production = React.useMemo(
+    () => (window.sceneProps ? window.sceneProps.forPropsScreen(savedProduction) : savedProduction),
+    [savedProduction]
+  );
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [importing, setImporting] = useState(false);
   const [importStatus, setImportStatus] = useState(null);
@@ -160,10 +166,12 @@ function PropsView({ production, onSave, onUpdateScene }) {
       const [actIdx, sceneIdx, propId] = key.split(':');
       const ai = parseInt(actIdx);
       const si = parseInt(sceneIdx);
-      if (updated.acts[ai]?.scenes[si]?.props) {
-        updated.acts[ai].scenes[si].props = updated.acts[ai].scenes[si].props.filter(
-          p => p.id !== parseFloat(propId)
-        );
+      const scene = updated.acts[ai]?.scenes?.[si];
+      if (scene?.props) {
+        updated.acts[ai].scenes = updated.acts[ai].scenes.map((sc, i) => i !== si ? sc : {
+          ...sc,
+          props: { ...sc.props, items: (sc.props.items || []).filter(p => String(p.id) !== propId) }
+        });
       }
     });
     
@@ -536,8 +544,12 @@ function PropsView({ production, onSave, onUpdateScene }) {
       
       // Add prop to all target scenes
       targetScenes.forEach(({ actIdx, sceneIdx }) => {
-        if (!updated.acts[actIdx].scenes[sceneIdx].props) {
-          updated.acts[actIdx].scenes[sceneIdx].props = [];
+        const sceneForImport = updated.acts[actIdx].scenes[sceneIdx];
+        if (!sceneForImport.props || typeof sceneForImport.props !== 'object') {
+          sceneForImport.props = { items: [] };
+        }
+        if (!Array.isArray(sceneForImport.props.items)) {
+          sceneForImport.props.items = [];
         }
         
         const prop = {
@@ -562,7 +574,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
           assignedTo: propData.assignedTo || ''
         };
         
-        updated.acts[actIdx].scenes[sceneIdx].props.push(prop);
+        updated.acts[actIdx].scenes[sceneIdx].props.items.push(prop);
         imported++;
       });
     }
@@ -660,7 +672,7 @@ function PropsView({ production, onSave, onUpdateScene }) {
       items[propIndex] = { ...items[propIndex], [field]: value };
       updatedActs[actIndex].scenes[sceneIndex].props = { ...propsObj, items };
       if (typeof onUpdateScene === 'function') {
-        onUpdateScene(actIndex, { ...production.acts[actIndex], scenes: updatedActs[actIndex].scenes });
+        onUpdateScene(actIndex, sceneIndex, 'props', { ...propsObj, items });
       }
     }
   };

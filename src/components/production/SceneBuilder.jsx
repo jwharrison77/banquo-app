@@ -573,6 +573,14 @@ function SceneBuilder({ productionId: propId }) {
     window.productionsService.updateProduction(id, { acts: updatedActs });
   };
 
+  // Props can be saved as a plain list or as { items }; read and write either shape.
+  const scenePropItems = (scene) => (window.sceneProps
+    ? window.sceneProps.getItems(scene)
+    : (Array.isArray(scene.props) ? scene.props : []));
+  const scenePropsWith = (scene, items) => (window.sceneProps
+    ? window.sceneProps.withItems(scene.props, items)
+    : items);
+
   const handleUpdateScene = (actIndex, sceneIndex, field, value) => {
     if (saveRefused()) return;
     const updatedActs = [...production.acts];
@@ -1470,17 +1478,17 @@ function SceneBuilder({ productionId: propId }) {
                 (!isDeptManager || myDept === 'props') && isSectionOpen(`${actIndex}-${sceneIndex}`, 'props') && React.createElement(
                   'div',
                   { className: 'pb-3 space-y-3' },
-                  (Array.isArray(scene.props) ? scene.props : []).map((prop, propIdx) => {
+                  scenePropItems(scene).map((prop, propIdx) => {
                     const inputCls = 'w-full px-3 py-2 border border-gray-300 rounded-lg text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-violet-500 focus:border-transparent transition-colors';
                     const updateProp = (field, val) => {
-                      const updated = [...(Array.isArray(scene.props) ? scene.props : [])];
+                      const updated = [...scenePropItems(scene)];
                       updated[propIdx] = { ...updated[propIdx], [field]: val };
-                      handleUpdateScene(actIndex, sceneIndex, 'props', updated);
+                      handleUpdateScene(actIndex, sceneIndex, 'props', scenePropsWith(scene, updated));
                     };
                     return React.createElement(
                       'div',
                       { key: propIdx, className: 'border border-gray-200 rounded-lg p-3 space-y-2 relative' },
-                      React.createElement('button', { type: 'button', onClick: () => handleUpdateScene(actIndex, sceneIndex, 'props', (Array.isArray(scene.props) ? scene.props : []).filter((_, i) => i !== propIdx)), className: 'absolute top-2 right-2 text-gray-400 hover:text-red-500 text-xs' }, '✕'),
+                      React.createElement('button', { type: 'button', onClick: () => handleUpdateScene(actIndex, sceneIndex, 'props', scenePropsWith(scene, scenePropItems(scene).filter((_, i) => i !== propIdx))), className: 'absolute top-2 right-2 text-gray-400 hover:text-red-500 text-xs' }, '✕'),
                       React.createElement('input', { type: 'text', value: prop.name || '', onChange: e => updateProp('name', e.target.value), className: inputCls, placeholder: 'Prop name...' }),
                       React.createElement(
                         'select',
@@ -1491,7 +1499,7 @@ function SceneBuilder({ productionId: propId }) {
                       React.createElement('textarea', { value: prop.notes || '', onChange: e => updateProp('notes', e.target.value), rows: 2, className: inputCls + ' resize-y', placeholder: 'Enter info about use, hazard warning, period, placement, budget, sourcing tips…' })
                     );
                   }),
-                  React.createElement('button', { type: 'button', onClick: () => handleUpdateScene(actIndex, sceneIndex, 'props', [...(Array.isArray(scene.props) ? scene.props : []), {}]), className: 'text-sm text-violet-600 hover:text-violet-800 font-medium' }, '+ Add Prop'),
+                  React.createElement('button', { type: 'button', onClick: () => handleUpdateScene(actIndex, sceneIndex, 'props', scenePropsWith(scene, [...scenePropItems(scene), {}])), className: 'text-sm text-violet-600 hover:text-violet-800 font-medium' }, '+ Add Prop'),
                   !isDeptManager && React.createElement('div', null,
                     React.createElement('label', { className: 'block text-xs font-medium text-gray-600 mb-1' }, "🎭 Director's Props Notes"),
                     React.createElement(MentionTextarea, {

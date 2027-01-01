@@ -123,6 +123,9 @@ function DonorPortal() {
     }
 
     const stats = calculateDonorStats();
+    // Sample and imported contacts may keep only a first and last name, with no full name.
+    const donorFullName = (donor.name || `${donor.firstName || ''} ${donor.lastName || ''}`).trim();
+    const donorFirstName = (donor.firstName || '').trim() || donorFullName.split(' ')[0];
     const theatres = cloud ? (window.donorCloudService?.getTheatres?.() || []) : [];
     const theatreName = data?.getTheatreName?.() || '';
     const DonorDashboardComponent = window.DonorDashboard;
@@ -141,7 +144,7 @@ function DonorPortal() {
                             {donor.donorProfile?.photoUrl ? (
                                 <img
                                     src={donor.donorProfile.photoUrl}
-                                    alt={donor.name}
+                                    alt={donorFullName || 'Donor photo'}
                                     className="w-20 h-20 rounded-full border-4 border-white object-cover"
                                 />
                             ) : (
@@ -151,7 +154,7 @@ function DonorPortal() {
                             )}
                             <div>
                                 <h1 className="text-3xl font-bold flex items-center gap-3">
-                                    Welcome back, {donor.name?.split(' ')[0] || 'Donor'}!
+                                    Welcome back, {donorFirstName || 'Donor'}!
                                     {stats.isTopDonor && (
                                         <span className="px-3 py-1 bg-yellow-400 text-yellow-900 text-sm rounded-full font-semibold flex items-center gap-1">
                                             ⭐ Top Donor #{stats.rank}
