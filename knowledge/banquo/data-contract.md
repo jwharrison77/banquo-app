@@ -50,7 +50,7 @@ CSV imports validate structure (required columns, types, act and scene reference
 
 - An actor with an audition invitation in one of their message threads is marked `is_invited` in `theatre_roster` and gets a portal copy even when not cast. With no casting, that copy holds no shows, castmates, staff or production events: only their own details, their threads and their personal calendar.
 - A signed in performer answers an invitation in the Actor Portal's Messages. The answer goes to `audition_responses` (the thread, message, accept or decline, and the chosen time). They never write theatre localStorage.
-- The publisher checks each answer against this browser's own copy (the thread includes that actor, the invitation is still pending, an accepted time is one the theatre offered), applies it with `messagesService.applyInvitationResponse` (the same code the Messages screen uses: status, auto reply, `calendar_events_{productionId}` and `actor_calendar_{actorId}`), then clears every answer it read.
+- The publisher checks each answer against this browser's own copy (the thread includes that actor, the invitation is still pending, an accepted time is one the theatre offered), applies it with `messagesService.applyInvitationResponse` (the same code the Messages screen uses: status, auto reply, `calendar_events_{productionId}`, the show's `production.calendar` so it reaches the main Calendar and Dashboard, and `actor_calendar_{actorId}`), then clears every answer it read.
 - Sharing a profile still needs a theatre that cast them; an invitation alone isn't enough.
 - The database setup lives in `supabase/step7-audition-invitations.sql` (needs step 3 and step 6).
 

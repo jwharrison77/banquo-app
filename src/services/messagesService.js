@@ -222,11 +222,11 @@
         try {
           const calKey = `calendar_events_${inv.productionId}`;
           const existingCalEvents = JSON.parse(localStorage.getItem(calKey) || '[]');
-          const alreadyInProdCal = existingCalEvents.some(e =>
-            e.invitationThreadId === thread.id && e.attendees?.some(a => a.id === me.id)
-          );
-          if (!alreadyInProdCal) {
-            const auditionEvent = {
+          const isThisAudition = (e) =>
+            e && e.invitationThreadId === thread.id && e.attendees?.some(a => a.id === me.id);
+          let auditionEvent = existingCalEvents.find(isThisAudition);
+          if (!auditionEvent) {
+            auditionEvent = {
               id: 'cal_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
               type: 'audition',
               title: `Audition — ${me.name}`,
@@ -245,26 +245,25 @@
               createdAt: new Date().toISOString(),
             };
             localStorage.setItem(calKey, JSON.stringify([...existingCalEvents, auditionEvent]));
-            window.dispatchEvent(new CustomEvent('productionUpdated', { detail: { id: inv.productionId } }));
             console.log('[handleInvitationResponse] wrote to', calKey);
           } else {
             console.log('[handleInvitationResponse] prod cal duplicate — skipped');
           }
-          // Clean up any stale entries written by old code to production.calendar[].
-          // Skipped on purpose while the saved productions can't be read; the accept still works.
+          // Also on the show's main schedule (production.calendar), where staff-added events live,
+          // so it shows on the main Calendar and Dashboard and stays when staff next edit that
+          // show's calendar. Skipped while the saved productions can't be read; the accept still works.
           if (window.productionsService?.isReadable?.() !== false) {
             try {
-              const prods = JSON.parse(localStorage.getItem('showsuite_productions') || '[]');
-              const prodIdx = prods.findIndex(p => p.id === inv.productionId);
-              if (prodIdx !== -1 && Array.isArray(prods[prodIdx].calendar)) {
-                const before = prods[prodIdx].calendar.length;
-                prods[prodIdx].calendar = prods[prodIdx].calendar.filter(e => !(e.type === 'audition' && e.invitationThreadId));
-                if (prods[prodIdx].calendar.length !== before) {
-                  localStorage.setItem('showsuite_productions', JSON.stringify(prods));
-                }
+              const prod = window.productionsService?.getById?.(inv.productionId);
+              const schedule = Array.isArray(prod?.calendar) ? prod.calendar : [];
+              if (prod && !schedule.some(e => e && (e.id === auditionEvent.id || isThisAudition(e)))) {
+                window.productionsService.updateProduction(inv.productionId, { calendar: [...schedule, auditionEvent] });
               }
-            } catch {}
+            } catch (e) {
+              console.error('[handleInvitationResponse] could not add the audition to the show schedule:', e);
+            }
           }
+          window.dispatchEvent(new CustomEvent('productionUpdated', { detail: { id: inv.productionId } }));
         } catch (e) {
           console.error('[handleInvitationResponse] calendar write failed:', e);
         }
