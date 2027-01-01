@@ -68,7 +68,7 @@ const DEPT_CONFIG = {
     icon: '📦',
     color: 'orange',
     budgetField: 'propsBudget',
-    getItems: (scene) => scene.props?.items || [],
+    getItems: (scene) => window.sceneProps?.getItems(scene) || scene.props?.items || [],
     statusColors: {
       'Ready': 'green', 'Acquired': 'blue', 'In Progress': 'yellow',
       'To Source': 'red', 'Needs Repair': 'orange', 'On Stage': 'purple',

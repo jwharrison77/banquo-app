@@ -471,7 +471,7 @@ function StageManagerView({ production, onUpdateScene, onUpdateProduction }) {
                       })(),
                       // Props
                       (() => {
-                        const propsArr = Array.isArray(scene.props) ? scene.props : [];
+                        const propsArr = window.sceneProps ? window.sceneProps.getItems(scene) : (Array.isArray(scene.props) ? scene.props : []);
                         const propsVal = propsArr
                           .map(p => {
                             const name = (p.name || '').trim();

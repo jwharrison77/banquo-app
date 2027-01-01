@@ -288,7 +288,7 @@ const BudgetService = (() => {
         lighting: [scene.lighting?.fixtures, scene.lighting?.gels, scene.lighting?.cues],
         sound: [scene.sound?.cues, scene.sound?.music, scene.sound?.equipment],
         wardrobe: [scene.wardrobe?.costumes, scene.wardrobe?.items],
-        props: [scene.props?.items],
+        props: [window.sceneProps ? window.sceneProps.getItems(scene) : scene.props?.items],
         set: [scene.set?.pieces, scene.set?.elements]
     });
 

@@ -584,8 +584,9 @@ function CalendarView({ production, onSave, userRole }) {
       production.acts.forEach((act, actIndex) => {
         if (act.scenes && Array.isArray(act.scenes)) {
           act.scenes.forEach((scene, sceneIndex) => {
-            if (scene.props && Array.isArray(scene.props)) {
-              scene.props.forEach((prop, propIndex) => {
+            const sceneProps = window.sceneProps ? window.sceneProps.getItems(scene) : (Array.isArray(scene.props) ? scene.props : []);
+            if (sceneProps.length) {
+              sceneProps.forEach((prop, propIndex) => {
                 props.push({
                   id: prop.id || `${actIndex}-${sceneIndex}-${propIndex}`,
                   name: prop.name || prop.description || 'Unnamed Prop',
