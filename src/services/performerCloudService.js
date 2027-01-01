@@ -259,6 +259,9 @@
         if (!t || typeof t !== 'object') return;
         out.threads[threadId] = {
           ...t,
+          // Which theatre and roster record this thread came from, to answer an invitation in it
+          theatreId,
+          actorId: group.actorId,
           participants: (Array.isArray(t.participants) ? t.participants : []).map(p => ({ ...p, id: swapId(p && p.id) })),
           participantIds: (Array.isArray(t.participantIds) ? t.participantIds : []).map(pid => swapId(pid)),
           messages: (Array.isArray(t.messages) ? t.messages : []).map(m => ({
@@ -300,6 +303,7 @@
       if (sharesError) throw sharesError;
       const built = buildFromRows(rows);
       built.shares = (shareRows || []).map(r => r.theatre_id);
+      markSentAnswers(built.threads, await readSentAnswers(c));
       const profile = profileRows && profileRows[0] ? parse(profileRows[0].value, null) : null;
       setState({
         ...built,
@@ -312,6 +316,72 @@
       console.error('performerCloudService: could not load the portal:', error);
       setState({ status: 'error', error: friendlyLoadError(error) });
     }
+  }
+
+  // ---------- Answering audition invitations ----------
+  // Answers already sent that the theatre hasn't brought in yet. Missing table (step 7 not set up)
+  // or any other error reads as none, so the rest of the portal still loads.
+  async function readSentAnswers(c) {
+    try {
+      const { data, error } = await c.from('audition_responses').select('value');
+      if (error) throw error;
+      return (data || []).map(r => parse(r.value, null)).filter(a => a && typeof a === 'object');
+    } catch (error) {
+      console.error('performerCloudService: could not read sent audition answers:', error);
+      return [];
+    }
+  }
+
+  function markSentAnswers(threads, answers) {
+    answers.forEach(answer => {
+      const thread = threads[answer.threadId];
+      const msg = thread && Array.isArray(thread.messages) ? thread.messages.find(m => m && m.id === answer.messageId) : null;
+      if (!msg || !msg.invitation || msg.invitation.status !== 'pending') return;
+      msg.invitation = {
+        ...msg.invitation,
+        status: answer.status,
+        acceptedSlot: answer.status === 'accepted' ? answer.slot || null : null,
+        waitingOnTheatre: true
+      };
+    });
+  }
+
+  // Sends the performer's answer to the theatre that invited them. The theatre's browser checks
+  // it against its own copy of the invitation and adds the audition to both calendars.
+  async function respondToInvitation({ threadId, messageId, status, slot }) {
+    const c = getClient();
+    if (!c || !state.user) throw new Error('Sign in again to answer this invitation.');
+    const thread = state.threads[threadId];
+    const msg = thread && Array.isArray(thread.messages) ? thread.messages.find(m => m && m.id === messageId) : null;
+    const inv = msg && msg.invitation;
+    if (!thread || !thread.theatreId || !inv || inv.status !== 'pending') {
+      throw new Error('This invitation has already been answered.');
+    }
+    if (status !== 'accepted' && status !== 'declined') throw new Error('Choose accept or decline.');
+    if (status === 'accepted' && !(Array.isArray(inv.slots) && inv.slots.includes(slot))) {
+      throw new Error('Choose one of the offered times first.');
+    }
+    const answer = {
+      threadId,
+      messageId,
+      status,
+      slot: status === 'accepted' ? { date: slot.date, time: slot.time, duration: slot.duration } : null
+    };
+    const { error } = await c.from('audition_responses')
+      .insert({ theatre_id: thread.theatreId, actor_id: String(thread.actorId), value: JSON.stringify(answer) });
+    if (error) {
+      console.error('performerCloudService: could not send the audition answer:', error);
+      const message = String(error.message || '').toLowerCase();
+      if (message.includes('fetch') || message.includes('network') || message.includes('failed to')) {
+        throw new Error("Banquo couldn't reach the cloud, so your answer wasn't sent. Check your internet connection, then try again.");
+      }
+      throw new Error("Your answer wasn't sent. Wait a minute, then try again.");
+    }
+    const threads = { ...state.threads };
+    const copy = { ...thread, messages: thread.messages.map(m => ({ ...m })) };
+    markSentAnswers({ [threadId]: copy }, [answer]);
+    threads[threadId] = copy;
+    setState({ threads });
   }
 
   // ---------- The performer's own profile ----------
@@ -425,6 +495,7 @@
     getStarter: () => state.starter,
     getTheatres: () => Object.values(state.theatres).map(t => ({ ...t, shared: state.shares.includes(t.id) })),
     setSharing,
+    respondToInvitation,
     buildFromRows
   };
 

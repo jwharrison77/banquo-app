@@ -12,8 +12,8 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 |---|---|---|
 | `__storage_test__` | write, remove | `src/components/settings/AboutSettings.jsx`: 62, 63 |
 | `actor_calendar_{actor.id}` | read | `src/components/actor-portal/ActorPersonalCalendar.jsx`: 232 |
-| `actor_calendar_{me.id}` | read, write | `src/components/MessagesView.jsx`: 269, 288 |
-| `banquo_actor_portal_published` | defined | `src/services/actorPortalPublisher.js`: 21 |
+| `actor_calendar_{me.id}` | read, write | `src/services/messagesService.js`: 275, 294 |
+| `banquo_actor_portal_published` | defined | `src/services/actorPortalPublisher.js`: 24 |
 | `banquo_cloud_link` | defined | `src/services/cloudSyncService.js`: 15 |
 | `banquo_cloud_pending` | defined | `src/services/cloudSyncService.js`: 16 |
 | `banquo_cloud_preview` | read, write | `src/services/cloudAuthService.js`: 12, 55, 63 |
@@ -24,10 +24,10 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `banquo_donor_portal_published` | defined | `src/services/donorPortalPublisher.js`: 22 |
 | `banquo_donor_session` | read, remove | `src/services/donorCloudService.js`: 22, 121, 350 |
 | `banquo_notifications_view` | read, write | `src/services/notificationsService.js`: 95, 103, 128 |
-| `banquo_performer_merged` | defined | `src/services/actorPortalPublisher.js`: 22 |
-| `banquo_performer_session` | read, remove | `src/services/performerCloudService.js`: 20, 127, 407 |
+| `banquo_performer_merged` | defined | `src/services/actorPortalPublisher.js`: 25 |
+| `banquo_performer_session` | read, remove | `src/services/performerCloudService.js`: 20, 127, 477 |
 | `banquo_pledges` | read, write | `src/services/pledgesService.js`: 15, 24, 42 |
-| `calendar_events_{inv.productionId}` | read, write | `src/components/MessagesView.jsx`: 218, 241 |
+| `calendar_events_{inv.productionId}` | read, write | `src/services/messagesService.js`: 224, 247 |
 | `calendar_events_{production.id}` | read, write | `src/components/actor-portal/ActorPersonalCalendar.jsx`: 93<br>`src/components/production/CalendarView.jsx`: 28, 40, 147 |
 | `calendarEvents` | read, write | `src/services/volunteerCalendarService.js`: 11, 27, 51, 72, 197, 237, 245 |
 | `consumables_inventory_{production.id}` | read | `src/components/production/departments/SetDesignView.jsx`: 139 |
@@ -59,7 +59,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_active_department_tab` | read, write | `src/components/production/SceneBuilder.jsx`: 371, 772 |
 | `showsuite_active_production` | read, write, remove | `src/services/productionsService.js`: 4, 116, 126, 130<br>`src/utils/dataInitializer.js`: 834 |
 | `showsuite_actor_session` | read, write, remove | `src/components/actor-portal/ActorLogin.jsx`: 306<br>`src/services/actorAuthService.js`: 4, 42, 48, 67, 395 |
-| `showsuite_actors` | read, write | `src/components/ContactsHub.jsx`: 35<br>`src/components/MessagesView.jsx`: 650<br>`src/components/actor-portal/ActorSelfDashboard.jsx`: 5<br>`src/components/production/SceneBuilder.jsx`: 235, 1964<br>`src/services/actorPortalPublisher.js`: 263<br>`src/services/actorsService.js`: 4<br>`src/utils/dataInitializer.js`: 832 |
+| `showsuite_actors` | read, write | `src/components/ContactsHub.jsx`: 35<br>`src/components/MessagesView.jsx`: 546<br>`src/components/actor-portal/ActorSelfDashboard.jsx`: 5<br>`src/components/production/SceneBuilder.jsx`: 235, 1964<br>`src/services/actorPortalPublisher.js`: 266<br>`src/services/actorsService.js`: 4<br>`src/utils/dataInitializer.js`: 832 |
 | `showsuite_branding_version` | read, write | `src/services/organizationService.js`: 102, 176, 184, 192 |
 | `showsuite_campaigns` | read, write | `src/components/settings/DataManagementSettings.jsx`: 251<br>`src/services/campaignsService.js`: 21, 105<br>`src/services/donorPortalPublisher.js`: 177<br>`src/utils/dataInitializer.js`: 829 |
 | `showsuite_cast_list_collapsed` | read, write | `src/components/production/CharacterCastList.jsx`: 14, 35 |
@@ -83,14 +83,14 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_org_runway` | read, write | `src/services/runwayService.js`: 10, 23, 39 |
 | `showsuite_organization` | read, write | `src/components/SuperAdminDashboard.jsx`: 283<br>`src/services/donorCloudService.js`: 482<br>`src/services/organizationService.js`: 6, 172, 205 |
 | `showsuite_production_budgets` | read, write | `src/services/budgetService.js`: 2, 44, 76 |
-| `showsuite_productions` | read, write | `src/components/AppRecovery.jsx`: 18, 108<br>`src/components/MessagesView.jsx`: 251, 257, 304<br>`src/components/actor-portal/ActorPersonalCalendar.jsx`: 68<br>`src/components/budget/ProductionBudgetManager.jsx`: 13, 87, 91<br>`src/components/budget/ProductionBudgetsFinancialView.jsx`: 138<br>`src/components/production/ProductionsView.jsx`: 94, 101<br>`src/components/production/SceneBuilder.jsx`: 496, 617, 624<br>`src/components/production/departments/LightingView.jsx`: 14<br>`src/components/production/departments/ProductionImagesManager.jsx`: 52, 56<br>`src/components/production/departments/SoundDepartmentView.jsx`: 16<br>`src/components/settings/DataManagementSettings.jsx`: 266<br>`src/services/breakEvenService.js`: 36, 42, 89, 124<br>`src/services/budgetService.js`: 262, 354, 401<br>`src/services/productionsService.js`: 3, 16, 74, 92, 103, 112<br>`src/utils/dataInitializer.js`: 833 |
+| `showsuite_productions` | read, write | `src/components/AppRecovery.jsx`: 18, 108<br>`src/components/MessagesView.jsx`: 200<br>`src/components/actor-portal/ActorPersonalCalendar.jsx`: 68<br>`src/components/budget/ProductionBudgetManager.jsx`: 13, 87, 91<br>`src/components/budget/ProductionBudgetsFinancialView.jsx`: 138<br>`src/components/production/ProductionsView.jsx`: 94, 101<br>`src/components/production/SceneBuilder.jsx`: 496, 617, 624<br>`src/components/production/departments/LightingView.jsx`: 14<br>`src/components/production/departments/ProductionImagesManager.jsx`: 52, 56<br>`src/components/production/departments/SoundDepartmentView.jsx`: 16<br>`src/components/settings/DataManagementSettings.jsx`: 266<br>`src/services/breakEvenService.js`: 36, 42, 89, 124<br>`src/services/budgetService.js`: 262, 354, 401<br>`src/services/messagesService.js`: 257, 263<br>`src/services/productionsService.js`: 3, 16, 74, 92, 103, 112<br>`src/utils/dataInitializer.js`: 833 |
 | `showsuite_report_history` | read, write | `src/components/financial/ReportsView.jsx`: 319, 321, 325 |
 | `showsuite_scene_role_display_mode` | read, write | `src/components/production/SceneBuilder.jsx`: 380, 961 |
 | `showsuite_staff_contact_id` | read, write, remove | `src/app/App.jsx`: 676, 737, 747, 1142, 1145<br>`src/components/DepartmentCalendar.jsx`: 44<br>`src/components/DepartmentDashboard.jsx`: 190<br>`src/components/production/ProductionsView.jsx`: 52, 71<br>`src/components/production/SceneBuilder.jsx`: 399, 777, 810 |
 | `showsuite_staff_notifications_seen_at` | read, write | `src/services/notificationsService.js`: 96, 136, 162 |
 | `showsuite_user_preferences` | read, write | `src/services/preferencesService.js`: 11, 45, 69 |
 | `showsuite_user_role` | read, write | `banquo-wizard__1_.html`: 3085<br>`src/app/App.jsx`: 576, 579, 657, 731<br>`src/components/AppRecovery.jsx`: 89<br>`src/components/DepartmentCalendar.jsx`: 2<br>`src/components/DepartmentDashboard.jsx`: 189<br>`src/components/actor-portal/ActorLogin.jsx`: 308, 310<br>`src/components/budget/ProductionBudgetManager.jsx`: 6<br>`src/components/production/ProductionsView.jsx`: 56<br>`src/components/production/SceneBuilder.jsx`: 384 |
-| `showsuite_users` | read, write | `src/components/MessagesView.jsx`: 649<br>`src/components/settings/DataManagementSettings.jsx`: 48, 65<br>`src/services/cloudSyncService.js`: 20, 538<br>`src/services/usersService.js`: 6, 117, 134 |
+| `showsuite_users` | read, write | `src/components/MessagesView.jsx`: 545<br>`src/components/settings/DataManagementSettings.jsx`: 48, 65<br>`src/services/cloudSyncService.js`: 20, 538<br>`src/services/usersService.js`: 6, 117, 134 |
 | `showsuite_venues` | read, write | `src/services/venuesService.js`: 7, 68, 82 |
 | `showsuite_wizard_actor_preview` | read, write | `banquo-wizard__1_.html`: 3084<br>`src/app/App.jsx`: 64, 221 |
 | `tools_inventory_{production.id}` | read | `src/components/production/departments/SetDesignView.jsx`: 135 |
@@ -124,9 +124,9 @@ These calls pass a variable or expression as the key. Check them by hand when ch
 | `src/components/settings/DataManagementSettings.jsx` | 269 | write | `key` |
 | `src/components/settings/DataManagementSettings.jsx` | 557 | read | `key` |
 | `src/components/settings/DataManagementSettings.jsx` | 619 | remove | `key` |
-| `src/services/actorPortalPublisher.js` | 36 | read | `key` |
-| `src/services/actorPortalPublisher.js` | 49 | read | `key` |
-| `src/services/actorPortalPublisher.js` | 56 | write | `key` |
+| `src/services/actorPortalPublisher.js` | 39 | read | `key` |
+| `src/services/actorPortalPublisher.js` | 52 | read | `key` |
+| `src/services/actorPortalPublisher.js` | 59 | write | `key` |
 | `src/services/actorsService.js` | 9 | read | `key` |
 | `src/services/actorsService.js` | 19 | write | `key` |
 | `src/services/campaignsService.js` | 86 | read | `key` |
@@ -143,7 +143,7 @@ These calls pass a variable or expression as the key. Check them by hand when ch
 | `src/services/donorPortalPublisher.js` | 34 | read | `key` |
 | `src/services/donorPortalPublisher.js` | 44 | read | `key` |
 | `src/services/donorPortalPublisher.js` | 51 | write | `key` |
-| `src/services/performerCloudService.js` | 434 | read | `key` |
+| `src/services/performerCloudService.js` | 505 | read | `key` |
 | `src/services/pledgesService.js` | 55 | read | `key` |
 | `src/utils/dataInitializer.js` | 864 | read | `key` |
 | `src/utils/volunteerDataInitializer.js` | 6 | read | `key` |

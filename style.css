@@ -1635,6 +1635,15 @@ html[data-theme="light"] .prod-card-btn--primary:hover {
 .ap-rom-thread-btn { width: 100%; text-align: left; padding: 12px 16px; min-height: 44px; display: flex; justify-content: space-between; gap: 12px; background: transparent; border: 0; cursor: pointer; color: var(--color-text-primary); }
 .ap-rom-thread-btn:focus-visible { outline: 2px solid var(--color-accent-gold); outline-offset: 2px; }
 .ap-rom-msg { padding: 12px 16px; border-top: 1px solid var(--color-border); }
+.ap-inv { margin-top: 12px; padding: 12px; border: 1px solid var(--color-border-strong); border-radius: 8px; background: var(--color-bg-elevated); }
+.ap-inv fieldset { border: 0; padding: 0; margin: 8px 0 0; }
+.ap-inv-slot { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 0; cursor: pointer; color: var(--color-text-primary); font-size: 14px; }
+.ap-inv-slot input { width: 20px; height: 20px; }
+.ap-inv-slot input:focus-visible, .ap-inv-accept:focus-visible, .ap-inv-decline:focus-visible { outline: 2px solid var(--color-accent-gold); outline-offset: 2px; }
+.ap-inv-accept { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 0; background: #7a1f24; color: #f4ede2; font-weight: 600; cursor: pointer; }
+.ap-inv-accept:hover { background: #a6282f; }
+.ap-inv-decline { min-height: 44px; padding: 0 16px; border-radius: 6px; border: 1px solid var(--color-border-strong); background: transparent; color: var(--color-text-primary); cursor: pointer; }
+.ap-inv-accept:disabled, .ap-inv-decline:disabled { opacity: 0.6; cursor: default; }
 
 .ap-sidebar { width: 220px; flex-shrink: 0; background: var(--color-sidebar-bg); color: #fff; display: flex; flex-direction: column; overflow: hidden; }
 .ap-admin-banner { position: fixed; top: 0; left: 0; right: 0; z-index: 9999; display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 16px; background: var(--legacy-purple); color: #fff; font-size: 13px; }

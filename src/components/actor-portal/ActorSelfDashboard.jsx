@@ -231,7 +231,8 @@ function ActorProfileSharing() {
   const cloud = window.performerCloudService;
   const [busyId, setBusyId] = useState(null);
   const [error, setError] = useState('');
-  const theatres = cloud?.getTheatres ? cloud.getTheatres() : [];
+  // Only theatres that cast them: one that has only invited them to audition can't see profiles yet
+  const theatres = (cloud?.getTheatres ? cloud.getTheatres() : []).filter(t => t.productions.length > 0);
   if (!window.actorPortalData?.isCloud?.() || theatres.length === 0) return null;
 
   const change = async (theatre, share) => {

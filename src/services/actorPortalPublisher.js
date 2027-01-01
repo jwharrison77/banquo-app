@@ -5,11 +5,14 @@
  * staff member is signed in. A moment after the theatre's data reaches the cloud it:
  *   1. brings in profile edits from performers on the roster (same email) who chose to
  *      share their profile with this theatre, so their own profile wins over the theatre's copy;
- *   2. lists each roster actor's email, and whether they are cast, in theatre_roster;
- *   3. writes each cast actor's private copy to actor_portal_data: only the shows
+ *   2. brings in performers' answers to audition invitations (step 7), the same way an
+ *      actor answering in this browser would: status, auto reply and both calendars;
+ *   3. lists each roster actor's email, and whether they are cast or invited to audition,
+ *      in theatre_roster;
+ *   4. writes each cast or invited actor's private copy to actor_portal_data: only the shows
  *      they're cast in (no budgets, costs or department data), the calendar events
  *      the actor calendar shows them, castmates' names, their rehearsal notes and
- *      the message threads they're part of.
+ *      the message threads they're part of. An actor only invited gets no shows.
  *
  * If the saved actors or productions can't be read, it does nothing at all, so a
  * damaged list can never empty the cloud copy. Bookkeeping keys:
@@ -271,6 +274,46 @@
     return next;
   }
 
+  // ---------- Bringing in answers to audition invitations ----------
+  function sameSlot(a, b) {
+    return !!(a && b && a.date === b.date && a.time === b.time && Number(a.duration) === Number(b.duration));
+  }
+
+  function hasInvitation(thread, actorId) {
+    return !!(thread && Array.isArray(thread.participantIds) && thread.participantIds.includes(actorId) &&
+      Array.isArray(thread.messages) && thread.messages.some(m => m && m.invitation));
+  }
+
+  // Each answer is checked against this browser's own copy of the invitation: the thread must
+  // include that actor, the invitation must still be waiting, and an accepted time must be one
+  // the theatre offered. Every answer read is then cleared from the cloud, used or not.
+  async function foldAuditionResponses(c, theatreId, actors) {
+    const service = global.messagesService;
+    if (!service?.applyInvitationResponse) return;
+    const { data, error } = await c.from('audition_responses')
+      .select('id, actor_id, value').eq('theatre_id', theatreId).order('created_at', { ascending: true });
+    if (error) throw error;
+    if (!data || !data.length) return;
+    data.forEach(row => {
+      let answer = null;
+      try { answer = JSON.parse(row.value); } catch (e) { answer = null; }
+      if (!answer || typeof answer !== 'object') return;
+      const status = answer.status === 'accepted' || answer.status === 'declined' ? answer.status : null;
+      const actor = actors.find(a => a && String(a.id) === String(row.actor_id));
+      const thread = (service.load().threads || {})[answer.threadId];
+      const msg = thread && Array.isArray(thread.messages) ? thread.messages.find(m => m && m.id === answer.messageId) : null;
+      const inv = msg && msg.invitation;
+      if (!status || !actor || !thread || !hasInvitation(thread, actor.id) || !inv || inv.status !== 'pending') return;
+      const slot = status === 'accepted' ? (Array.isArray(inv.slots) ? inv.slots.find(s => sameSlot(s, answer.slot)) : null) : null;
+      if (status === 'accepted' && !slot) return;
+      const name = `${text(actor.firstName) || ''} ${text(actor.lastName) || ''}`.trim() || 'Actor';
+      service.applyInvitationResponse({ thread, msg, responder: { id: actor.id, name, role: 'actor' }, status, slot });
+    });
+    const ids = data.map(r => r.id);
+    const { error: clearError } = await c.from('audition_responses').delete().eq('theatre_id', theatreId).in('id', ids);
+    if (clearError) throw clearError;
+  }
+
   // ---------- Publishing ----------
   let timer = null;
   let running = false;
@@ -297,6 +340,7 @@
     running = true;
     try {
       actors = await mergeProfiles(c, link.theatreId, actors);
+      await foldAuditionResponses(c, link.theatreId, actors);
       const contacts = readListOrEmpty('showsuite_contacts');
       const messages = readObject('scenestave_messages', { threads: {} });
 
@@ -307,8 +351,10 @@
         const email = cleanEmail(actor.email);
         if (!email) return;
         const isCast = productions.some(p => characters(p).some(ch => ch.actorId === actor.id));
-        roster[actor.id] = { actor_id: String(actor.id), email, is_cast: isCast };
-        if (isCast) copies[actor.id] = buildCopy(actor, productions, actors, contacts, messages);
+        const threads = messages && messages.threads && typeof messages.threads === 'object' ? Object.values(messages.threads) : [];
+        const isInvited = threads.some(t => hasInvitation(t, actor.id));
+        roster[actor.id] = { actor_id: String(actor.id), email, is_cast: isCast, is_invited: isInvited };
+        if (isCast || isInvited) copies[actor.id] = buildCopy(actor, productions, actors, contacts, messages);
       });
 
       const record = readObject(PUBLISHED_KEY, {});
@@ -330,7 +376,7 @@
       const rosterRows = [];
       Object.values(roster).forEach(row => {
         const id = 'roster|' + row.actor_id;
-        fp[id] = fingerprint(row.email + '|' + row.is_cast);
+        fp[id] = fingerprint(row.email + '|' + row.is_cast + '|' + row.is_invited);
         if (!inCloudRoster[row.actor_id] || known[id] !== fp[id]) rosterRows.push({ theatre_id: link.theatreId, ...row });
       });
       if (rosterRows.length) {
@@ -353,7 +399,7 @@
         if (error) throw error;
       }
 
-      // Copies for actors no longer cast, then roster rows for actors removed or without an email
+      // Copies for actors no longer cast or invited, then roster rows for actors removed or without an email
       const staleCopies = (cloudCopies || []).filter(r => !copies[r.actor_id] || !(r.key in copies[r.actor_id]));
       const staleByActor = {};
       staleCopies.forEach(r => { (staleByActor[r.actor_id] = staleByActor[r.actor_id] || []).push(r.key); });
@@ -383,6 +429,11 @@
   global.addEventListener('banquo-cloud-sync', (event) => {
     const detail = event && event.detail;
     if (detail && detail.linked && detail.state === 'saved' && !detail.pending) schedule();
+  });
+
+  // Coming back to the theatre's tab also checks for performers' answers to audition invitations
+  global.document?.addEventListener?.('visibilitychange', () => {
+    if (global.document.visibilityState === 'visible') schedule();
   });
 
   global.actorPortalPublisher = { publish, buildCopy, applyProfile };
