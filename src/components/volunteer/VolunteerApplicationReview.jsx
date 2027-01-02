@@ -225,7 +225,7 @@ const VolunteerApplicationReview = ({ userRole='Admin' }) => {
 
   return (
     <div className="p-4 space-y-4 text-gray-900" aria-label="Volunteer Application Review">
-      <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <header className="vol-page-header flex flex-row gap-3 items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900 vol-page-title">Application Review</h1>
           <div className="text-xs vol-page-subtitle mt-1">Manage volunteer applications lifecycle</div>
@@ -266,7 +266,7 @@ const VolunteerApplicationReview = ({ userRole='Admin' }) => {
         )}
       </div>
 
-      <div className="grid md:grid-cols-2 gap-3" aria-label="Applications List">
+      <div className="grid gap-3 grid-cols-2" aria-label="Applications List">
         {filtered.length === 0 && <div className="text-sm text-gray-500 col-span-full">No applications match filters.</div>}
         {filtered.map(app => {
           const name = `${app.firstName} ${app.lastName}`;
@@ -346,10 +346,10 @@ const VolunteerApplicationReview = ({ userRole='Admin' }) => {
                   {/* Contact Info */}
                   <div className="border rounded p-2 bg-gray-50">
                     <div className="font-medium text-gray-900 mb-1">Contact Info</div>
-                    <div className="grid sm:grid-cols-2 gap-1">
+                    <div className="grid gap-1 grid-cols-2">
                       <div>Email: <a className="text-violet-700" href={`mailto:${app.email}`}>{app.email || '—'}</a></div>
                       <div>Phone: {app.phone || '—'}</div>
-                      {app.address?.street && <div className="sm:col-span-2">Address: {app.address.street}, {app.address.city||''} {app.address.state||''} {app.address.zip||''}</div>}
+                      {app.address?.street && <div className="col-span-2">Address: {app.address.street}, {app.address.city||''} {app.address.state||''} {app.address.zip||''}</div>}
                     </div>
                   </div>
                   {/* Availability */}

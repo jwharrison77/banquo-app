@@ -65,6 +65,12 @@ CSV imports validate structure (required columns, types, act and scene reference
 - Pledges live in `banquo_pledges` (`src/services/pledgesService.js`), apart from `showsuite_donations`, so they never count in any total. Mark Received on the Financial Donations screen records one as a donation dated today. `banquo_pledges` is in the cloud copy and the full backup. Each new pledge the publisher brings in adds a `type: 'pledge'` entry to `showsuite_notifications` (no `contactId`, so it shows only on the staff bell), and the staff Dashboard shows a waiting pledges notice read live from `banquo_pledges`.
 - The database setup lives in `supabase/step4-donor-accounts.sql`, then `supabase/step4-donor-edits-and-pledges.sql`.
 
+## Volunteers
+
+- Volunteer records are contacts with `isVolunteer: true`, a `volunteerInfo` object or a "volunteer" tag. `src/services/volunteerStorageService.js` reads them from the main list `showsuite_contacts` and from the older volunteer list `contacts` (left out when the main list has the same ID or email), and saves each change back to the list the record came from. Approved applications go into `showsuite_contacts`, or mark the contact with the same email as a volunteer.
+- Opportunities, shifts and applications stay in `volunteerOpportunities`, `volunteerShifts` and `volunteerApplications`. A shift's `slotsFilled` counts confirmed and completed assignments.
+- Staff manage volunteers at `#/volunteer-management` (Contacts, Volunteers, Manage Volunteers).
+
 ## Notifications
 
 - Notifications live in `showsuite_notifications` (managed by `src/services/notificationsService.js`). The `read` flag on each one is the invited person's own read state.

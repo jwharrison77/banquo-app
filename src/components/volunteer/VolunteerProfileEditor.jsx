@@ -39,9 +39,7 @@ const VolunteerProfileEditor = ({ contactId, onClose=()=>{}, userRole='Admin', o
   const [availabilityTimes, setAvailabilityTimes] = useState(buildDefaultAvailabilityTimes());
 
   useEffect(()=>{
-    const raw = localStorage.getItem('contacts');
-    const contacts = raw ? JSON.parse(raw) : [];
-    setContact(contacts.find(c => c.id === contactId));
+    setContact(window.volunteerStorageService?.getVolunteerById?.(contactId) || undefined);
   }, [contactId, refreshToken]);
 
   // Safe volunteer info object (works before contact is loaded)
@@ -259,15 +257,9 @@ const VolunteerProfileEditor = ({ contactId, onClose=()=>{}, userRole='Admin', o
     const ok = validateProfile(contact.volunteerInfo||{});
     if (!ok) { window.toast?.error('Please fix the highlighted errors'); return; }
     setSaving(true);
-    const raw = localStorage.getItem('contacts');
-    const contacts = raw ? JSON.parse(raw) : [];
-    const idx = contacts.findIndex(c => c.id === contact.id);
-    if (idx >= 0) {
-      contacts[idx] = contact;
-      contacts[idx].updatedAt = Date.now();
-      localStorage.setItem('contacts', JSON.stringify(contacts));
-    }
+    const saved = window.volunteerStorageService?.saveVolunteerContact?.(contact);
     setSaving(false);
+    if (!saved) { window.toast?.error('Couldn’t save this volunteer. Try again.'); return; }
     setDirty(false);
     setRefreshToken(t=>t+1);
     onUpdated(contact);
@@ -451,7 +443,7 @@ const VolunteerProfileEditor = ({ contactId, onClose=()=>{}, userRole='Admin', o
             {/* Compliance */}
             <section className="border rounded p-3 bg-gray-50 text-gray-900">
               <h3 className="font-semibold text-sm mb-2 text-gray-900">Compliance & Milestones</h3>
-              <div className="grid md:grid-cols-2 gap-3">
+              <div className="grid gap-3 grid-cols-2">
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <input type="checkbox" title="Orientation completed" checked={!!info.orientationCompleted} onChange={e=>updateVolunteerInfo({ orientationCompleted: e.target.checked, orientationDate: e.target.checked? Date.now(): null })} />
@@ -477,7 +469,7 @@ const VolunteerProfileEditor = ({ contactId, onClose=()=>{}, userRole='Admin', o
             {/* Emergency Contact */}
             <section className="border rounded p-3 bg-gray-50 text-gray-900">
               <h3 className="font-semibold text-sm mb-2 text-gray-900">Emergency Contact</h3>
-              <div className="grid md:grid-cols-3 gap-2">
+              <div className="grid gap-2 grid-cols-3">
                 <div>
                   <input
                     title="Emergency contact name"
@@ -577,7 +569,7 @@ const StatisticsTab = ({ contact, calc }) => {
     <div className="text-xs space-y-4">
       <section className="border rounded p-3 bg-gray-50 text-gray-900">
         <h3 className="font-semibold text-sm mb-2 text-gray-900">Core Metrics</h3>
-        <div className="grid sm:grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="grid gap-3 grid-cols-4">
           <MetricCard label="Total Hours" value={hours} />
           <MetricCard label="Completion Rate" value={completion+'%'} />
           <MetricCard label="Avg Hours/Shift" value={avg} />

@@ -31,7 +31,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `calendar_events_{production.id}` | read, write | `src/components/actor-portal/ActorPersonalCalendar.jsx`: 93<br>`src/components/production/CalendarView.jsx`: 28, 40, 147 |
 | `calendarEvents` | read, write | `src/services/volunteerCalendarService.js`: 11, 27, 51, 72, 197, 237, 245 |
 | `consumables_inventory_{production.id}` | read | `src/components/production/departments/SetDesignView.jsx`: 139 |
-| `contacts` | read, write | `src/components/VolunteerLoginModal.jsx`: 27<br>`src/components/volunteer/VolunteerDashboard.jsx`: 405, 450<br>`src/components/volunteer/VolunteerProfileEditor.jsx`: 42, 262, 268<br>`src/services/volunteerCalendarService.js`: 294<br>`src/services/volunteerStorageService.js`: 15, 578, 595, 613, 627, 669, 703, 723, 733, 750, 766<br>`src/utils/volunteerDataInitializer.js`: 273 |
+| `contacts` | read, write | `src/components/VolunteerLoginModal.jsx`: 27<br>`src/services/volunteerStorageService.js`: 15, 604, 639<br>`src/utils/volunteerDataInitializer.js`: 273 |
 | `donor_session_id` | read, write, remove | `src/services/donorAuthService.js`: 7, 20, 29, 49 |
 | `pams_sweater_auth` | read, write | `banquo-wizard__1_.html`: 3086<br>`gate.html`: 95, 106<br>`index.html`: 6 |
 | `rentals_{production.id}` | read | `src/components/production/departments/SetDesignView.jsx`: 143 |
@@ -63,7 +63,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_branding_version` | read, write | `src/services/organizationService.js`: 102, 176, 184, 192 |
 | `showsuite_campaigns` | read, write | `src/components/settings/DataManagementSettings.jsx`: 251<br>`src/services/campaignsService.js`: 21, 105<br>`src/services/donorPortalPublisher.js`: 177<br>`src/utils/dataInitializer.js`: 829 |
 | `showsuite_cast_list_collapsed` | read, write | `src/components/production/CharacterCastList.jsx`: 14, 35 |
-| `showsuite_contacts` | read, write | `src/components/ContactsHub.jsx`: 34<br>`src/components/production/CharacterCastList.jsx`: 75, 77<br>`src/components/settings/DataManagementSettings.jsx`: 242, 657<br>`src/services/contactsService.js`: 23, 47<br>`src/services/donorPortalPublisher.js`: 288<br>`src/utils/dataInitializer.js`: 830 |
+| `showsuite_contacts` | read, write | `src/components/ContactsHub.jsx`: 34<br>`src/components/production/CharacterCastList.jsx`: 75, 77<br>`src/components/settings/DataManagementSettings.jsx`: 242, 657<br>`src/services/contactsService.js`: 23, 47<br>`src/services/donorPortalPublisher.js`: 288<br>`src/services/volunteerStorageService.js`: 582, 594, 616<br>`src/utils/dataInitializer.js`: 830 |
 | `showsuite_crew_list_collapsed` | read, write | `src/components/production/CrewList.jsx`: 10, 28 |
 | `showsuite_current_role` | read, write | `src/components/common/UserRoleSelector.jsx`: 17, 45 |
 | `showsuite_current_user` | read, write | `src/components/MessagesView.jsx`: 136<br>`src/services/authService.js`: 8, 12, 34, 45<br>`src/services/usersService.js`: 7, 122, 220, 229 |
@@ -86,7 +86,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_productions` | read, write | `src/components/AppRecovery.jsx`: 18, 108<br>`src/components/MessagesView.jsx`: 200<br>`src/components/actor-portal/ActorPersonalCalendar.jsx`: 68<br>`src/components/budget/ProductionBudgetManager.jsx`: 13, 87, 91<br>`src/components/budget/ProductionBudgetsFinancialView.jsx`: 138<br>`src/components/production/ProductionsView.jsx`: 94, 101<br>`src/components/production/SceneBuilder.jsx`: 496, 617, 624<br>`src/components/production/departments/LightingView.jsx`: 14<br>`src/components/production/departments/ProductionImagesManager.jsx`: 52, 56<br>`src/components/production/departments/SoundDepartmentView.jsx`: 16<br>`src/components/settings/DataManagementSettings.jsx`: 266<br>`src/services/breakEvenService.js`: 36, 42, 89, 124<br>`src/services/budgetService.js`: 262, 354, 401<br>`src/services/productionsService.js`: 3, 16, 74, 92, 103, 112<br>`src/utils/dataInitializer.js`: 833 |
 | `showsuite_report_history` | read, write | `src/components/financial/ReportsView.jsx`: 319, 321, 325 |
 | `showsuite_scene_role_display_mode` | read, write | `src/components/production/SceneBuilder.jsx`: 380, 961 |
-| `showsuite_staff_contact_id` | read, write, remove | `src/app/App.jsx`: 676, 737, 747, 1142, 1145<br>`src/components/DepartmentCalendar.jsx`: 44<br>`src/components/DepartmentDashboard.jsx`: 190<br>`src/components/production/ProductionsView.jsx`: 52, 71<br>`src/components/production/SceneBuilder.jsx`: 399, 777, 810 |
+| `showsuite_staff_contact_id` | read, write, remove | `src/app/App.jsx`: 676, 737, 747, 1152, 1155<br>`src/components/DepartmentCalendar.jsx`: 44<br>`src/components/DepartmentDashboard.jsx`: 190<br>`src/components/production/ProductionsView.jsx`: 52, 71<br>`src/components/production/SceneBuilder.jsx`: 399, 777, 810 |
 | `showsuite_staff_notifications_seen_at` | read, write | `src/services/notificationsService.js`: 96, 136, 162 |
 | `showsuite_user_preferences` | read, write | `src/services/preferencesService.js`: 11, 45, 69 |
 | `showsuite_user_role` | read, write | `banquo-wizard__1_.html`: 3085<br>`src/app/App.jsx`: 576, 579, 657, 731<br>`src/components/AppRecovery.jsx`: 89<br>`src/components/DepartmentCalendar.jsx`: 2<br>`src/components/DepartmentDashboard.jsx`: 189<br>`src/components/actor-portal/ActorLogin.jsx`: 308, 310<br>`src/components/budget/ProductionBudgetManager.jsx`: 6<br>`src/components/production/ProductionsView.jsx`: 56<br>`src/components/production/SceneBuilder.jsx`: 384 |
@@ -94,8 +94,8 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `showsuite_venues` | read, write | `src/services/venuesService.js`: 7, 68, 82 |
 | `showsuite_wizard_actor_preview` | read, write | `banquo-wizard__1_.html`: 3084<br>`src/app/App.jsx`: 64, 221 |
 | `tools_inventory_{production.id}` | read | `src/components/production/departments/SetDesignView.jsx`: 135 |
-| `volunteer_dashboard_dismissed_alerts` | read, write | `src/components/volunteer/VolunteerDashboard.jsx`: 49, 55 |
-| `volunteerApplications` | read, write | `src/components/ContactsHub.jsx`: 598<br>`src/components/volunteer/VolunteerDashboard.jsx`: 529, 576<br>`src/components/volunteer/VolunteerPortalHome.jsx`: 104, 105<br>`src/services/volunteerStorageService.js`: 14, 425, 481, 560<br>`src/utils/volunteerDataInitializer.js`: 275 |
+| `volunteer_dashboard_dismissed_alerts` | read, write | `src/components/volunteer/VolunteerDashboard.jsx`: 46, 52 |
+| `volunteerApplications` | read, write | `src/components/ContactsHub.jsx`: 598<br>`src/components/volunteer/VolunteerPortalHome.jsx`: 104, 105<br>`src/services/volunteerStorageService.js`: 14, 432, 488, 567<br>`src/utils/volunteerDataInitializer.js`: 275 |
 | `volunteerEmailTemplates` | read, write | `src/components/volunteer/VolunteerCommunication.jsx`: 36, 45, 60 |
 | `volunteerImpactMessage` | read | `src/components/_disabled/VolunteerImpactTracker.jsx`: 104 |
 | `volunteerLeaderboardPrivacy` | read | `src/components/_disabled/VolunteerImpactTracker.jsx`: 91 |
@@ -105,7 +105,7 @@ Access: **read** (`getItem`), **write** (`setItem`), **remove** (`removeItem`), 
 | `volunteerSessionData` | defined | `src/components/volunteer/VolunteerLogin.jsx`: 13 |
 | `volunteerSessionExpiry` | defined | `src/components/volunteer/VolunteerLogin.jsx`: 14 |
 | `volunteerSessionId` | defined | `src/components/volunteer/VolunteerLogin.jsx`: 12 |
-| `volunteerShifts` | read, write | `src/components/volunteer/VolunteerDashboard.jsx`: 454, 525<br>`src/services/volunteerStorageService.js`: 13, 158, 214, 231<br>`src/utils/volunteerDataInitializer.js`: 274 |
+| `volunteerShifts` | read, write | `src/services/volunteerStorageService.js`: 13, 158, 217, 234<br>`src/utils/volunteerDataInitializer.js`: 274 |
 | `wiz-theme` | read, write | `intention_wizard.html`: 687, 690 |
 
 ## Calls the scanner could not resolve

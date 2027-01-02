@@ -291,9 +291,7 @@ function isVolunteerAvailable(volunteerId, date) {
     const dayName = dayNames[dateObj.getDay()];
     
     // Get volunteer profile
-    const contactsData = localStorage.getItem('contacts');
-    const contacts = contactsData ? JSON.parse(contactsData) : [];
-    const volunteer = contacts.find(c => c.id === volunteerId && c.isVolunteer);
+    const volunteer = window.volunteerStorageService?.getVolunteerById?.(volunteerId) || null;
     
     if (!volunteer || !volunteer.volunteerInfo) {
       return false;

@@ -206,7 +206,7 @@ const VolunteerReports = ({ userRole='Admin' }) => {
 
   return (
     <div className="p-4 space-y-4 print:p-0" aria-label="Volunteer Reports">
-      <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 print:hidden">
+      <header className="vol-page-header flex flex-row gap-3 print:hidden items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900 vol-page-title">Volunteer Reports</h1>
           <div className="text-xs vol-page-subtitle mt-1">Generate insights and export data</div>
@@ -271,7 +271,7 @@ const VolunteerReports = ({ userRole='Admin' }) => {
             )}
             {tab==='Shift Coverage' && reportData.rows && reportData.summary && (
               <div>
-                <div className="grid sm:grid-cols-4 gap-3 mb-3 text-xs">
+                <div className="grid gap-3 mb-3 text-xs grid-cols-4">
                   <div className="border rounded p-2 bg-gray-50 text-gray-900"><div className="text-[10px] text-gray-600">Total Shifts</div><div className="font-semibold text-gray-900">{reportData.summary.total}</div></div>
                   <div className="border rounded p-2 bg-green-50"><div className="text-[10px] text-gray-600">Fully Staffed</div><div className="font-semibold text-green-700">{reportData.summary.fullyStaffed}</div></div>
                   <div className="border rounded p-2 bg-yellow-50"><div className="text-[10px] text-gray-600">Partial</div><div className="font-semibold text-yellow-700">{reportData.summary.partial}</div></div>
@@ -289,7 +289,7 @@ const VolunteerReports = ({ userRole='Admin' }) => {
             )}
             {tab==='Retention' && reportData.summary && reportData.rows && (
               <div>
-                <div className="grid sm:grid-cols-4 gap-3 mb-3 text-xs">
+                <div className="grid gap-3 mb-3 text-xs grid-cols-4">
                   <div className="border rounded p-2 bg-gray-50 text-gray-900"><div className="text-[10px] text-gray-600">Total</div><div className="font-semibold text-gray-900">{reportData.summary.total}</div></div>
                   <div className="border rounded p-2 bg-green-50"><div className="text-[10px] text-gray-600">Active</div><div className="font-semibold text-green-700">{reportData.summary.active}</div></div>
                   <div className="border rounded p-2 bg-gray-50 text-gray-900"><div className="text-[10px] text-gray-600">Inactive</div><div className="font-semibold text-gray-900">{reportData.summary.inactive}</div></div>

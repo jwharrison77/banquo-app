@@ -153,7 +153,7 @@ const VolunteerRosterView = ({ userRole='Admin', onNavigate=()=>{} }) => {
 
   return (
     <div className="p-4 space-y-4 text-gray-900" aria-label="Volunteer Roster View">
-      <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <header className="vol-page-header flex flex-row gap-3 items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900 vol-page-title">Volunteer Roster</h1>
           <div className="text-xs vol-page-subtitle mt-1">{filtered.length} volunteers</div>
@@ -230,7 +230,7 @@ const VolunteerRosterView = ({ userRole='Admin', onNavigate=()=>{} }) => {
           </table>
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3" aria-label="Roster Card View">
+        <div className="grid grid-cols-4 gap-3" aria-label="Roster Card View">
           {filtered.slice(0,100).map(v => {
             const info = v.volunteerInfo||{};
             const hours = calc.calculateVolunteerHours? calc.calculateVolunteerHours(v.id): (info.totalHours||0);

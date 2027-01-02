@@ -143,6 +143,7 @@ const VolunteerOpportunitiesManager = ({
     setModalOpen(false);
     setEditing(null);
     setRefreshToken(t=>t+1);
+    if (!showListView && onBack) onBack();
   };
 
   const toggleActive = (opp) => {
@@ -178,7 +179,7 @@ const VolunteerOpportunitiesManager = ({
     <div className={showListView ? "p-4 space-y-4" : ""} aria-label="Volunteer Opportunities Manager">
       {showListView && (
         <>
-          <header className="vol-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <header className="vol-page-header flex flex-row gap-3 items-center justify-between">
             <h1 className="text-xl font-bold text-gray-900 vol-page-title">Volunteer Opportunities</h1>
             <button onClick={openCreate} className="bg-blue-600 text-white px-4 py-2 rounded text-sm">+ Create New Opportunity</button>
           </header>

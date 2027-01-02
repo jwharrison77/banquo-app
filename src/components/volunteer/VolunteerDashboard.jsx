@@ -1,13 +1,11 @@
 /**
  * VolunteerDashboard.jsx
- * Sprint 2 - Admin Interface: Main landing dashboard for volunteer management.
+ * Main landing dashboard for volunteer management (staff).
  * Provides overview stats, quick actions, recent activity feed, and alert panels.
  * Uses global volunteer services (attached on window by volunteerGlobals.js) to access data.
  */
 
 const { useState, useEffect, useMemo, useRef } = React;
-// Import modal components
-const VolunteerShiftScheduler = window.VolunteerShiftScheduler;
 
 const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
   // Permission check
@@ -26,7 +24,6 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
 
   // Calculated values
   const upcomingShiftsLength = shifts.length;
-  const [showShiftScheduler, setShowShiftScheduler] = useState(false);
 
   // Helper components
 
@@ -52,7 +49,7 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
   const dismissAlert = (key) => {
     setDismissedAlerts(prev => {
       const updated = { ...prev, [key]: true };
-      localStorage.setItem('volunteer_dashboard_dismissed_alerts', JSON.stringify(updated));
+      try { localStorage.setItem('volunteer_dashboard_dismissed_alerts', JSON.stringify(updated)); } catch (_) {}
       return updated;
     });
   };
@@ -320,14 +317,13 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
   }
 
   return (
-    <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto text-gray-900" aria-label="Volunteer Dashboard">
-      <header className="vol-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="p-6 space-y-6 max-w-7xl mx-auto text-gray-900" aria-label="Volunteer Dashboard">
+      <header className="vol-page-header flex flex-row gap-4 items-center justify-between">
         <h1 className="text-2xl font-bold text-gray-900 vol-page-title">Volunteer Management Dashboard</h1>
-        <div className="text-sm vol-page-subtitle">Sprint 2 • Admin Interface</div>
       </header>
 
       {/* Overview Stats */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Overview Stats">
+      <section className="grid grid-cols-4 gap-4" aria-label="Overview Stats">
         {loading ? (
           <>
             {window.SkeletonLoaders ? (
@@ -338,7 +334,7 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
                 <window.SkeletonLoaders.Card />
               </>
             ) : (
-              <div className="col-span-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 animate-pulse" aria-busy="true">
+              <div className="col-span-4 grid grid-cols-4 gap-4 animate-pulse" aria-busy="true">
                 {[1,2,3,4].map(i => <div key={i} className="h-28 bg-gray-100 rounded" />)}
               </div>
             )}
@@ -346,7 +342,7 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
         ) : (
           <>
             <StatCard label="Active Volunteers" value={activeVolunteersCount} accent="green" onClick={() => onNavigate('roster',{ filter:'active' })} />
-            <StatCard label="Upcoming Shifts" value={upcomingShiftsLength} accent="blue" onClick={() => setShowShiftScheduler(true)} />       
+            <StatCard label="Upcoming Shifts" value={upcomingShiftsLength} accent="blue" onClick={() => onNavigate('shifts')} />       
             <StatCard label="Pending Applications" value={pendingApplicationsCount} accent="yellow" onClick={() => onNavigate('applications',{ status:'pending' })} />
             <CoverageCard percentage={averageCoverage} onClick={() => onNavigate('shifts',{ view:'coverage' })} />
           </>
@@ -354,7 +350,7 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
       </section>
 
       {/* Analytics Charts */}
-      <section aria-label="Volunteer Analytics" className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <section aria-label="Volunteer Analytics" className="grid grid-cols-2 gap-6">
         {/* Coverage Trend */}
         <div className="banquo-card bg-white rounded-lg shadow p-4 flex flex-col">
           <h2 className="text-lg font-semibold mb-3 text-gray-900">Coverage Trend (30 Days)</h2>
@@ -378,241 +374,31 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
       </section>
 
       {/* Quick Actions */}
-      <section aria-label="Quick Actions" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <ActionCard label="Create New Opportunity" icon="➕" onClick={() => { setShowShiftScheduler(false); onNavigate('opportunities', { mode: 'create' }); }} />
+      <section aria-label="Quick Actions" className="grid grid-cols-4 gap-4">
+        <ActionCard label="Create New Opportunity" icon="➕" onClick={() => onNavigate('opportunities', { mode: 'create' })} />
         <ActionCard label="Schedule Shift" icon="📅" onClick={() => onNavigate('schedule-shift')} />
-        <ActionCard label="Review Applications" icon="📋" onClick={() => { setShowShiftScheduler(false); onNavigate('review-applications'); }} />
-        <ActionCard label="Volunteer Roster" icon="👥" onClick={() => { setShowShiftScheduler(false); onNavigate('roster'); }} />
+        <ActionCard label="Review Applications" icon="📋" onClick={() => onNavigate('review-applications')} />
+        <ActionCard label="Volunteer Roster" icon="👥" onClick={() => onNavigate('roster')} />
       </section>
 
-      {/* Volunteer Portal Preview Card */}
-      <section aria-label="Volunteer Portal Access" className="mt-6">
-        <div className="banquo-card bg-gradient-to-r from-purple-50 to-blue-50 rounded-lg border-2 border-purple-200 p-6 shadow-sm">
-          <div className="flex items-start justify-between">
-            <div className="flex-1">
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-3xl" aria-hidden="true">🎭</span>
-                <h3 className="text-lg font-bold text-gray-900">Volunteer Portal Preview</h3>
-              </div>
-              <p className="text-sm text-gray-600 mb-4">
-                Test the volunteer self-service portal where individual volunteers can check in, 
-                view their hours, manage availability, and see their assigned shifts.
-              </p>
-              <div className="flex gap-3">
-                <button
-                  onClick={() => {
-                    // Create demo volunteer contact record
-                    const contacts = JSON.parse(localStorage.getItem('contacts') || '[]');
-                    
-                    // Check if demo volunteer already exists
-                    const existingDemo = contacts.find(c => c.id === 'demo-volunteer');
-                    
-                    if (!existingDemo) {
-                      // Add demo volunteer to contacts
-                      contacts.push({
-                        id: 'demo-volunteer',
-                        firstName: 'Demo',
-                        lastName: 'Volunteer',
-                        email: 'demo@showsuite.local',
-                        phone: '555-0100',
-                        type: 'Volunteer',
-                        roles: ['Volunteer'],
-                        isVolunteer: true,
-                        volunteerInfo: {
-                          status: 'active',
-                          totalHours: 42.5,
-                          skills: ['Customer Service', 'Cash Handling', 'Front of House'],
-                          interests: ['Front of House', 'Box Office'],
-                          lastShiftDate: Date.now() - (7 * 24 * 60 * 60 * 1000),
-                          availability: {
-                            monday: true,
-                            tuesday: true,
-                            wednesday: true,
-                            thursday: true,
-                            friday: true,
-                            saturday: true,
-                            sunday: false
-                          },
-                          emergencyContact: {
-                            name: 'Emergency Contact',
-                            phone: '555-0199',
-                            relationship: 'Family'
-                          },
-                          backgroundCheck: {
-                            completed: true,
-                            date: '2024-01-15',
-                            expirationDate: '2025-01-15'
-                          },
-                          notes: 'Demo volunteer account for testing'
-                        },
-                        createdAt: new Date().toISOString()
-                      });
-                      localStorage.setItem('contacts', JSON.stringify(contacts));
-                    }
-                    
-                    // Create demo shift records for the volunteer
-                    const shifts = JSON.parse(localStorage.getItem('volunteerShifts') || '[]');
-                    
-                    // Check if demo shifts already exist
-                    const existingDemoShifts = shifts.filter(s => s.volunteerId === 'demo-volunteer');
-                    
-                    if (existingDemoShifts.length === 0) {
-                      // Add 3 completed shifts (totaling 12.5 hours)
-                      const now = Date.now();
-                      const oneDayMs = 24 * 60 * 60 * 1000;
-                      
-                      shifts.push({
-                        id: 'demo-shift-1',
-                        volunteerId: 'demo-volunteer',
-                        opportunityId: 'opp-1',
-                        opportunityTitle: 'Front of House Usher',
-                        date: now - (14 * oneDayMs),
-                        startTime: '18:00',
-                        endTime: '22:00',
-                        duration: 4,
-                        status: 'completed',
-                        checkInTime: now - (14 * oneDayMs),
-                        checkOutTime: now - (14 * oneDayMs) + (4 * 60 * 60 * 1000),
-                        notes: 'Completed shift'
-                      });
-                      
-                      shifts.push({
-                        id: 'demo-shift-2',
-                        volunteerId: 'demo-volunteer',
-                        opportunityId: 'opp-2',
-                        opportunityTitle: 'Box Office Assistant',
-                        date: now - (10 * oneDayMs),
-                        startTime: '17:30',
-                        endTime: '22:00',
-                        duration: 4.5,
-                        status: 'completed',
-                        checkInTime: now - (10 * oneDayMs),
-                        checkOutTime: now - (10 * oneDayMs) + (4.5 * 60 * 60 * 1000),
-                        notes: 'Completed shift'
-                      });
-                      
-                      shifts.push({
-                        id: 'demo-shift-3',
-                        volunteerId: 'demo-volunteer',
-                        opportunityId: 'opp-1',
-                        opportunityTitle: 'Front of House Usher',
-                        date: now - (7 * oneDayMs),
-                        startTime: '18:00',
-                        endTime: '22:00',
-                        duration: 4,
-                        status: 'completed',
-                        checkInTime: now - (7 * oneDayMs),
-                        checkOutTime: now - (7 * oneDayMs) + (4 * 60 * 60 * 1000),
-                        notes: 'Completed shift'
-                      });
-                      
-                      // Add 5 upcoming shifts
-                      for (let i = 0; i < 5; i++) {
-                        shifts.push({
-                          id: `demo-shift-upcoming-${i + 1}`,
-                          volunteerId: 'demo-volunteer',
-                          opportunityId: 'opp-1',
-                          opportunityTitle: 'Front of House Usher',
-                          date: now + ((i * 6 + 3) * oneDayMs),
-                          startTime: '18:00',
-                          endTime: '22:00',
-                          duration: 4,
-                          status: 'scheduled',
-                          notes: 'Upcoming shift'
-                        });
-                      }
-                      
-                      localStorage.setItem('volunteerShifts', JSON.stringify(shifts));
-                    }
-
-                    // Create demo volunteer applications
-                    const applications = JSON.parse(localStorage.getItem('volunteerApplications') || '[]');
-                    
-                    if (applications.length === 0) {
-                      const now = Date.now();
-                      
-                      applications.push({
-                        id: 'app-demo-1',
-                        firstName: 'Amanda',
-                        lastName: 'Rodriguez',
-                        email: 'arodriguez@email.com',
-                        phone: '555-0301',
-                        status: 'pending',
-                        submittedAt: now - (5 * 24 * 60 * 60 * 1000),
-                        categories: ['events'],
-                        interests: ['Front of House'],
-                        availability: { friday: true, saturday: true },
-                        experience: 'Event coordination experience'
-                      });
-                      
-                      applications.push({
-                        id: 'app-demo-2',
-                        firstName: 'Robert',
-                        lastName: 'Chen',
-                        email: 'rchen@email.com',
-                        phone: '555-0302',
-                        status: 'pending',
-                        submittedAt: now - (3 * 24 * 60 * 60 * 1000),
-                        categories: ['technical'],
-                        interests: ['Stage Crew'],
-                        availability: { thursday: true, friday: true, saturday: true },
-                        experience: 'Theatre tech background'
-                      });
-                      
-                      applications.push({
-                        id: 'app-demo-3',
-                        firstName: 'Jennifer',
-                        lastName: 'Martinez',
-                        email: 'jmartinez@email.com',
-                        phone: '555-0303',
-                        status: 'pending',
-                        submittedAt: now - (1 * 24 * 60 * 60 * 1000),
-                        categories: ['administrative'],
-                        interests: ['Box Office'],
-                        availability: { monday: true, wednesday: true, friday: true },
-                        experience: 'Customer service experience'
-                      });
-                      
-                      localStorage.setItem('volunteerApplications', JSON.stringify(applications));
-                    }
-                    
-                    // Create demo volunteer session
-                    const demoSession = {
-                      volunteerId: 'demo-volunteer',  // ✅ FIX #3: Use volunteerId not contactId
-                      email: 'demo@showsuite.local',
-                      name: 'Demo Volunteer',
-                      isDemo: true,
-                      loginTime: Date.now()  // ✅ FIX #3: Use loginTime not startTime
-                    };
-                    sessionStorage.setItem('volunteerSession', JSON.stringify(demoSession));  // ✅ FIX #1: Use sessionStorage not localStorage
-                    
-                    // Navigate to portal
-                    onNavigate('volunteer-portal');
-                  }}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-                >
-                  🧪 Demo Mode
-                </button>
-                <button
-                  onClick={() => onNavigate('volunteer-portal')}
-                  className="flex-1 inline-flex items-center justify-center px-4 py-2 bg-purple-600 text-white font-medium rounded-lg hover:bg-purple-700 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2 transition-colors"
-                >
-                  Launch Portal
-                  <span className="ml-2" aria-hidden="true">→</span>
-                </button>
-              </div>
-            </div>
-            <div className="ml-4 px-3 py-1 bg-yellow-100 text-yellow-800 text-xs font-semibold rounded-full">
-              PREVIEW
-            </div>
-          </div>
+      {/* Public volunteer page */}
+      <section aria-label="Volunteer sign up page" className="banquo-card bg-white rounded-lg border border-gray-200 p-4 shadow-sm flex items-center justify-between gap-4">
+        <div>
+          <h2 className="text-lg font-semibold text-gray-900">Your volunteer sign up page</h2>
+          <p className="text-sm text-gray-600">This is the page volunteers see: your open opportunities, the application form and volunteer sign in.</p>
         </div>
+        <button
+          onClick={() => onNavigate('volunteer-portal')}
+          className="shrink-0 px-4 py-2 min-h-[44px] bg-white border border-gray-300 text-gray-900 font-medium rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-400"
+        >
+          View the page
+        </button>
       </section>
 
       {/* Main content layout: Activity + Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6" aria-label="Activity and Alerts">
+      <div className="grid grid-cols-3 gap-6" aria-label="Activity and Alerts">
         {/* Recent Activity */}
-        <section className="lg:col-span-2" aria-label="Recent Activity">
+        <section className="col-span-2" aria-label="Recent Activity">
           <div className="banquo-card bg-white rounded-lg shadow p-4 h-full flex flex-col text-gray-900">
             <h2 className="text-lg font-semibold mb-3 text-gray-900">Recent Activity</h2>
             {recentActivity.length === 0 && !loading && (
@@ -676,65 +462,6 @@ const VolunteerDashboard = ({ userRole = 'Admin', onNavigate = () => {} }) => {
         </section>
       </div>
 
-      {/* Modal Overlays */}
-      {showShiftScheduler && (
-        <div 
-          style={{
-            position: 'fixed',
-            top: 0,
-            left: 0,
-            right: 0,
-            bottom: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.75)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 9999
-          }}
-          onClick={() => setShowShiftScheduler(false)}
-        >
-          <div 
-            style={{
-              backgroundColor: 'var(--color-bg-surface)',
-              color: 'var(--color-text-primary)',
-              borderRadius: '8px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.1)',
-              maxWidth: '1200px',
-              width: '95%',
-              maxHeight: '90vh',
-              overflow: 'hidden',
-              margin: '16px',
-              display: 'flex',
-              flexDirection: 'column'
-            }}
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div style={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              padding: '20px',
-              borderBottom: '1px solid var(--color-border)',
-              backgroundColor: 'var(--color-bg-elevated)'
-            }}>
-              <h2 style={{fontSize: '24px', fontWeight: 'bold', margin: 0}}>Shift Scheduler</h2>
-              <button
-                onClick={() => setShowShiftScheduler(false)}
-                style={{
-                  border: 'none',
-                  background: 'transparent',
-                  fontSize: '28px',
-                  cursor: 'pointer',
-                  padding: '0 8px'
-                }}
-              >×</button>
-            </div>
-            <div style={{flex: 1, overflow: 'auto'}}>
-              <VolunteerShiftScheduler onClose={() => setShowShiftScheduler(false)} />
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

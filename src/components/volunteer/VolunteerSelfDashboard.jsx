@@ -228,7 +228,7 @@ const VolunteerSelfDashboard = () => {
         if (shiftDate < now || shiftDate > endDate) return false;
 
         // Must have open slots
-        const slotsFilled = (s.assignments || []).filter(a => a.status !== 'cancelled').length;
+        const slotsFilled = (s.assignments || []).filter(a => ['confirmed', 'completed'].includes(a.status)).length;
         if (slotsFilled >= s.slotsNeeded) return false;
 
         // Already signed up?
@@ -301,14 +301,22 @@ const VolunteerSelfDashboard = () => {
       const assignment = (selectedShift.assignments || []).find(a => a.volunteerId === volunteer.id);
       if (!assignment) return;
 
-      // Update assignment status
-      storage.updateAssignmentStatus?.(selectedShift.id, assignment.id, 'cancelled');
+      // Mark this volunteer's spot cancelled, with their reason, so staff see it on the shift
+      const updated = storage.updateShiftAssignment?.(selectedShift.id, {
+        volunteerId: volunteer.id,
+        status: 'cancelled',
+        notes: cancelReason.trim()
+      });
+      if (!updated) {
+        window.toast?.error('Couldn’t cancel this shift. Try again, or contact your volunteer coordinator.');
+        return;
+      }
 
       // Refresh data from storage
       const refreshedShifts = storage.getVolunteerShifts?.() || [];
       setShifts(refreshedShifts);
 
-      window.toast?.success('Shift cancelled. Coordinator has been notified.');
+      window.toast?.success('Shift cancelled. It’s off your schedule, and staff will see it on the shift.');
       setCancelModal(false);
       setSelectedShift(null);
       setCancelReason('');
@@ -362,6 +370,36 @@ const VolunteerSelfDashboard = () => {
       other: 'Other'
     };
     return labels[catId] || catId;
+  }
+
+  function signUpForShift(shift) {
+    if (!volunteer) return;
+    try {
+      // Check the saved shift, not the screen's copy, in case its spots filled up
+      const current = storage.getVolunteerShiftById?.(shift.id);
+      const filled = (current?.assignments || []).filter(a => ['confirmed', 'completed'].includes(a.status)).length;
+      if (!current || filled >= current.slotsNeeded) {
+        window.toast?.error('This shift just filled up. Pick another one.');
+        setShifts(storage.getVolunteerShifts?.() || []);
+        return;
+      }
+      const updated = storage.updateShiftAssignment?.(shift.id, {
+        volunteerId: volunteer.id,
+        status: 'confirmed',
+        confirmedAt: Date.now(),
+        notes: ''
+      });
+      if (!updated) {
+        window.toast?.error('Couldn’t sign you up for this shift. Try again.');
+        return;
+      }
+      setShifts(storage.getVolunteerShifts?.() || []);
+      const when = new Date(shift.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      window.toast?.success(`You’re signed up for ${getOpportunityTitle(shift.opportunityId)} on ${when}.`);
+    } catch (e) {
+      console.error('Sign up error:', e);
+      window.toast?.error('Couldn’t sign you up for this shift. Try again.');
+    }
   }
 
   function canCancelShift(shift) {
@@ -630,7 +668,7 @@ const VolunteerSelfDashboard = () => {
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-4">
               {availableShifts.map(shift => {
                 const opp = opportunities.find(o => o.id === shift.opportunityId);
-                const slotsFilled = (shift.assignments || []).filter(a => a.status !== 'cancelled').length;
+                const slotsFilled = (shift.assignments || []).filter(a => ['confirmed', 'completed'].includes(a.status)).length;
                 const slotsAvailable = shift.slotsNeeded - slotsFilled;
 
                 return (
@@ -648,10 +686,7 @@ const VolunteerSelfDashboard = () => {
                       </span>
                     )}
                     <button
-                      onClick={() => {
-                        window.toast?.info('Sign-up flow to be implemented');
-                        // TODO: Open ShiftSignUpFlow modal
-                      }}
+                      onClick={() => signUpForShift(shift)}
                       className="w-full px-4 py-2 bg-violet-600 text-white rounded hover:bg-violet-700 transition-colors text-sm"
                     >
                       Sign Up

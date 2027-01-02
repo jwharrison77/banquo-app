@@ -20,7 +20,7 @@
   const SCREENS = {
     venue_manager: null,
     board_member: ['dashboard', 'financial', 'productions', 'calendar', 'contacts', 'messages', 'settings',
-      'donors', 'actors', 'volunteers', 'donor-login'],
+      'donors', 'actors', 'volunteers', 'volunteer-management', 'volunteer-portal', 'donor-login'],
     accounting_manager: ['dashboard', 'financial', 'contacts', 'settings', 'donors', 'donor-login']
   };
 

@@ -63,15 +63,6 @@ const clearVolunteerSession = () => {
   sessionStorage.removeItem(SESSION_KEYS.EXPIRY);
 };
 
-// Generate unique access token
-const generateAccessToken = () => {
-  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
-    const r = Math.random() * 16 | 0;
-    const v = c === 'x' ? r : (r & 0x3 | 0x8);
-    return v.toString(16);
-  });
-};
-
 // Main Component
 window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
   const storage = window.volunteerStorageService;
@@ -82,18 +73,12 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
   // Form state
   const [emailInput, setEmailInput] = useState('');
   const [volunteerIdInput, setVolunteerIdInput] = useState('');
-  const [linkEmailInput, setLinkEmailInput] = useState('');
   
   // UI state
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [showHelp, setShowHelp] = useState(false);
-  const [generatedLink, setGeneratedLink] = useState(null);
-  const [showLinkModal, setShowLinkModal] = useState(false);
-  const [showSamples, setShowSamples] = useState(false);
-  const [sampleEmails, setSampleEmails] = useState([]);
-  const [sampleLoading, setSampleLoading] = useState(false);
   
   // Don't auto-redirect on mount - let user explicitly login
   // This was causing the modal to flash and close immediately
@@ -133,7 +118,7 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
         
         const volunteers = storage.getVolunteerProfiles();
         const volunteer = volunteers.find(
-          v => v.email?.toLowerCase() === emailInput.toLowerCase().trim() && v.isVolunteer === true
+          v => v.email?.toLowerCase() === emailInput.toLowerCase().trim()
         );
         
         if (volunteer) {
@@ -152,9 +137,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
           setError(
             "We couldn't find a volunteer profile with that email. Make sure you're using the email from your application."
           );
-          // Reveal helper with sample emails
-          setShowSamples(true);
-          loadSampleEmails();
         }
       } catch (err) {
         console.error('Lookup error:', err);
@@ -165,30 +147,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
     }, 300);
   };
 
-  // Load sample emails from storage (first 5)
-  function loadSampleEmails() {
-    try {
-      setSampleLoading(true);
-      const profiles = storage?.getVolunteerProfiles ? storage.getVolunteerProfiles() : [];
-      const samples = (profiles || []).slice(0, 5).map(v => v.email).filter(Boolean);
-      setSampleEmails(samples);
-    } catch (e) {
-      setSampleEmails([]);
-    } finally {
-      setSampleLoading(false);
-    }
-  }
-
-  // Seed data then reload sample emails
-  function seedDataAndReload() {
-    try {
-      const seeded = window.showSuiteVolunteer?.seedVolunteerData?.();
-      if (seeded) {
-        setTimeout(() => loadSampleEmails(), 300);
-      }
-    } catch (e) {}
-  }
-  
   // Handle ID lookup
   const handleIdLookup = async (e) => {
     e.preventDefault();
@@ -238,68 +196,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
         setLoading(false);
       }
     }, 300);
-  };
-  
-  // Generate access link
-  const handleGenerateLink = async (e) => {
-    e.preventDefault();
-    setError('');
-    
-    if (!linkEmailInput.trim() || !isValidEmail(linkEmailInput)) {
-      setError('Please enter a valid email address');
-      return;
-    }
-    
-    setLoading(true);
-    
-    setTimeout(() => {
-      try {
-        if (!storage?.getVolunteerProfiles) {
-          setError('Volunteer system not available. Please try again later.');
-          setLoading(false);
-          return;
-        }
-        
-        const volunteers = storage.getVolunteerProfiles();
-        const volunteer = volunteers.find(
-          v => v.email?.toLowerCase() === linkEmailInput.toLowerCase().trim() && v.isVolunteer === true
-        );
-        
-        if (volunteer) {
-          // Generate token and URL
-          const token = generateAccessToken();
-          const baseUrl = window.location.origin;
-          const link = `${baseUrl}/volunteer/dashboard?token=${token}`;
-          
-          // In production, you'd save this token to the volunteer's record
-          // For now, we'll just display it
-          setGeneratedLink({
-            url: link,
-            token: token,
-            volunteer: volunteer
-          });
-          setShowLinkModal(true);
-          setLinkEmailInput('');
-        } else {
-          setError('No volunteer profile found with that email address.');
-        }
-      } catch (err) {
-        console.error('Link generation error:', err);
-        setError('Couldn’t create a sign-in link. Try again.');
-      } finally {
-        setLoading(false);
-      }
-    }, 300);
-  };
-  
-  // Copy to clipboard
-  const copyToClipboard = (text) => {
-    navigator.clipboard.writeText(text).then(() => {
-      setSuccess('Copied to clipboard.');
-      setTimeout(() => setSuccess(''), 2000);
-    }).catch(() => {
-      setError('Failed to copy. Please select and copy manually.');
-    });
   };
   
   // Reset form when switching tabs
@@ -398,48 +294,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
                       Haven't applied yet? Apply to Volunteer →
                     </button>
                   )}
-                  {/* Inline helper: sample emails for quick testing */}
-                  <div className="mt-3">
-                    {!showSamples && (
-                      <button
-                        type="button"
-                        onClick={() => { setShowSamples(true); loadSampleEmails(); }}
-                        className="text-sm text-violet-700 hover:text-violet-900 font-semibold"
-                      >
-                        Show sample emails
-                      </button>
-                    )}
-                    {showSamples && (
-                      <div className="mt-2 p-3 bg-gray-50 border border-gray-200 rounded">
-                        {sampleLoading && (
-                          <div className="text-sm text-gray-700">Loading samples…</div>
-                        )}
-                        {!sampleLoading && sampleEmails.length > 0 && (
-                          <div className="space-y-1">
-                            {sampleEmails.map((em, i) => (
-                              <div key={i} className="flex items-center justify-between text-sm">
-                                <span className="font-mono text-gray-900">{em}</span>
-                                <button
-                                  type="button"
-                                  onClick={() => copyToClipboard(em)}
-                                  className="text-xs text-violet-600 hover:text-violet-800 font-semibold"
-                                >
-                                  Copy
-                                </button>
-                              </div>
-                            ))}
-                          </div>
-                        )}
-                        {!sampleLoading && sampleEmails.length === 0 && (
-                          <div className="text-xs text-yellow-900 bg-yellow-50 border border-yellow-200 rounded p-2">
-                            No volunteers found. Open the test harness or
-                            <button onClick={seedDataAndReload} className="ml-1 underline text-yellow-900 font-semibold">seed test data</button>
-                            and try again.
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </div>
                 </div>
               </div>
             </div>
@@ -532,42 +386,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
             </div>
           )}
           
-          {/* Divider */}
-          <div className="my-8 border-t border-gray-200"></div>
-          
-          {/* Email Me My Link Section */}
-          <div className="bg-gray-50 rounded-lg p-6">
-            <h3 className="text-xl font-bold text-gray-900 mb-2">Email Me My Access Link</h3>
-            <p className="text-sm text-gray-600 mb-4">
-              We'll generate a secure link you can use to access your profile anytime.
-            </p>
-            
-            <form onSubmit={handleGenerateLink} className="space-y-4">
-              <div>
-                <label htmlFor="link-email" className="block text-sm font-semibold text-gray-900 mb-2">
-                  Email address
-                </label>
-                <input
-                  id="link-email"
-                  type="email"
-                  value={linkEmailInput}
-                  onChange={(e) => setLinkEmailInput(e.target.value)}
-                  placeholder="volunteer@email.com"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-violet-500 focus:border-transparent"
-                  disabled={loading}
-                />
-              </div>
-              
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full px-6 py-3 bg-indigo-600 hover:bg-indigo-700 disabled:bg-gray-400 text-white rounded-lg font-semibold transition-colors"
-              >
-                {loading ? 'Generating Link...' : 'Generate Link'}
-              </button>
-            </form>
-          </div>
-          
           {/* Security Note */}
           <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-start">
@@ -581,44 +399,6 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
             </div>
           </div>
 
-          {/* Demo Mode Section */}
-          <div className="mt-6 pt-6 border-t border-gray-200">
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-              <h4 className="text-sm font-semibold text-blue-900 mb-2">🧪 Development Mode</h4>
-              <p className="text-xs text-blue-700 mb-3">
-                Skip login and view the dashboard with sample data (for testing only)
-              </p>
-              <button
-                onClick={() => {
-                  const demoVolunteer = {
-                    id: 'demo-volunteer',
-                    firstName: 'Demo',
-                    lastName: 'Volunteer',
-                    email: 'demo@showsuite.local',
-                    phone: '555-DEMO',
-                    isVolunteer: true,
-                    volunteerInfo: {
-                      status: 'active',
-                      totalHours: 42.5,
-                      lastShiftDate: new Date().toISOString(),
-                      availability: { friday: true, saturday: true, sunday: true },
-                      interests: ['Front of House', 'Box Office']
-                    }
-                  };
-                  
-                  if (saveVolunteerSession(demoVolunteer)) {
-                    if (onSuccess) {
-                      onSuccess(demoVolunteer);
-                    }
-                  }
-                }}
-                className="w-full px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-colors"
-              >
-                Enter Demo Mode
-              </button>
-            </div>
-          </div>
-          
           {/* Need Help Section */}
           <div className="mt-6">
             <button
@@ -640,105 +420,12 @@ window.VolunteerLogin = ({ isModal = false, onClose, onSuccess }) => {
                 <p>
                   <strong>Applied recently?</strong> It may take 3-5 business days to be approved. Check back soon!
                 </p>
-                <p>
-                  <strong>Technical issues?</strong> Email{' '}
-                  <a href="mailto:volunteers@theatre.org" className="text-violet-600 hover:text-violet-800 font-semibold">
-                    volunteers@theatre.org
-                  </a>
-                </p>
               </div>
             )}
           </div>
         </div>
       </div>
       
-      {/* Generated Link Modal */}
-      {showLinkModal && generatedLink && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center p-4 z-[60]">
-          <div className="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-indigo-600 to-purple-600 text-white px-6 py-4 relative">
-              <button
-                onClick={() => {
-                  setShowLinkModal(false);
-                  setGeneratedLink(null);
-                }}
-                className="absolute top-4 right-4 text-white hover:text-gray-200 text-2xl w-8 h-8 flex items-center justify-center"
-                aria-label="Close"
-              >
-                ×
-              </button>
-              <h2 className="text-2xl font-bold">Your Personal Volunteer Portal Link</h2>
-            </div>
-            
-            <div className="p-6 space-y-4">
-              <div>
-                <label className="block text-sm font-semibold text-gray-900 mb-2">
-                  Your Access Link
-                </label>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={generatedLink.url}
-                    readOnly
-                    className="flex-1 px-4 py-3 border border-gray-300 rounded-lg bg-gray-50 text-sm font-mono"
-                  />
-                  <button
-                    onClick={() => copyToClipboard(generatedLink.url)}
-                    className="px-6 py-3 bg-violet-600 hover:bg-violet-700 text-white rounded-lg font-semibold whitespace-nowrap"
-                  >
-                    Copy Link
-                  </button>
-                </div>
-              </div>
-              
-              <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
-                <p className="text-sm text-yellow-900">
-                  <strong>Important:</strong> Save this link to access your volunteer dashboard anytime. 
-                  Don't share this link with others - it's unique to you.
-                </p>
-              </div>
-              
-              <div className="mt-6 p-4 bg-gray-50 rounded-lg">
-                <h3 className="font-semibold text-gray-900 mb-2">Email Template</h3>
-                <div className="text-sm text-gray-700 space-y-2 mb-3">
-                  <p><strong>Subject:</strong> Your Volunteer Portal Access Link</p>
-                  <div className="bg-white p-3 rounded border border-gray-200 text-xs font-mono whitespace-pre-wrap">
-{`Hello ${generatedLink.volunteer.firstName},
-
-Here is your personal link to access the Volunteer Portal:
-
-${generatedLink.url}
-
-Save this link to view your upcoming shifts and manage your volunteer profile anytime.
-
-For security, please don't share this link with others.
-
-Questions? Contact us at volunteers@theatre.org
-
-Thank you for volunteering!`}
-                  </div>
-                </div>
-                <button
-                  onClick={() => copyToClipboard(`Subject: Your Volunteer Portal Access Link\n\nHello ${generatedLink.volunteer.firstName},\n\nHere is your personal link to access the Volunteer Portal:\n\n${generatedLink.url}\n\nSave this link to view your upcoming shifts and manage your volunteer profile anytime.\n\nFor security, please don't share this link with others.\n\nQuestions? Contact us at volunteers@theatre.org\n\nThank you for volunteering!`)}
-                  className="w-full px-4 py-2 bg-gray-200 hover:bg-gray-300 text-gray-900 rounded-lg font-semibold"
-                >
-                  Copy Email Text
-                </button>
-              </div>
-              
-              <button
-                onClick={() => {
-                  setShowLinkModal(false);
-                  setGeneratedLink(null);
-                }}
-                className="w-full px-6 py-3 bg-gray-600 hover:bg-gray-700 text-white rounded-lg font-semibold"
-              >
-                Close
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 };

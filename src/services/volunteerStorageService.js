@@ -204,6 +204,9 @@ function saveVolunteerShift(shift) {
       shifts.push(saved);
     }
     
+    // Older shifts may carry only the opportunity's title
+    if (!saved.title && saved.opportunityTitle) saved.title = saved.opportunityTitle;
+
     // Validate before saving
     const validation = window.volunteerModels.validateVolunteerShift(saved);
     if (!validation.valid) {
@@ -249,6 +252,7 @@ function updateShiftAssignment(shiftId, assignment) {
       console.error('Shift not found:', shiftId);
       return null;
     }
+    if (!Array.isArray(shift.assignments)) shift.assignments = [];
     
     const existingIndex = shift.assignments.findIndex(
       a => a.volunteerId === assignment.volunteerId
@@ -266,8 +270,8 @@ function updateShiftAssignment(shiftId, assignment) {
       shift.assignments.push(newAssignment);
     }
     
-    // Auto-update slotsFilled
-    autoUpdateSlotsFilled(shiftId);
+    // Count filled slots on this copy, so the save below keeps the new count
+    shift.slotsFilled = countFilledSlots(shift);
     
     return saveVolunteerShift(shift);
   } catch (error) {
@@ -294,8 +298,7 @@ function removeShiftAssignment(shiftId, volunteerId) {
       a => a.volunteerId !== volunteerId
     );
     
-    // Auto-update slotsFilled
-    autoUpdateSlotsFilled(shiftId);
+    shift.slotsFilled = countFilledSlots(shift);
     
     return saveVolunteerShift(shift);
   } catch (error) {
@@ -309,15 +312,19 @@ function removeShiftAssignment(shiftId, volunteerId) {
  * @param {string} shiftId - Shift ID
  * @returns {number} Updated slotsFilled count
  */
+// Confirmed and completed assignments fill a slot
+function countFilledSlots(shift) {
+  return (shift.assignments || []).filter(
+    a => ['confirmed', 'completed'].includes(a.status)
+  ).length;
+}
+
 function autoUpdateSlotsFilled(shiftId) {
   try {
     const shift = getVolunteerShiftById(shiftId);
     if (!shift) return 0;
     
-    // Count confirmed and completed assignments
-    const filledCount = shift.assignments.filter(
-      a => ['confirmed', 'completed'].includes(a.status)
-    ).length;
+    const filledCount = countFilledSlots(shift);
     
     shift.slotsFilled = filledCount;
     saveVolunteerShift(shift);
@@ -569,15 +576,88 @@ function deleteVolunteerApplication(id) {
 // VOLUNTEER PROFILES (Contact Integration)
 // ============================================================================
 
+// Volunteers live in the main contact list (showsuite_contacts, the one Contacts
+// shows). Older volunteer records may still be in the volunteer screens' own
+// list ('contacts'). Both are read; a record is saved back to the list it came from.
+const MAIN_CONTACTS_KEY = 'showsuite_contacts';
+
+function isVolunteerRecord(contact) {
+  if (!contact || typeof contact !== 'object') return false;
+  if (contact.isVolunteer === true) return true;
+  if (contact.volunteerInfo && typeof contact.volunteerInfo === 'object') return true;
+  return Array.isArray(contact.tags) && contact.tags.some(t => String(t).toLowerCase() === 'volunteer');
+}
+
+function readMainContacts() {
+  try {
+    if (window.contactsService?.loadContacts) return window.contactsService.loadContacts() || [];
+    const parsed = JSON.parse(localStorage.getItem(MAIN_CONTACTS_KEY) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error('Error loading contacts:', error);
+    return [];
+  }
+}
+
+function readLegacyVolunteerContacts() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEYS.CONTACTS) || '[]');
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (error) {
+    console.error('Error loading older volunteer list:', error);
+    return [];
+  }
+}
+
+function saveMainContacts(contacts) {
+  if (window.contactsService?.saveContactsToLS) {
+    window.contactsService.saveContactsToLS(contacts);
+  } else {
+    localStorage.setItem(MAIN_CONTACTS_KEY, JSON.stringify(contacts));
+    window.dispatchEvent(new CustomEvent('contactsUpdated'));
+  }
+}
+
+// Finds a volunteer by contact ID and saves the change made by `change(contact)`
+// to whichever list holds it. Returns the updated contact, or null.
+function changeVolunteerRecord(contactId, change) {
+  const main = readMainContacts();
+  const mainIndex = main.findIndex(c => c.id === contactId);
+  if (mainIndex >= 0) {
+    const updated = change({ ...main[mainIndex] });
+    if (!updated) return null;
+    main[mainIndex] = updated;
+    saveMainContacts(main);
+    return updated;
+  }
+  const legacy = readLegacyVolunteerContacts();
+  const legacyIndex = legacy.findIndex(c => c.id === contactId);
+  if (legacyIndex >= 0) {
+    const updated = change({ ...legacy[legacyIndex] });
+    if (!updated) return null;
+    legacy[legacyIndex] = updated;
+    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(legacy));
+    return updated;
+  }
+  console.error('Volunteer contact not found:', contactId);
+  return null;
+}
+
 /**
- * Get all contacts with volunteer profiles
+ * Get all contacts with volunteer profiles, from the main contact list and the
+ * older volunteer list (an older record is left out when the main list has the
+ * same person by ID or email)
  * @returns {Contact[]} Array of volunteer contacts
  */
 function getVolunteerProfiles() {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    return contacts.filter(contact => contact.isVolunteer === true);
+    const main = readMainContacts().filter(isVolunteerRecord);
+    const ids = new Set(main.map(c => c.id));
+    const emails = new Set(main.map(c => (c.email || '').trim().toLowerCase()).filter(Boolean));
+    const older = readLegacyVolunteerContacts().filter(c =>
+      isVolunteerRecord(c) && !ids.has(c.id) && !emails.has((c.email || '').trim().toLowerCase())
+    );
+    return [...main, ...older];
   } catch (error) {
     console.error('Error loading volunteer profiles:', error);
     return [];
@@ -591,13 +671,20 @@ function getVolunteerProfiles() {
  */
 function getVolunteerById(contactId) {
   if (!contactId) return null;
+  return getVolunteerProfiles().find(c => c.id === contactId) || null;
+}
+
+/**
+ * Save a changed volunteer contact (the whole record) to the list it came from
+ * @param {Contact} contact - Contact with its changes
+ * @returns {Contact|null} Saved contact or null on error
+ */
+function saveVolunteerContact(contact) {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    const volunteer = contacts.find(c => c.id === contactId && c.isVolunteer === true);
-    return volunteer || null;
+    if (!contact?.id) return null;
+    return changeVolunteerRecord(contact.id, () => ({ ...contact, updatedAt: Date.now() }));
   } catch (error) {
-    console.error('Error loading volunteer by ID:', error);
+    console.error('Error saving volunteer contact:', error);
     return null;
   }
 }
@@ -610,22 +697,10 @@ function getVolunteerById(contactId) {
  */
 function updateVolunteerProfile(contactId, volunteerInfo) {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    const contact = contacts.find(c => c.id === contactId);
-    
-    if (!contact) {
-      console.error('Contact not found:', contactId);
-      return null;
-    }
-    
-    contact.volunteerInfo = {
-      ...contact.volunteerInfo,
-      ...volunteerInfo
-    };
-    
-    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(contacts));
-    return contact;
+    return changeVolunteerRecord(contactId, contact => {
+      contact.volunteerInfo = { ...(contact.volunteerInfo || {}), ...volunteerInfo };
+      return contact;
+    });
   } catch (error) {
     console.error('Error updating volunteer profile:', error);
     return null;
@@ -666,9 +741,6 @@ function convertApplicationToContact(applicationId) {
       return null;
     }
     
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    
     const newContact = {
       id: generateId(),
       firstName: application.firstName,
@@ -699,13 +771,31 @@ function convertApplicationToContact(applicationId) {
       updatedAt: Date.now()
     };
     
-    contacts.push(newContact);
-    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(contacts));
+    // Add them to the main contact list. If someone there already has this
+    // email, mark that contact as a volunteer instead of adding a second one.
+    const contacts = readMainContacts();
+    const email = (application.email || '').trim().toLowerCase();
+    const existingIndex = email ? contacts.findIndex(c => (c.email || '').trim().toLowerCase() === email) : -1;
+    let saved;
+    if (existingIndex >= 0) {
+      const existing = contacts[existingIndex];
+      saved = {
+        ...existing,
+        isVolunteer: true,
+        volunteerInfo: { ...newContact.volunteerInfo, ...(existing.volunteerInfo || {}), applicationId: application.id },
+        updatedAt: Date.now()
+      };
+      contacts[existingIndex] = saved;
+    } else {
+      saved = newContact;
+      contacts.push(newContact);
+    }
+    saveMainContacts(contacts);
     
     // Link application to contact
-    linkApplicationToContact(applicationId, newContact.id);
+    linkApplicationToContact(applicationId, saved.id);
     
-    return newContact;
+    return saved;
   } catch (error) {
     console.error('Error converting application to contact:', error);
     return null;
@@ -720,19 +810,11 @@ function convertApplicationToContact(applicationId) {
  */
 function updateVolunteerHours(contactId, hoursToAdd) {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    const contact = contacts.find(c => c.id === contactId);
-    
-    if (!contact || !contact.isVolunteer) {
-      console.error('Volunteer contact not found:', contactId);
-      return null;
-    }
-    
-    contact.volunteerInfo.totalHours += hoursToAdd;
-    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(contacts));
-    
-    return contact;
+    return changeVolunteerRecord(contactId, contact => {
+      const info = contact.volunteerInfo || {};
+      contact.volunteerInfo = { ...info, totalHours: (Number(info.totalHours) || 0) + (Number(hoursToAdd) || 0) };
+      return contact;
+    });
   } catch (error) {
     console.error('Error updating volunteer hours:', error);
     return null;
@@ -747,25 +829,14 @@ function updateVolunteerHours(contactId, hoursToAdd) {
  */
 function incrementShiftCount(contactId, completed = true) {
   try {
-    const data = localStorage.getItem(STORAGE_KEYS.CONTACTS);
-    const contacts = data ? JSON.parse(data) : [];
-    const contact = contacts.find(c => c.id === contactId);
-    
-    if (!contact || !contact.isVolunteer) {
-      console.error('Volunteer contact not found:', contactId);
-      return null;
-    }
-    
-    if (completed) {
-      contact.volunteerInfo.shiftsCompleted += 1;
-    } else {
-      contact.volunteerInfo.shiftsNoShow += 1;
-    }
-    
-    contact.volunteerInfo.lastShiftDate = Date.now();
-    localStorage.setItem(STORAGE_KEYS.CONTACTS, JSON.stringify(contacts));
-    
-    return contact;
+    return changeVolunteerRecord(contactId, contact => {
+      const info = { ...(contact.volunteerInfo || {}) };
+      if (completed) info.shiftsCompleted = (Number(info.shiftsCompleted) || 0) + 1;
+      else info.shiftsNoShow = (Number(info.shiftsNoShow) || 0) + 1;
+      info.lastShiftDate = Date.now();
+      contact.volunteerInfo = info;
+      return contact;
+    });
   } catch (error) {
     console.error('Error incrementing shift count:', error);
     return null;
@@ -814,6 +885,7 @@ if (typeof window !== 'undefined') {
     deleteVolunteerApplication,
     getVolunteerProfiles,
     getVolunteerById,
+    saveVolunteerContact,
     updateVolunteerProfile,
     linkApplicationToContact,
     convertApplicationToContact,

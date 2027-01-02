@@ -589,7 +589,7 @@ function App() {
     const validViews = [
       'dashboard', 'financial', 'contacts', 'donors', 'actors', 'productions', 'calendar',
       'volunteers', 'settings', 'actor-portal', 'messages',
-      'dept-dashboard', 'dept-calendar', 'volunteer-portal', 'donor-portal', 'donor-login'
+      'dept-dashboard', 'dept-calendar', 'volunteer-portal', 'volunteer-management', 'donor-portal', 'donor-login'
     ];
     return validViews.includes(path) ? path : 'dashboard';
   };
@@ -1060,6 +1060,16 @@ function App() {
                 {window.DepartmentCalendar ? <window.DepartmentCalendar /> : (
                   <div className="p-6 text-center py-20 text-gray-400">
                     <p>Calendar component not loaded.</p>
+                  </div>
+                )}
+              </div>
+            </Route>
+
+            <Route path="/volunteer-management">
+              <div className="p-6 max-w-7xl mx-auto">
+                {window.VolunteerManagementHub ? <window.VolunteerManagementHub userRole={userRole} /> : (
+                  <div className="p-6 text-center py-20 text-gray-400">
+                    <p>Volunteer screens didn't load. Refresh the page to try again.</p>
                   </div>
                 )}
               </div>

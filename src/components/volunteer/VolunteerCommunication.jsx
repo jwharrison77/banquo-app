@@ -168,7 +168,7 @@ const VolunteerCommunication = ({ userRole='Admin' }) => {
 
   return (
     <div className="p-4 space-y-4" aria-label="Volunteer Communication Tools">
-      <header className="vol-page-header flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <header className="vol-page-header flex flex-row gap-3 items-center justify-between">
         <div>
           <h1 className="text-xl font-bold text-gray-900 vol-page-title">Communication Center</h1>
           <div className="text-xs vol-page-subtitle mt-1">Compose messages with merge fields</div>
@@ -193,7 +193,7 @@ const VolunteerCommunication = ({ userRole='Admin' }) => {
             <option value="paused">Paused</option>
           </select>
         </div>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 max-h-48 overflow-auto border rounded p-2 bg-gray-50">
+        <div className="grid grid-cols-4 gap-2 max-h-48 overflow-auto border rounded p-2 bg-gray-50">
           {filtered.slice(0,100).map(v => (
             <button key={v.id} onClick={()=>addRecipient(v)} title={`Add ${v.firstName} ${v.lastName}`} className="text-left text-xs border rounded px-2 py-1 bg-white hover:bg-blue-50 text-gray-900">{v.firstName} {v.lastName}</button>
           ))}

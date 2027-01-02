@@ -82,9 +82,9 @@ const VolunteerAssignmentManager = ({ shiftId, onClose = () => {}, userRole='Adm
     }
     if (conflictInfo?.assigned || (conflictInfo?.conflicts?.length > 0)) return;
     setAssigning(true);
-    storage.updateShiftAssignment(shift.id, { volunteerId: volunteer.id, role: 'volunteer', status: 'confirmed' });
-    // Increment volunteer stats
-    storage.incrementShiftCount(volunteer.id, true);
+    // Shifts completed and hours count after the shift, not when someone is assigned
+    const saved = storage.updateShiftAssignment(shift.id, { volunteerId: volunteer.id, role: 'volunteer', status: 'confirmed' });
+    if (!saved) window.toast?.error(`Couldn’t add ${volunteer.firstName || 'this volunteer'} to the shift. It may be full.`);
     const updated = storage.getVolunteerShiftById(shift.id);
     setShift(updated);
     setAssigning(false);
@@ -101,7 +101,6 @@ const VolunteerAssignmentManager = ({ shiftId, onClose = () => {}, userRole='Adm
       if (availStatus.status === 'unavailable') return; // skip in bulk if unavailable
       if (conflictInfo?.assigned || (conflictInfo?.conflicts?.length > 0)) return; // skip conflicts
       storage.updateShiftAssignment(shift.id, { volunteerId: id, role: 'volunteer', status: 'confirmed' });
-      storage.incrementShiftCount(id, true);
     });
     const updated = storage.getVolunteerShiftById(shift.id);
     setShift(updated);
@@ -295,7 +294,7 @@ const VolunteerAssignmentManager = ({ shiftId, onClose = () => {}, userRole='Adm
         {view==='stats' && (
           <div className="text-sm text-gray-900">
             <div className="mb-2 font-medium text-gray-900">Recent Top Volunteers</div>
-            <div className="grid md:grid-cols-2 gap-3">
+            <div className="grid gap-3 grid-cols-2">
               {volunteers.slice(0,10).sort((a,b)=> (b.volunteerInfo?.totalHours||0)-(a.volunteerInfo?.totalHours||0)).map(v => (
                 <div key={v.id} className="border rounded p-2 bg-gray-50 text-gray-900">
                   <div className="font-medium text-xs text-gray-900">{v.firstName} {v.lastName}</div>

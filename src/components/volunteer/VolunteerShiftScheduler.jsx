@@ -295,7 +295,7 @@ const VolunteerShiftScheduler = ({ userRole = 'Admin', onNavigate = () => {}, de
       }}
     >
       <div className="p-4 space-y-4" aria-label="Volunteer Shift Scheduler">
-      <header className="vol-page-header flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <header className="vol-page-header flex flex-row gap-3 items-center justify-between">
         <h1 className="text-xl font-bold text-gray-900 vol-page-title">Shift Scheduler</h1>
         <div className="flex gap-2" aria-label="Shift Views">
           <button className={`px-3 py-1 rounded text-sm border font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 ${view==='month'?'bg-blue-600 text-white border-blue-600 shadow':'bg-white text-gray-900 border-gray-300 hover:bg-gray-50'}`} onClick={()=>setView('month')} title="Month View">Month View</button>
@@ -376,8 +376,8 @@ const VolunteerShiftScheduler = ({ userRole = 'Admin', onNavigate = () => {}, de
       </div>
 
       {/* View + Conflicts Panel */}
-      <div className={`flex ${showConflictsPanel ? 'flex-col lg:flex-row gap-4' : 'flex-col'}`}>
-        <div className={`${showConflictsPanel ? 'lg:w-3/4' : 'w-full'} transition-all`}> 
+      <div className={`flex ${showConflictsPanel ? 'flex-row gap-4' : 'flex-col'}`}>
+        <div className={`${showConflictsPanel ? 'w-3/4' : 'w-full'} transition-all`}> 
           {loading ? (
             window.SkeletonLoaders ? (
               view === 'month' ? <window.SkeletonLoaders.Calendar /> :
@@ -438,7 +438,7 @@ const VolunteerShiftScheduler = ({ userRole = 'Admin', onNavigate = () => {}, de
           )}
         </div>
         {showConflictsPanel && (
-          <aside className="bg-white rounded shadow p-4 text-xs lg:w-1/4 max-h-[560px] overflow-auto" aria-label="Conflicts Panel">
+          <aside className="bg-white rounded shadow p-4 text-xs max-h-[560px] overflow-auto w-1/4" aria-label="Conflicts Panel">
             <div className="flex items-center justify-between mb-2">
               <h2 className="text-sm font-semibold text-red-700">Conflicts ({conflicts.length})</h2>
               <button onClick={()=>setShowConflictsPanel(false)} aria-label="Close conflicts panel" className="text-gray-500 hover:text-gray-700 text-xs">✕</button>
@@ -617,7 +617,7 @@ const VolunteerShiftScheduler = ({ userRole = 'Admin', onNavigate = () => {}, de
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50" role="dialog" aria-modal="true" aria-label="Bulk Shift Wizard">
           <div className="bg-white rounded shadow p-6 w-full max-w-2xl">
             <h2 className="text-lg font-semibold mb-4 text-gray-900">Bulk Shift Creation</h2>
-            <div className="grid md:grid-cols-2 gap-6 text-xs text-gray-900">
+            <div className="grid gap-6 text-xs text-gray-900 grid-cols-2">
               <div className="space-y-3">
                 <label className="block">
                   <span className="block mb-1 font-medium text-gray-700">Opportunity *</span>
@@ -789,7 +789,7 @@ const WeekView = ({ shifts, conflictCounts, conflictTypesByShift, onReschedule, 
         <div className="font-medium text-gray-900">Week of {weekStart.toISOString().split('T')[0]}</div>
         <button onClick={nextWeek} className="px-2 py-1 border rounded text-gray-900">▶</button>
       </div>
-      <div className="grid md:grid-cols-7 gap-2 text-[11px]">
+      <div className="grid gap-2 text-[11px] grid-cols-7">
         {days.map(d => {
           const dateStr = d.toISOString().split('T')[0];
           const dayShifts = shifts.filter(s => {
